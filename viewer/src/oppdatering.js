@@ -19,6 +19,8 @@
     KODE = d.kode || d.laereplan;
     OWN = String(d.versjon == null ? '?' : d.versjon);
   } catch (e) { return; }
+  // The viewer version of this page ("1.0.0+<bygg>" in the meta tag). The build id alone never gives a strip.
+  const OWN_VIS = ((document.querySelector('meta[name="fagkart-visning"]') || {}).content || '').split('+')[0];
   const KEY_CHECK = `fagkart.${KODE}.versjonsjekk`; // when the version file was last read
   const KEY_NEW = `fagkart.${KODE}.nyversjon`; // the newer version found then, so the strip comes back on a reload that still gives the old copy
   const KEY_LATER = `fagkart.${KODE}.oppdatering.seinare`; // sessionStorage: "Seinare"
@@ -26,6 +28,14 @@
 
   const get = (st, k) => { try { return window[st].getItem(k); } catch (e) { return null; } };
   const set = (st, k, v) => { try { window[st].setItem(k, v); } catch (e) { /* storage blocked: nothing to do */ } };
+
+  // KEY_NEW holds JSON { versjon, visning } (an older copy of the page stored the map version as plain text)
+  function readNew() {
+    const raw = get('localStorage', KEY_NEW);
+    if (!raw) return null;
+    try { const o = JSON.parse(raw); if (o && typeof o === 'object') return { versjon: String(o.versjon || ''), visning: String(o.visning || '') }; } catch (e) { /* plain text */ }
+    return { versjon: raw, visning: '' };
+  }
 
   // Compare number by number ("2026.10" is newer than "2026.2"); a version that cannot be read is newer when it is different
   function isNewer(v, own) {
@@ -40,12 +50,13 @@
     return false;
   }
 
+  // version: the newer map version, or '' when only the viewer is newer (then no "Kva er nytt": the map has not changed)
   function show(version) {
     const el = document.getElementById('oppdatering');
     if (!el || later || get('sessionStorage', KEY_LATER) === '1') return;
     el.textContent = '';
     const text = document.createElement('span');
-    text.textContent = `Ny versjon av kartet (${version}).` + (hosted ? ' Last sida på nytt.' : '');
+    text.textContent = version ? `Ny versjon av kartet (${version}).` + (hosted ? ' Last sida på nytt.' : '') : 'Sida er oppdatert.' + (hosted ? ' Last på nytt.' : '');
     el.append(text);
     if (hosted) {
       const reload = document.createElement('button');
@@ -53,10 +64,12 @@
       reload.addEventListener('click', reloadFresh);
       el.append(reload);
       // the same, and the new page opens the help box at "Kva er nytt" (app.js reads the mark and removes it)
-      const news = document.createElement('button');
-      news.type = 'button'; news.className = 'btn'; news.textContent = 'Kva er nytt';
-      news.addEventListener('click', () => { set('sessionStorage', 'fagkart.nytt', '1'); reloadFresh(); });
-      el.append(news);
+      if (version) {
+        const news = document.createElement('button');
+        news.type = 'button'; news.className = 'btn'; news.textContent = 'Kva er nytt';
+        news.addEventListener('click', () => { set('sessionStorage', 'fagkart.nytt', '1'); reloadFresh(); });
+        el.append(news);
+      }
     } else {
       // the hosted map is the new version, and it works offline after one visit; a file to save is one "Lagre som" away
       const a = document.createElement('a');
@@ -84,8 +97,11 @@
   }
 
   function check() {
-    const known = get('localStorage', KEY_NEW);
-    if (known && isNewer(known, OWN)) show(known);
+    const known = readNew();
+    if (known) {
+      if (known.versjon && isNewer(known.versjon, OWN)) show(known.versjon);
+      else if (known.visning && OWN_VIS && isNewer(known.visning, OWN_VIS)) show('');
+    }
     const last = Number(get('localStorage', KEY_CHECK));
     const age = Date.now() - last;
     if (last && age >= 0 && age < HOUR) return;
@@ -96,8 +112,12 @@
       .then((j) => {
         if (!j || typeof j.versjon !== 'string' || (j.kart && j.kart !== KODE)) return;
         set('localStorage', KEY_CHECK, String(Date.now()));
-        if (isNewer(j.versjon, OWN)) { set('localStorage', KEY_NEW, j.versjon); show(j.versjon); }
-        else { try { localStorage.removeItem(KEY_NEW); } catch (e) { /* storage blocked */ } }
+        const newMap = isNewer(j.versjon, OWN);
+        const newView = typeof j.visning === 'string' && OWN_VIS && isNewer(j.visning, OWN_VIS);
+        if (newMap || newView) {
+          set('localStorage', KEY_NEW, JSON.stringify({ versjon: newMap ? j.versjon : '', visning: newView ? j.visning : '' }));
+          show(newMap ? j.versjon : '');
+        } else { try { localStorage.removeItem(KEY_NEW); } catch (e) { /* storage blocked */ } }
       })
       .catch(() => {});
   }

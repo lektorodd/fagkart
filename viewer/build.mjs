@@ -1,9 +1,10 @@
 // Builds one self-contained HTML file per fagkart dist JSON.
 // Also writes <KODE>.layout.json next to each HTML file, and takes <KODE>.endringar.json (the version log, scripts/endringar.py) in when it lies beside the input.
 // Also writes <KODE>.versjon.json, sw.js and index.html (the front page: the maps of publisering.json "offentlege"), and the folder publiser/ laid out the way the maps are hosted
+// (only published maps; the private ones of publisering.json "private" go to privat/ in the same layout, and the build stops if one of them turns up in publiser/)
 // (<adresse><kode-lowercase>/, e.g. fagkart.lektorodd.no/s2/; publishing, see README § Publisering), with the service innspel/ beside the maps,
 // kart.json (the list of the maps) and <sti>/<KODE>.json (the data of each map).
-// Usage: node build.mjs [--out=dir] [--adresse=url] [--offentlege=KODE,KODE] [--blogg=url] [--publisering=file.json] [--lag=layer.js ...] [file.json ...]   (default: ../dist/*.json, falling back to fixtures/DEMO-01.json)
+// Usage: node build.mjs [--out=dir] [--adresse=url] [--offentlege=KODE,KODE] [--private=KODE,KODE] [--blogg=url] [--publisering=file.json] [--lag=layer.js ...] [file.json ...]   (default: ../dist/*.json, falling back to fixtures/DEMO-01.json)
 import fs from 'node:fs';
 import os from 'node:os';
 import crypto from 'node:crypto';
@@ -30,31 +31,32 @@ const lib = [
 ].map((p) => safeScript(read(p)).replace(/\/\/# sourceMappingURL=.*$/gm, '')).join('\n;\n');
 
 function fontFace(pkg, file, family, weights, local) {
-  const p = path.join(here, 'node_modules', '@fontsource-variable', pkg, 'files', file);
+  const p = path.join(here, 'node_modules', pkg.includes('/') ? '' : '@fontsource-variable', pkg, 'files', file);
   const b64 = fs.readFileSync(p).toString('base64');
   return `@font-face{font-family:'${family}';font-style:normal;font-weight:${weights};font-display:block;src:url(data:font/woff2;base64,${b64}) format('woff2');}`;
 }
 const fonts = [
-  fontFace('space-grotesk', 'space-grotesk-latin-wght-normal.woff2', 'Space Grotesk', '300 700'),
-  fontFace('source-sans-3', 'source-sans-3-latin-wght-normal.woff2', 'Source Sans 3', '200 900'),
-  fontFace('jetbrains-mono', 'jetbrains-mono-latin-wght-normal.woff2', 'JetBrains Mono', '100 800'),
+  // Lektorodd Fjord: Figtree (titles), Inter (text), IBM Plex Mono (data). Plex Mono has no variable cut: one file per weight.
+  fontFace('figtree', 'figtree-latin-wght-normal.woff2', 'Figtree', '300 900'),
+  fontFace('inter', 'inter-latin-wght-normal.woff2', 'Inter', '100 900'),
+  ...[400, 500, 600, 700].map((w) => fontFace('@fontsource/ibm-plex-mono', `ibm-plex-mono-latin-${w}-normal.woff2`, 'IBM Plex Mono', String(w))),
 ].join('\n');
 
 // KaTeX CSS with only the woff2 fonts, inlined as base64 (the page must work offline).
 const katexDist = path.join(here, 'node_modules', 'katex', 'dist');
 const katexCss = read(path.join(katexDist, 'katex.min.css')).replace(/src:url\(fonts\/([\w-]+)\.woff2\)[^;}]*/g, (_, f) =>
   `src:url(data:font/woff2;base64,${fs.readFileSync(path.join(katexDist, 'fonts', f + '.woff2')).toString('base64')}) format("woff2")`);
-// texlabel.js, graph.js, tema.js, route.js, kartkantar.js, endringar.js and layers.js are ES modules for the tests; in the page their functions are plain globals.
+// texlabel.js, graph.js, tema.js, route.js, kartkantar.js, linjekart.js, endringar.js and layers.js are ES modules for the tests; in the page their functions are plain globals.
 const asGlobals = (file) => safeScript(read(path.join(here, 'src', file)).replace(/^export /gm, ''));
 // A file of the lists below that does not exist is skipped, with one line on stderr: the open repository (scripts/offentleg.py) is exported without the service
 // for rooms (src/innspel.js), the layer kommentarar and the layer faglogg. Nothing changes in the full repository, where every file is there.
 // Files that are left out of a copy (the open repo has no rooms and no Faglogg layer) are skipped; the list is said once, at the end of the build.
 const leftOut = [];
 const existing = (files, dir = '') => files.filter((f) => fs.existsSync(path.join(here, 'src', dir, f)) || (leftOut.push(path.posix.join(dir, f)), false));
-const modulesJs = existing(['texlabel.js', 'innspel.js', 'graph.js', 'tema.js', 'route.js', 'kartkantar.js', 'endringar.js', 'layers.js']).map(asGlobals).join('\n;\n');
+const modulesJs = existing(['texlabel.js', 'innspel.js', 'graph.js', 'tema.js', 'route.js', 'kartkantar.js', 'linjekart.js', 'endringar.js', 'layers.js']).map(asGlobals).join('\n;\n');
 // The built-in layers (src/lag/), in this order (eigenvurdering and markering after forkunnskap, so their fill colours win over the hole colours; kommentarar
 // after eigenvurdering, so its badge joins theirs), then the extra ones from --lag=<file> (e.g. a test layer). They only use registerLayer.
-const BUILTIN_LAYERS = existing(['forkunnskap.js', 'eigenvurdering.js', 'kommentarar.js', 'markering.js', 'faglogg.js', 'stiar.js', 'nestesteg.js', 'implisitte.js', 'koplingar.js', 'filter.js'], 'lag').map((f) => path.join(here, 'src', 'lag', f));
+const BUILTIN_LAYERS = existing(['forkunnskap.js', 'eigenvurdering.js', 'kommentarar.js', 'markering.js', 'faglogg.js', 'nestesteg.js', 'stiar.js', 'implisitte.js', 'koplingar.js', 'filter.js'], 'lag').map((f) => path.join(here, 'src', 'lag', f));
 const extraLayers = args.filter((a) => a.startsWith('--lag=')).map((a) => path.resolve(a.slice(6)));
 const layersJs = [...BUILTIN_LAYERS, ...extraLayers].map((p) => safeScript(read(p))).join('\n;\n');
 
@@ -63,6 +65,10 @@ const css = read(path.join(here, 'src', 'style.css'));
 const app = safeScript(read(path.join(here, 'src', 'app.js')));
 const gjennomgang = safeScript(read(path.join(here, 'src', 'gjennomgang.js')));
 const oppdatering = safeScript(read(path.join(here, 'src', 'oppdatering.js')));
+// The version of the viewer itself (package.json "version") and the build id: the first 7 hex digits of the sha1 over the code that goes into the page.
+// Not a date and not a git hash (the open repository builds with this file too), so the same code gives the same id.
+const visning = JSON.parse(read(path.join(here, 'package.json'))).version;
+const bygg = crypto.createHash('sha1').update([lib, modulesJs, app, layersJs, css, template, gjennomgang, oppdatering].join('\n\u0000\n')).digest('hex').slice(0, 7);
 // publisering.json in the repo root (optional): "adresse" (the web address of the published maps), "offentlege" (the codes of the maps the front page lists;
 // without the key all built maps are listed) and "blogg" (the address of the blog post, left out of the front page when it is missing).
 // Test builds override them: --adresse=<url>, --offentlege=<KODE,KODE> and --blogg=<url>; an argument with nothing after it overrides the file with "not decided".
@@ -87,9 +93,23 @@ function publishConfig() {
     if (!Array.isArray(file.offentlege) || file.offentlege.some((c) => typeof c !== 'string' || !c.trim())) throw new Error('publisering.json: "offentlege" må vere ei liste med kartkodar, til dømes ["S2"]');
     offentlege = file.offentlege.map((c) => c.trim());
   }
-  return { adresse, blogg, offentlege };
+  // The private maps (publisering.json "private", or --private=KODE,KODE): never in publiser/, whatever "offentlege" says. A code in both lists stops the build.
+  const rawPriv = argOf('private');
+  let private_ = [];
+  if (rawPriv !== undefined) private_ = rawPriv.split(',').map((c) => c.trim()).filter(Boolean);
+  else if (file.private !== undefined) {
+    if (!Array.isArray(file.private) || file.private.some((c) => typeof c !== 'string' || !c.trim())) throw new Error('publisering.json: "private" må vere ei liste med kartkodar, til dømes ["S2"]');
+    private_ = file.private.map((c) => c.trim());
+  }
+  const both = (offentlege || []).filter((c) => private_.some((p) => p.toLowerCase() === c.toLowerCase()));
+  if (both.length) throw new Error(`publisering.json: ${both.join(', ')} står både i "offentlege" og i "private"`);
+  return { adresse, blogg, offentlege, private: private_ };
 }
-const { adresse, blogg, offentlege } = publishConfig();
+const { adresse, blogg, offentlege, private: privateCodes } = publishConfig();
+// Whether a map goes into publiser/ (the folder that is uploaded to the web): never a private map, and with "offentlege" set only the maps in that list.
+// The other maps are built all the same: dist/<KODE>.html, and the hosted layout in privat/<sti>/ (not in git, never uploaded to fagkart.lektorodd.no).
+const isPrivate = (code) => privateCodes.some((c) => c.toLowerCase() === code.toLowerCase());
+const isPublished = (code) => !isPrivate(code) && (offentlege === null || offentlege.some((c) => c.toLowerCase() === code.toLowerCase()));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 
@@ -130,6 +150,7 @@ async function buildOne(jsonPath) {
   const layoutObj = await layoutFor(data, code);
   const layout = JSON.stringify(layoutObj).replace(/</g, '\\u003c');
   let html = template;
+  html = put(html, '__VISNING__', `${visning}+${bygg}`);
   html = put(html, '__TITLE__', esc(`Fagkart ${texLabel(data.namn || '')} (${code})`));
   html = put(html, '/*__FONTS__*/', fonts);
   html = put(html, '/*__KATEXCSS__*/', katexCss);
@@ -149,12 +170,17 @@ async function buildOne(jsonPath) {
   fs.mkdirSync(distDir, { recursive: true });
   const out = path.join(distDir, `${code}.html`);
   fs.writeFileSync(out, html);
-  // The same page as it is hosted: publiser/<sti>/index.html, with its version file and the service worker beside it
-  const pubDir = path.join(distDir, 'publiser', sti);
+  // The same page as it is hosted: publiser/<sti>/index.html (privat/<sti>/ for a map that is not published), with its version file and the service worker beside it.
+  // Both folders of the map are made anew, so a map that was public in an earlier build does not stay in publiser/, and no old file stays behind.
+  const published = isPublished(code);
+  for (const d of ['publiser', 'privat']) fs.rmSync(path.join(distDir, d, sti), { recursive: true, force: true });
+  const pubDir = path.join(distDir, published ? 'publiser' : 'privat', sti);
   fs.mkdirSync(pubDir, { recursive: true });
   fs.writeFileSync(path.join(pubDir, 'index.html'), html);
-  fs.writeFileSync(path.join(pubDir, `${code}.versjon.json`), JSON.stringify({ kart: code, versjon: String(data.versjon ?? '?'), fil: 'index.html' }) + '\n');
-  fs.copyFileSync(path.join(here, 'src', 'sw.js'), path.join(pubDir, 'sw.js'));
+  fs.writeFileSync(path.join(pubDir, `${code}.versjon.json`), JSON.stringify({ kart: code, versjon: String(data.versjon ?? '?'), visning, bygg, fil: 'index.html' }) + '\n');
+  // No service worker for a private map: it is shown behind a login (the gate of mattebok.lektorodd.no), and a cached copy would outlive a removed access.
+  // The page tries ./sw.js, gets no file and carries on (oppdatering.js is quiet about it).
+  if (published) fs.copyFileSync(path.join(here, 'src', 'sw.js'), path.join(pubDir, 'sw.js'));
   // The map data beside the page (publiser/<sti>/<KODE>.json): the page of innspel/ reads the node names from it. Public anyway, it is all in the HTML.
   fs.copyFileSync(jsonPath, path.join(pubDir, `${code}.json`));
   if (log) {
@@ -168,8 +194,8 @@ async function buildOne(jsonPath) {
   console.log(`${path.relative(process.cwd(), layoutOut)}  ${(fs.statSync(layoutOut).size / 1024).toFixed(0)} kB`);
   // The version file the pages read to see whether a newer edition is out (oppdatering.js)
   const versjon = String(data.versjon ?? '?');
-  fs.writeFileSync(path.join(distDir, `${code}.versjon.json`), JSON.stringify({ kart: code, versjon, fil: `${code}.html` }) + '\n');
-  return { code, sti, namn: texLabel(data.namn || data.tittel || code), versjon };
+  fs.writeFileSync(path.join(distDir, `${code}.versjon.json`), JSON.stringify({ kart: code, versjon, visning, bygg, fil: `${code}.html` }) + '\n');
+  return { code, sti, namn: texLabel(data.namn || data.tittel || code), versjon, published };
 }
 
 let inputs = inputArgs.map((p) => path.resolve(p));
@@ -185,16 +211,16 @@ if (!inputs.length) {
 const built = [];
 for (const p of inputs) built.push(await buildOne(p));
 
-// The service worker and the front page (src/index.html): the maps of "offentlege" (all built maps when the key is missing), each with a card, the picture of
-// the map named in HERO, the links to the open repository and the blog post, and the way to cite a map. The maps not listed are built all the same and lie at their
-// addresses. Written twice: dist/index.html (flat, for local use, links <KODE>.html) and publiser/index.html (as hosted, links <sti>/).
+// The service worker and the front page (src/index.html): the published maps (isPublished: "offentlege", all but the private ones when the key is missing), each
+// with a card, the picture of the map named in HERO, the links to the open repository and the blog post, and the way to cite a map. The other maps are built
+// all the same into dist/ and privat/, never into publiser/. Written twice: dist/index.html (flat, for local use, links <KODE>.html) and publiser/index.html (as hosted, links <sti>/).
 fs.copyFileSync(path.join(here, 'src', 'sw.js'), path.join(distDir, 'sw.js'));
 const HERO = { kode: 'S2', file: 's2-oversikt.webp', alt: 'Matematikk S2 som tema: ein boks per tema, som Integrasjon og Funksjonsanalyse, med piler som viser kva som byggjer på kva.' };
-const listed = offentlege === null ? built : built.filter((b) => offentlege.some((c) => c.toLowerCase() === b.code.toLowerCase()));
+const listed = built.filter((b) => b.published);
 for (const c of offentlege || []) if (!built.some((b) => b.code.toLowerCase() === c.toLowerCase())) console.warn(`publisering.json: "${c}" i "offentlege" er ikkje blant karta som blei bygde`);
 function landingPage(hrefOf) {
   const cards = listed.map((b) => `      <li><h3>${esc(b.namn)}</h3><span class="mono muted">${esc(b.code)}, versjon ${esc(b.versjon)}</span>`
-    + `<span class="knappar"><a class="btn primar" href="${escAttr(hrefOf(b))}">Opne kartet</a><a class="btn" href="${escAttr(hrefOf(b))}?vising=elev">Elevvising</a></span></li>`).join('\n');
+    + `<span class="knappar"><a class="btn primar" href="${escAttr(hrefOf(b))}?vising=laerar">Opne kartet</a><a class="btn" href="${escAttr(hrefOf(b))}?vising=elev">Elevvising</a></span></li>`).join('\n');
   const hasHero = listed.some((b) => b.code === HERO.kode) && fs.existsSync(path.join(here, 'src', HERO.file));
   const hero = hasHero ? `    <figure><img src="${HERO.file}" width="960" height="600" alt="${escAttr(HERO.alt)}"></figure>` : '';
   const bloggLink = blogg ? `      <li><a href="${escAttr(blogg)}">Blogginnlegget om fagkart</a></li>\n` : '';
@@ -216,11 +242,12 @@ fs.writeFileSync(path.join(distDir, 'index.html'), landingPage((b) => `${encodeU
 const heroFile = path.join(here, 'src', HERO.file);
 if (fs.existsSync(heroFile)) fs.copyFileSync(heroFile, path.join(distDir, HERO.file));
 const pubRoot = path.join(distDir, 'publiser');
+fs.mkdirSync(pubRoot, { recursive: true });
 fs.writeFileSync(path.join(pubRoot, 'index.html'), landingPage((b) => `${b.sti}/`));
 if (fs.existsSync(heroFile)) fs.copyFileSync(heroFile, path.join(pubRoot, HERO.file));
 fs.copyFileSync(path.join(here, 'src', 'sw.js'), path.join(pubRoot, 'sw.js'));
 // The list of the maps for the page of innspel/ (the choice of map in "Nytt rom", and the check of POST rom): publiser/kart.json
-fs.writeFileSync(path.join(pubRoot, 'kart.json'), JSON.stringify(built.map((b) => ({ kode: b.code, namn: b.namn, versjon: b.versjon, sti: b.sti }))) + '\n');
+fs.writeFileSync(path.join(pubRoot, 'kart.json'), JSON.stringify(listed.map((b) => ({ kode: b.code, namn: b.namn, versjon: b.versjon, visning, bygg, sti: b.sti }))) + '\n');
 // The service for shared rooms (innspel/, PHP) goes beside the maps: publiser/innspel/ (README § Publisering, innspel/README.md). Never the real
 // config.php (it is made on the web host, outside git), no notes (README.md), and no test files or database files.
 const innspelSrc = path.resolve(here, '..', 'innspel');
@@ -232,5 +259,30 @@ if (fs.existsSync(innspelSrc)) {
     filter: (src) => { const n = path.basename(src); return !/^\.?config(?!\.example\.php$)/i.test(n) && n !== 'README.md' && n !== 'test' && n !== 'tests' && !/\.(test|spec)\.|\.(sqlite3?|db|log|bak|old|orig|save|swp|swo|tmp)$|~$/i.test(n); },
   });
 }
-console.log(`${path.relative(process.cwd(), path.join(distDir, 'index.html'))}, sw.js, publiser/{${built.map((b) => b.sti).join(',')}}${adresse ? `  (adresse ${adresse})` : ''}`);
+// The last check before anything can be uploaded: no folder of a private map and no file that names a private code anywhere in publiser/. On a hit the whole
+// folder is removed and the build fails, so a mistake leaves nothing to upload.
+{
+  const hits = [];
+  const codes = privateCodes.map((c) => c.toLowerCase());
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, e.name);
+      const rel = path.relative(pubRoot, f);
+      if (codes.some((c) => e.name.toLowerCase().includes(c))) hits.push(rel);
+      if (e.isDirectory()) walk(f);
+      else if (/\.(html|js|mjs|json|php|css|txt|md|xml|svg|htaccess|sql)$/i.test(e.name) || e.name === '.htaccess') {
+        const text = read(f).toLowerCase();
+        for (const c of codes) if (text.includes(c)) hits.push(`${rel} (${c.toUpperCase()})`);
+      }
+    }
+  };
+  if (codes.length && fs.existsSync(pubRoot)) walk(pubRoot);
+  if (hits.length) {
+    fs.rmSync(pubRoot, { recursive: true, force: true });
+    console.error(`STOPP: private kart i publiser/, mappa er sletta: ${hits.join(', ')}`);
+    process.exit(1);
+  }
+}
+const privat = built.filter((b) => !b.published);
+console.log(`${path.relative(process.cwd(), path.join(distDir, 'index.html'))}, sw.js, publiser/{${listed.map((b) => b.sti).join(',')}}${privat.length ? `, privat/{${privat.map((b) => b.sti).join(',')}} (ikkje til nettsida)` : ''}${adresse ? `  (adresse ${adresse})` : ''}`);
 if (leftOut.length) console.log(`Utan ${leftOut.join(', ')} (finst ikkje i denne kopien)`);

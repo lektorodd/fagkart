@@ -20,7 +20,7 @@ kart/S2/
 ```yaml
 laereplan: MAT04-02
 namn: Matematikk S2
-versjon: "2026.3"            # kartversjon, bump når nodar endrar seg
+versjon: "2026.3"            # kartversjon: blir berre bumpa når fagstoffet endrar seg (nodar, tekstar, samanhengar), aldri for endringar i visninga
 kjelde: https://www.udir.no/lk20/MAT04-02
 forkunnskapsfag: [1P-S1, 1T-S1]   # kva fag (eller vegar) elevane kan koma frå
 kjerneelement:
@@ -313,6 +313,7 @@ Overlegg peikar berre på bygde node-ID-ar og ligg aldri i `kart/`.
   fila ei eldre fil, og eit lag kan velje å godta henne.
 - `oppdatert` (valfri): tidsstempel i ISO 8601 med tidssone (`2026-10-23T14:02:00+02:00` eller `…Z`), sett kvar gong
   overlegget blir endra. Gamle filer utan `type` og `oppdatert` er framleis gyldige.
+- `visning` (valfri): versjonen til visninga som skreiv fila (til dømes `1.0.0`). Filer utan feltet er gyldige.
 - **Eigenvurdering** (`type: "eigenvurdering"`): `namn` er alltid «Mi eigenvurdering» (inga namnefelt, ingen elevnamn),
   `skala` er `["ikkje", "delvis", "heilt"]`, og `merke` gir ein av dei tre verdiane per bygd node-ID. Ein node utan
   merke er *ukjend*, ikkje «ikkje». `merke` kan innehalde ID-ar som ikkje finst i kartet (ny kartversjon); dei blir

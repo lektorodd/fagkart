@@ -47,13 +47,17 @@ export function kartEdges(data, has) {
 //   opts.withoutForkunnskap: the same view for the map without the forkunnskap tema
 // Arrow ids are `e<i>`, as for the arrows of the map (i = position in the arrows between nodes that exist); `grey` arrows tie a grey node to
 // the tema (byggjer_paa only, implied ones too: they show when "Vis implisitte piler" is on). Arrows to kompetansemaal are never drawn.
+//   opts.berreKjerne: the same view with the level 1 nodes only ("Berre kjernen"); the arrows are then the overview arrows
+//   (oversiktskantar, ids `o<i>`), so a chain through hidden level 2 nodes is one arrow
 export function temaMembers(data, cid, opts) {
   const noFk = !!(opts && opts.withoutForkunnskap);
+  const kjerne = !!(opts && opts.berreKjerne) && (data.oversiktskantar || []).length > 0;
   const live = data.nodar.filter((n) => !n.utgaatt);
   const byId = new Map(live.map((n) => [n.id, n]));
-  const usable = (n) => !!n && n.type !== 'kompetansemaal' && !(noFk && n.forkunnskap);
+  const usable = (n) => !!n && n.type !== 'kompetansemaal' && !(noFk && n.forkunnskap) && (!kjerne || n.nivaa === 1);
   const group = (n) => (n.forkunnskap ? 'forkunnskap' : n.klynge || 'anna');
-  const kantar = (data.kantar || []).filter((k) => byId.has(k.fra) && byId.has(k.til));
+  const kantar = ((kjerne ? data.oversiktskantar : data.kantar) || []).filter((k) => byId.has(k.fra) && byId.has(k.til));
+  const keyOf = (i) => (kjerne ? 'o' : 'e') + i;
   const own = live.filter((n) => usable(n) && group(n) === cid).map((n) => n.id);
   const ownSet = new Set(own);
   const pre = new Map(), post = new Map(); // grey node -> number of explicit arrows that make it a prerequisite / a dependent
@@ -74,7 +78,7 @@ export function temaMembers(data, cid, opts) {
     if (!inView.has(k.fra) || !inView.has(k.til) || !DRAWN_TYPES.includes(k.type) || k.type === 'dekkjer') return;
     const grey = !ownSet.has(k.fra) || !ownSet.has(k.til);
     if (grey && (k.type !== 'byggjer_paa' || (!ownSet.has(k.fra) && !ownSet.has(k.til)))) return;
-    edges.push({ key: 'e' + i, k, grey });
+    edges.push({ key: keyOf(i), k, grey });
   });
   return { own, before, after, edges, group };
 }

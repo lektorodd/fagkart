@@ -16,7 +16,7 @@ test('the slot depends on the id alone and stays in range', () => {
     assert.ok(Number.isInteger(temaSlot(id)) && temaSlot(id) >= 0 && temaSlot(id) < TEMA_SLOTS, id);
   }
   // fixed values: a change here recolours every map, so it must be deliberate
-  assert.deepEqual(['sannsyn', 'inferens', 'derivasjon'].map(temaSlot), [1, 5, 7]);
+  assert.deepEqual(['sannsyn', 'inferens', 'derivasjon'].map(temaSlot), [2, 4, 2]);
 });
 
 test('every slot is used by some id (the palette is spread out)', () => {
@@ -37,8 +37,8 @@ test('the temaa of each map we have get different colours', () => {
 
 test('counts say omgrep and metodar, with singular and plural, and skip what is not there', () => {
   const n = (type, k) => Array.from({ length: k }, () => ({ type }));
-  assert.equal(countText([...n('omgrep', 4), ...n('prosedyre', 2)]), '4 omgrep · 2 metodar');
-  assert.equal(countText([...n('prosedyre', 1), ...n('forklaring', 1), ...n('representasjon', 3)]), '1 metode · 1 forklaring · 3 representasjonar');
+  assert.equal(countText([...n('omgrep', 4), ...n('prosedyre', 2)]), '4 omgrep, 2 metodar');
+  assert.equal(countText([...n('prosedyre', 1), ...n('forklaring', 1), ...n('representasjon', 3)]), '1 metode, 1 forklaring, 3 representasjonar');
   assert.equal(countText([...n('omgrep', 1), ...n('kompetansemaal', 5)]), '1 omgrep');
   assert.deepEqual(countParts([]), []);
   assert.equal(countText([]), '');

@@ -49,6 +49,7 @@
   fagkart.registerLayer({
     id: 'forkunnskap',
     label: 'Forkunnskap frå',
+    sec: 'visningSec', // its choice is in "Vising"; the chip opens it there
     priority: 'markering',
     cardSlot: 'top',
     ghostClasses: ['fkok'], // the caption of a greyed forkunnskap node fades with it
@@ -71,14 +72,24 @@
       if (fag === 'alle') return null;
       const r = clusterCount(ctx, cid);
       if (r.kind === 'fk') {
-        return { badge: { tone: r.nei ? 'hole' : 'ok', size: 13, text: r.nei || r.del ? `${r.nei} hol${r.del ? ` · ${r.del} delvis` : ''}` : 'ingen hol' } };
+        return { badge: { tone: r.nei ? 'hole' : 'ok', size: 13, text: r.nei || r.del ? `${r.nei} hol${r.del ? `, ${r.del} delvis` : ''}` : 'ingen hol' } };
       }
       if (!r.tagged) return null;
       return { badge: { tone: r.nei ? 'new' : 'ok', size: 13,
-        text: r.nei || r.del ? (r.del ? `${r.nei} nytt · ${r.del} delvis` : `${r.nei} nytt for ${ctx.fagLabel(fag)}`) : `ingen nye for ${ctx.fagLabel(fag)}` } };
+        text: r.nei || r.del ? (r.del ? `${r.nei} nytt, ${r.del} delvis` : `${r.nei} nytt for ${ctx.fagLabel(fag)}`) : `ingen nye for ${ctx.fagLabel(fag)}` } };
     },
     nodeCard(n, ctx) {
       const { h } = ctx, out = [];
+      // the student gets one short line, and only once a subject is chosen in "Vising": "Nytt for 1P → S1" or "Repetisjon frå 1T → S1"
+      if (ctx.mode === 'elev') {
+        if (fag === 'alle') return null;
+        const v = ctx.isFk(n) ? n.forkunnskap[fag] : n.forkjennskap && n.forkjennskap[fag];
+        if (!v) return null;
+        const fl = ctx.fagLabel(fag);
+        const txt = ctx.isFk(n) ? { ja: `Dekt i ${fl}`, delvis: `Delvis dekt i ${fl}`, nei: `Ikkje dekt i ${fl}` }[v]
+          : { nei: `Nytt for ${fl}`, ja: `Repetisjon frå ${fl}`, delvis: `Delvis nytt for ${fl}` }[v];
+        return txt ? h('p', { class: 'fk-line' }, h('span', { class: 'pill ' + ({ ja: 'v-ja', nei: ctx.isFk(n) ? 'v-nei' : 'v-ny', delvis: 'v-delvis' }[v] || '') }, txt)) : null;
+      }
       if (ctx.isFk(n)) out.push(h('h3', null, 'Forkunnskap frå'), fkPills(ctx, n));
       if (n.forkjennskap && ctx.fagList.some((f) => n.forkjennskap[f])) out.push(h('h3', null, 'Nytt eller repetisjon'), forkjennskapPills(ctx, n));
       return out;
@@ -105,6 +116,7 @@
       return null;
     },
     status: () => fag, // the raw key: screenshot.mjs and overlays read it
+    chip: (ctx) => (fag === 'alle' ? null : `Forkunnskap frå: ${ctx.fagLabel(fag)}`),
     render(ctx) {
       document.querySelectorAll('#fagSeg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.fag === fag)));
       // the explanation is not shown under the buttons any more: it is the tooltip of the choice

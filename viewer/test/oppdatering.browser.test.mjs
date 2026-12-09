@@ -9,7 +9,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { skip, viewerDir, chromiumPath, TOUR_DONE } from './browser.mjs';
+import { skip, viewerDir, chromiumPath, TOUR_DONE, KART_FIRST } from './browser.mjs';
 
 const CODE = 'DEMO-01';
 const SHOTS = path.join(viewerDir, 'skjermbilete', '14');
@@ -45,10 +45,10 @@ async function site(version, { adresse = false } = {}) {
   };
   build(version);
   // A newer edition on the server: either only the version file (the page is old), or the whole map
-  const publish = (v, { onlyVersionFile = false } = {}) => {
+  const publish = (v, { onlyVersionFile = false, visning, bygg } = {}) => {
     if (onlyVersionFile) {
-      fs.writeFileSync(path.join(out, `${CODE}.versjon.json`), JSON.stringify({ kart: CODE, versjon: v, fil: `${CODE}.html` }));
-      fs.writeFileSync(path.join(out, 'publiser', CODE.toLowerCase(), `${CODE}.versjon.json`), JSON.stringify({ kart: CODE, versjon: v, fil: 'index.html' }));
+      fs.writeFileSync(path.join(out, `${CODE}.versjon.json`), JSON.stringify({ kart: CODE, versjon: v, visning, bygg, fil: `${CODE}.html` }));
+      fs.writeFileSync(path.join(out, 'publiser', CODE.toLowerCase(), `${CODE}.versjon.json`), JSON.stringify({ kart: CODE, versjon: v, visning, bygg, fil: 'index.html' }));
     }
     else build(v);
   };
@@ -62,7 +62,7 @@ async function browserFor() {
 }
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1400, height: 900 } });
-  await ctx.addInitScript(TOUR_DONE);
+  await ctx.addInitScript(TOUR_DONE + KART_FIRST);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -120,6 +120,34 @@ test('a newer version: the strip names it ("2026.10" is newer than "2026.2"), "S
     await page.reload();
     await ready(page);
     assert.equal(await hasStrip(page), false, 'still hidden after a reload in the same session');
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); await s.close(); }
+});
+
+test('a newer viewer on the same map: the strip without "Kva er nytt"; a new build id alone gives no strip', { skip }, async () => {
+  const s = await site('2026.2');
+  const browser = await browserFor();
+  const { page, errors } = await newPage(browser);
+  try {
+    const own = await (async () => { await page.goto(`${s.base}${CODE}.html`); await ready(page); return page.evaluate(() => document.querySelector('meta[name="fagkart-visning"]').content); })();
+    const [ownVis] = own.split('+');
+    assert.match(own, /^\d+\.\d+\.\d+\+[0-9a-f]{7}$/);
+    assert.equal(await hasStrip(page), false);
+    // a new build id with the same viewer version: nothing to tell
+    s.publish('2026.2', { onlyVersionFile: true, visning: ownVis, bygg: 'abcdef0' });
+    await page.evaluate((k) => localStorage.removeItem(k), CHECK_KEY);
+    await page.reload();
+    await ready(page);
+    assert.equal(await hasStrip(page), false, 'a build id alone gives no strip');
+    // a newer viewer version, same map
+    s.publish('2026.2', { onlyVersionFile: true, visning: '99.0.0', bygg: 'abcdef0' });
+    await page.evaluate((k) => localStorage.removeItem(k), CHECK_KEY);
+    await page.reload();
+    await ready(page);
+    assert.equal(await hasStrip(page), true);
+    assert.match(await page.textContent('#oppdatering'), /Sida er oppdatert\. Last på nytt\./);
+    assert.deepEqual(await page.locator('#oppdatering .btn').allTextContents(), ['Last på nytt', 'Seinare']);
+    await page.screenshot({ path: path.join(SHOTS, 'stripe-visning.png') });
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await s.close(); }
 });
@@ -261,12 +289,14 @@ test('host mode (?vising=faglogg): no strip, no service worker, no request for t
 test('the build: version file, service worker and front page with a link per map (all maps: --offentlege= is empty)', { skip: false }, async () => {
   const s = await site('2026.2');
   try {
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(s.out, `${CODE}.versjon.json`), 'utf8')), { kart: CODE, versjon: '2026.2', fil: `${CODE}.html` });
+    const vf = JSON.parse(fs.readFileSync(path.join(s.out, `${CODE}.versjon.json`), 'utf8'));
+    assert.deepEqual({ ...vf, bygg: '-' }, { kart: CODE, versjon: '2026.2', visning: JSON.parse(fs.readFileSync(path.join(viewerDir, 'package.json'), 'utf8')).version, bygg: '-', fil: `${CODE}.html` });
+    assert.match(vf.bygg, /^[0-9a-f]{7}$/);
     assert.match(fs.readFileSync(path.join(s.out, 'sw.js'), 'utf8'), /fagkart:oppdater/);
     const index = fs.readFileSync(path.join(s.out, 'index.html'), 'utf8');
     assert.match(index, /Demokart/);
     assert.match(index, new RegExp(`href="${CODE}\\.html\\?vising=elev"`));
-    assert.match(index, new RegExp(`href="${CODE}\\.html">Opne kartet<`)); // the front page (see landing.test.mjs): the map, and the student view
+    assert.match(index, new RegExp(`href="${CODE}\\.html\\?vising=laerar">Opne kartet<`)); // the front page (see landing.test.mjs): the map, and the student view
     assert.match(index, /versjon 2026\.2/);
   } finally { await s.close(); }
 });

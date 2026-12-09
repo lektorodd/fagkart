@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="fagkart-visning" content="__VISNING__">
 <title>__TITLE__</title>
 <link rel="icon" href="data:,">
 <style>
@@ -12,6 +13,7 @@
 </style>
 </head>
 <body>
+<a class="skip" id="skipLink" href="#allQ">Gå til lista over alle omgrep og metodar</a>
 <div id="app" data-more="closed" data-panel="closed">
   <div id="oppdatering" class="oppdatering" role="status" hidden></div>
   <header class="top">
@@ -19,97 +21,130 @@
       <h1 id="title"></h1>
       <span class="meta mono" id="meta"></span>
     </div>
-    <div class="seg tabs" id="levelBtns" role="group" aria-label="Zoomnivå">
-      <button type="button" data-level="tema" aria-pressed="true">Tema</button>
-      <button type="button" data-level="kart" aria-pressed="false">Kart</button>
-      <button type="button" data-level="detalj" aria-pressed="false">Detalj</button>
-    </div>
     <div class="search">
-      <input id="q" type="search" placeholder="Søk i omgrep og metodar" autocomplete="off" aria-label="Søk i omgrep og metodar" aria-controls="results" aria-expanded="false">
-      <ul class="results" id="results" role="listbox" hidden></ul>
+      <input id="q" type="search" placeholder="Søk i omgrep og metodar" autocomplete="off" aria-label="Søk i omgrep og metodar" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false" aria-haspopup="listbox">
+      <ul class="results" id="results" role="listbox" aria-label="Søketreff" hidden></ul>
+      <p class="sr" id="resCount" role="status"></p>
     </div>
-    <div class="seg mode" id="modeSeg" role="radiogroup" aria-label="Visning for lærar eller elev">
+    <div class="seg mode" id="modeSeg" role="radiogroup" aria-label="Vising for lærar eller elev">
       <button type="button" role="radio" data-mode="laerar" aria-checked="true">Lærar</button>
       <button type="button" role="radio" data-mode="elev" aria-checked="false">Elev</button>
     </div>
     <button class="btn evbtn" id="evBtn" type="button" aria-pressed="false" hidden title="Marker kva du kan. Kartet blir strek, og fargane er dine.">Kva kan eg?</button>
-    <button class="btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="side" aria-haspopup="true">Fleire val<span class="dot-on" id="moreDot" hidden aria-label="Det er gjort val"></span></button>
-
-    <!-- Everything else lives here, closed at the start: a drop-down on a wide screen, a sheet from the bottom on a narrow one.
-         The id is "side" from the time it was a side panel; the controls of the layers (toolbar) are added at the end. -->
-    <aside class="more" id="side" aria-label="Fleire val">
-      <div class="morehead"><strong>Fleire val</strong><button class="btn close" id="moreClose" type="button" aria-label="Lukk">Lukk</button></div>
-      <p class="note moreversjon" id="moreVersjon"></p>
-      <!-- In the student view the sections of the student layers are moved above this one, and it is closed (arrangeSide in app.js) -->
-      <details class="sec" id="visningSec" open>
-        <summary>Visning <span class="state" id="stView"></span></summary>
-        <div class="body">
-          <div>
-            <span class="lbl" id="fagLbl">Forkunnskap frå</span>
-            <div class="seg" role="radiogroup" aria-labelledby="fagLbl" id="fagSeg"></div>
-            <p class="note" id="fagNote" hidden></p>
-          </div>
-          <div>
-            <span class="lbl" id="tekstLbl">Tekststorleik</span>
-            <div class="seg" role="radiogroup" aria-labelledby="tekstLbl" id="tekstSeg"></div>
-          </div>
-          <label class="switch" id="swFkRow" title="Av: forkunnskapen blir skjult, og kartet blir tettare."><input type="checkbox" id="swFk" checked><span class="tr"></span><span>Vis forkunnskapar</span></label>
-          <label class="switch" title="Alle omgrep, metodar og piler er med same kor langt ut du zoomar. Av: zoomen avgjer kor mykje som blir vist."><input type="checkbox" id="swAlt"><span class="tr"></span><span>Vis alle omgrep og metodar</span></label>
-          <label class="switch" id="swImplRow" title="«Byggjer på»-piler som alt følgjer av ei lengre kjede. Skjult som standard."><input type="checkbox" id="swImpl"><span class="tr"></span><span>Vis implisitte piler</span></label>
-          <label class="switch" id="swKoplRow" title="Brukar, døme på, representerast som og forvekslast med. Står alltid i kortet."><input type="checkbox" id="swKopl"><span class="tr"></span><span>Vis andre koplingar</span></label>
-        </div>
-      </details>
-
-      <details class="sec">
-        <summary>Filter <span class="state" id="stFilter"></span></summary>
-        <div class="body">
-          <div><span class="lbl">Tema</span><div class="chips" id="chKlynge"></div></div>
-          <div><span class="lbl">Type</span><div class="chips" id="chType"></div></div>
-          <div><span class="lbl">Kjerneelement</span><div class="chips" id="chKjerne"></div></div>
-          <div><button class="btn" id="clearFilters" hidden>Nullstill filter</button></div>
-        </div>
-      </details>
-
-      <details class="sec">
-        <summary>Kompetansemål <span class="state" id="stKm"></span></summary>
-        <div class="body"><ul class="kmlist" id="kmList"></ul></div>
-      </details>
-
-      <details class="sec">
-        <summary>Alle omgrep og metodar <span class="state" id="stAll"></span></summary>
-        <div class="body">
-          <input id="allQ" class="listq" type="search" placeholder="Filtrer lista" autocomplete="off" aria-label="Filtrer lista over omgrep og metodar">
-          <ul class="alllist" id="allList"></ul>
-        </div>
-      </details>
-
-      <div class="morefoot"><button class="btn" id="printBtn" type="button">Skriv ut plakat</button></div>
-    </aside>
+    <span class="layerbtns" id="layerBtns"></span>
+    <button class="btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="side">Fleire val<span class="dot-on" id="moreDot" hidden aria-label="Det er gjort val"></span></button>
+    <button class="btn setbtn" id="setBtn" type="button" aria-expanded="false" aria-controls="side" aria-label="Innstillingar" title="Innstillingar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="dot-on" id="setDot" hidden aria-label="Det er gjort val"></span></button>
   </header>
+  <!-- Everything else lives here, closed at the start: on a wide screen a panel beside the map, opened from the rail with one section at a time
+       (a drop-down from "Fleire val" in host mode), and a sheet from the bottom on a narrow one. Every section has a group (data-group):
+       "verktoy" (the tools of the layers), "finn" (finding things) or "innstillingar" (behind the cog), and a short name for the rail (data-rail). -->
+  <aside class="more" id="side" aria-label="Fleire val" data-show="val">
+    <div class="morehead"><strong id="moreTitle">Fleire val</strong><button class="btn close" id="moreClose" type="button" aria-label="Lukk">Lukk</button></div>
+    <!-- "Fleire val" shows the first two groups, the cog only the last, a rail button one section (#side[data-show] in the CSS). The sections of
+         the layers are put in by startLayerToolbar in app.js: tools before #filterSec, finders before #visningSec, settings before .morefoot. -->
+
+    <details class="sec" id="filterSec" data-group="finn" data-rail="Filter">
+      <summary>Filter <span class="state" id="stFilter"></span></summary>
+      <div class="body">
+        <div><span class="lbl">Tema</span><div class="chips" id="chKlynge"></div></div>
+        <div><span class="lbl">Type</span><div class="chips" id="chType"></div></div>
+        <div><span class="lbl">Kjerneelement</span><div class="chips" id="chKjerne"></div></div>
+        <div><button class="btn" id="clearFilters" hidden>Nullstill filter</button></div>
+      </div>
+    </details>
+
+    <details class="sec" id="kmSec" data-group="finn" data-rail="Mål">
+      <summary>Kompetansemål <span class="state" id="stKm"></span></summary>
+      <div class="body"><ul class="kmlist" id="kmList"></ul></div>
+    </details>
+
+    <details class="sec" id="allSec" data-group="finn" data-rail="Liste">
+      <summary>Alle omgrep og metodar <span class="state" id="stAll"></span></summary>
+      <div class="body">
+        <input id="allQ" class="listq" type="search" placeholder="Filtrer lista" autocomplete="off" aria-label="Filtrer lista over omgrep og metodar">
+        <ul class="alllist" id="allList"></ul>
+      </div>
+    </details>
+
+    <details class="sec" id="visningSec" data-group="innstillingar" data-rail="Vising" open>
+      <summary>Vising <span class="state" id="stView"></span></summary>
+      <div class="body">
+        <div>
+          <span class="lbl" id="fagLbl">Forkunnskap frå</span>
+          <div class="seg" role="radiogroup" aria-labelledby="fagLbl" id="fagSeg"></div>
+          <p class="note" id="fagNote" hidden></p>
+        </div>
+        <div>
+          <span class="lbl" id="tekstLbl">Tekststorleik</span>
+          <div class="seg" role="radiogroup" aria-labelledby="tekstLbl" id="tekstSeg"></div>
+        </div>
+        <label class="switch" id="swFkRow" title="Av: forkunnskapen blir skjult, og kartet blir tettare."><input type="checkbox" id="swFk" checked><span class="tr"></span><span>Vis forkunnskapar</span></label>
+        <label class="switch" id="swKjerneRow" title="Ekstrastoffet (nivå 2) blir skjult overalt. Berre kjernen står att." hidden><input type="checkbox" id="swKjerne"><span class="tr"></span><span>Berre kjernen</span></label>
+        <label class="switch" title="Alle omgrep, metodar og piler er med same kor langt ut du zoomar. Av: zoomen avgjer kor mykje som blir vist."><input type="checkbox" id="swAlt"><span class="tr"></span><span>Vis alle omgrep og metodar</span></label>
+        <label class="switch" id="swImplRow" title="«Byggjer på»-piler som alt følgjer av ei lengre kjede. Skjult som standard."><input type="checkbox" id="swImpl"><span class="tr"></span><span>Vis implisitte piler</span></label>
+        <label class="switch" id="swKoplRow" title="Brukar, døme på, representerast som og forvekslast med. Står alltid i kortet."><input type="checkbox" id="swKopl"><span class="tr"></span><span>Vis andre koplingar</span></label>
+      </div>
+    </details>
+
+    <div class="morefoot" data-group="innstillingar"><button class="btn" id="printBtn" type="button">Skriv ut plakat</button></div>
+  </aside>
   <div class="backdrop" id="backdrop" hidden></div>
 
+  <!-- The tool rail (wide screen, not in host mode): one button per section of #side, put in by buildRail() in app.js. A button opens its
+       section in the panel beside the map (#side, docked), and closes it again. On a narrow screen and in host mode "Fleire val" and the cog do this. -->
+  <nav class="rail" id="rail" aria-label="Verktøy"></nav>
+
   <main class="stage" id="stage">
-    <!-- The tema view: shown while one tema is open. The way back to all the temaa, the name of the tema, what is in it and its competence goals. -->
-    <nav class="temabar" id="temaBar" aria-label="Temavising" hidden>
-      <button class="btn back" id="temaBack" type="button">‹ Alle tema</button>
-      <span class="temaname" id="temaName" aria-current="page"></span>
-      <span class="temacount" id="temaCount"></span>
+    <!-- Where you are (stad-stolpe): "Alle tema", and "› Tema" while one tema is open, with what is in it and its competence goals;
+         to the right the view of the overview: Linjer (the line map), or the zoom surface at Tema, Kart or Detalj -->
+    <nav class="stagebar" id="stageBar" aria-label="Kvar du er">
+      <div class="crumbs">
+        <span class="crumb now" id="crumbAll" aria-current="page">Alle tema</span>
+        <button class="crumb" id="temaBack" type="button" hidden>Alle tema</button>
+        <span class="crumbtema" id="temaBar" hidden><span class="crumbsep" aria-hidden="true">›</span><span class="temaname" id="temaName" aria-current="page"></span><span class="temacount" id="temaCount"></span></span>
+      </div>
       <span class="temagoals" id="temaGoals"></span>
+      <div class="seg tabs" id="levelBtns" role="group" aria-label="Vising av kartet">
+        <button type="button" data-level="linjer" aria-pressed="false" title="Alle tema som linjer">Linjer</button>
+        <button type="button" data-level="tema" aria-pressed="true" title="Vis heile kartet">Tema</button>
+        <button type="button" data-level="kart" aria-pressed="false" title="Kartet med alle omgrep og metodar. Zoom inn for meir.">Kart</button>
+      </div>
     </nav>
-    <div id="cy" role="application" aria-label="Fagkart"></div>
+    <!-- The line map (src/linjekart.js): every tema a line, its level 1 nodes stations in learning order. Shown instead of #cy while the
+         overview is "Linjer" and no tema is open (#app[data-over="linjer"]). -->
+    <div class="linjer" id="linjer" role="region" aria-label="Linjekart: alle tema som linjer"></div>
+    <div id="cy" role="img" aria-label="Fagkart: samanhengen mellom omgrep og metodar, med piler frå det du må kunne til det som byggjer på det. Lista over alle omgrep og metodar under «Fleire val» gir same innhald som tekst."></div>
     <!-- HTML that follows the nodes of the map (ctx.stageLayer, hook viewport): the notes of the layer kommentarar. Beside #cy, not inside it:
          Cytoscape takes every touch on its own element, so a button inside it would never get a tap. The core keeps it over #cy. -->
     <div class="stagelayer" id="stageLayer"></div>
     <!-- "Kva kan eg?" is on and nothing is marked yet: what to do (the layer eigenvurdering shows and hides it) -->
     <div class="evhint" id="evHint" role="status" hidden>Trykk på eit omgrep eller ein metode og vel kor godt du kan det.</div>
-    <div class="focuschip" id="focusChip" hidden><span id="focusChipText"></span><button type="button" id="focusChipClear" aria-label="Fjern markeringa">Fjern</button></div>
-    <button class="helpbtn" id="helpBtn" type="button" aria-expanded="false" aria-controls="helpBox" aria-label="Teiknforklaring" title="Teiknforklaring">?</button>
-    <div class="helpbox" id="helpBox" role="dialog" aria-label="Teiknforklaring" hidden>
+    <!-- shown while the view has (almost) nothing of the map in it: swiped away, or zoomed out of reach (checkLost in app.js) -->
+    <button class="btn homebtn" id="homeBtn" type="button" hidden>Vis heile kartet</button>
+    <!-- What is on over the map: a chosen competence goal, an active sti / løype (the layer stiar fills #pathChip) and one chip per layer
+         that is on (hook chip, renderChips in app.js); a tap on a layer chip opens its section -->
+    <div class="chiprow" id="chipRow">
+      <div class="focuschip" id="focusChip" hidden><span id="focusChipText"></span><button type="button" id="focusChipClear" aria-label="Fjern valet">Fjern</button></div>
+      <div class="focuschip pathchip" id="pathChip" role="group" aria-label="Aktiv sti" hidden></div>
+      <span class="layerchips" id="layerChips"></span>
+    </div>
+    <button class="helpbtn" id="helpBtn" type="button" aria-expanded="false" aria-controls="helpBox" aria-label="Hjelp" title="Hjelp">?</button>
+    <div class="helpbox" id="helpBox" role="dialog" aria-label="Hjelp og teiknforklaring" hidden>
+      <button class="btn close helpclose" id="helpClose" type="button" title="Esc lukkar">Lukk</button>
+      <!-- Only in the teacher view (renderHint in app.js): three lines on marking, and the link for the students -->
+      <div id="helpLaerar" hidden>
+        <ul class="helpmini">
+          <li>Marker undervisning: trykk på «Markering» (til venstre på PC, øvst på mobil), lag ei markering, trykk på eit omgrep og vel Planlagt, Undervist eller Vurdert.</li>
+          <li>Markeringane ligg i denne nettlesaren. Lagre kopi (fil) som tryggingskopi.</li>
+          <li>Skriv ut kartet med «Skriv ut plakat» under tannhjulet, eller med Ctrl+P.</li>
+        </ul>
+        <div id="helpElevLenkje"></div>
+      </div>
       <p class="hint" id="hint"></p>
       <div class="legend" id="legend"></div>
       <button class="btn" id="tourBtn" type="button" hidden>Vis gjennomgangen</button>
       <p class="note" id="helpVersjon"></p>
-      <div class="nytt" id="nytt" hidden></div>
+      <details class="nyttbox" id="nyttBox" hidden><summary>Kva er nytt</summary><div class="nytt" id="nytt"></div></details>
       <p class="note">Pila går frå det du må kunne til det som byggjer på det. Kartet går frå venstre mot høgre: det du må kunne først, ligg lengst til venstre.</p>
     </div>
     <div class="zoom">
@@ -118,7 +153,8 @@
     </div>
   </main>
 
-  <section class="panel" id="panel" aria-live="polite" aria-label="Detaljar"></section>
+  <p class="sr" id="srStatus" role="status"></p>
+  <section class="panel" id="panel" aria-label="Detaljar"></section>
 </div>
 
 <!-- Only shown when printing: the map at the Kart level as an image that fits an A3 sheet -->

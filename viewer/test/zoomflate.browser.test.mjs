@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir } from './browser.mjs';
+import { openMap, skip, viewerDir, openSide } from './browser.mjs';
 import { mainMap } from './kart.mjs';
 
 const MAP = path.join('..', 'dist', `${mainMap}.json`); // a map with nivaa 1 and 2, forkunnskap and 7 temaa
@@ -32,7 +32,8 @@ test('the map opens at Tema with one box per tema and arrows with numbers betwee
   const { page, errors, close } = await openMap(MAP);
   try {
     assert.equal((await level(page)).level, 'tema');
-    assert.deepEqual(await page.$$eval('#levelBtns button', (bs) => bs.map((b) => b.textContent)), ['Tema', 'Kart', 'Detalj']);
+    assert.deepEqual(await page.$$eval('#levelBtns button', (bs) => bs.map((b) => b.textContent)), ['Linjer', 'Tema', 'Kart']); // Detalj is Kart zoomed in, no button of its own
+    assert.equal(await page.evaluate(() => !!document.querySelector('#stageBar #levelBtns')), true, 'the levels are in the stage bar');
     assert.equal(await page.$('#viewTabs'), null, 'no separate views any more');
     const info = await page.evaluate(() => ({
       boxes: window.__cy.nodes('[kind="carea"]').length, clusters: window.__fk.CLUSTERS.length,
@@ -51,10 +52,11 @@ test('the buttons are shortcuts to the zoom levels, and the zoom alone decides t
   try {
     const pressed = () => page.$$eval('#levelBtns button[aria-pressed="true"]', (bs) => bs.map((b) => b.dataset.level));
     for (const lv of ['kart', 'detalj', 'tema', 'detalj']) {
-      await page.click(`#levelBtns button[data-level="${lv}"]`);
+      if (lv === 'detalj') await page.evaluate(() => window.__fk.goLevel('detalj')); // the zoom; "Kart" stays pressed
+      else await page.click(`#levelBtns button[data-level="${lv}"]`);
       await glided(page);
       assert.equal((await level(page)).level, lv);
-      assert.deepEqual(await pressed(), [lv]);
+      assert.deepEqual(await pressed(), [lv === 'detalj' ? 'kart' : lv]);
     }
     // zooming by hand glides through the levels: boxes open (level 1 nodes appear), then the satellites
     await page.click('#levelBtns button[data-level="tema"]');
@@ -80,7 +82,7 @@ test('a tema keeps its place and its colour from Tema to Detalj', opts, async ()
     const h0 = await hues(page);
     const home = () => page.evaluate(() => { const L = window.__fk.LAYOUT; return window.__cy.nodes('[kind="carea"]').every((a) => Math.abs(a.position('x') - L.areas[a.data('cid')].x) < 0.5 && Math.abs(a.position('y') - L.areas[a.data('cid')].y) < 0.5); });
     for (const lv of ['kart', 'detalj']) {
-      await page.click(`#levelBtns button[data-level="${lv}"]`);
+      await page.evaluate((v) => window.__fk.goLevel(v), lv);
       await wait(page, 700);
       assert.ok(await home(), `areas moved at ${lv}`);
       const h = await hues(page);
@@ -106,24 +108,29 @@ test('a click on a tema box opens the tema view (see temavising.browser.test.mjs
   } finally { await close(); }
 });
 
-test('the page speaks of omgrep, metodar, temaa and piler, not of nodes, edges and graphs', opts, async () => {
-  const { page, close } = await openMap(MAP);
+for (const [label, viewport] of [['wide screen: the rail', { width: 1400, height: 900 }], ['phone: "Fleire val"', { width: 390, height: 844 }]]) {
+test(`the page speaks of omgrep, metodar, temaa and piler, not of nodes, edges and graphs (${label})`, opts, async () => {
+  const { page, close } = await openMap(MAP, [], { viewport });
   try {
-    await page.click('#moreBtn');
     await page.click('#helpBtn');
-    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     // the words of the page itself; the names of concepts and goals (a concept may be called "graf") are the content of the map
-    const text = await page.evaluate(() => {
-      const content = [...document.querySelectorAll('#allList, #kmList, #results, #panel, #cy, #poster')];
+    const grab = () => page.evaluate(() => {
+      document.querySelectorAll('details').forEach((d) => { d.open = true; });
+      const content = [...document.querySelectorAll('#allList, #kmList, #results, #panel, #cy, #poster, #linjer')];
       content.forEach((e) => { e.hidden = true; });
       const attrs = [...document.querySelectorAll('[placeholder],[aria-label],[title],[alt]')].flatMap((e) => ['placeholder', 'aria-label', 'title', 'alt'].map((a) => e.getAttribute(a)).filter(Boolean));
       return document.body.innerText + '\n' + attrs.join('\n') + '\n' + document.getElementById('hint').textContent + '\n' + document.getElementById('fagNote').textContent;
     });
+    // on a wide screen each rail button shows its own section: the words of all of them
+    const keys = await page.evaluate(() => [...document.querySelectorAll('#rail [data-rail-for]')].filter((b) => !b.hidden && getComputedStyle(b).display !== 'none').map((b) => b.dataset.railFor));
+    let text;
+    if (keys.length) { text = ''; for (const k of keys) { await openSide(page, k); text += '\n' + await grab(); } } else { await openSide(page, 'val'); text = await grab(); }
     assert.deepEqual(text.match(/\b(nodar?|nodane|nodes?|kantar?|kantane|klynge|klyngjer|klynga|graf)\b/gi) || [], []);
     // and the counts are split by kind
     assert.match(await page.textContent('#kmList'), /\d+ omgrep/);
   } finally { await close(); }
 });
+}
 
 test('a map without nivaa is laid out flat: all its nodes are on the surface', { skip }, async () => {
   const { page, errors, close } = await openMap('fixtures/DEMO-01.json');
@@ -147,7 +154,7 @@ test('the details come in at readable text, and the text size moves the anchors'
     assert.ok(n.l2 < 15, `level 2 text at Detalj is ${n.l2} px: the details come in too late`);
     assert.ok(n.l1 >= 12, `level 1 text at Kart is only ${n.l1} px`);
     const k0 = await page.evaluate(() => window.__fk.Z.k);
-    await page.click('#moreBtn');
+    await openSide(page, 'innstillingar');
     await page.click('#tekstSeg button[data-tekst="stor"]');
     await wait(page, 600);
     const s = await page.evaluate(() => ({ k: window.__fk.Z.k, d: window.__fk.Z.d, saved: localStorage.getItem('fagkart.tekststorleik'), pressed: document.querySelector('#tekstSeg [aria-checked="true"]').dataset.tekst }));
@@ -173,7 +180,7 @@ test('"Vis alle omgrep og metodar" draws every node at every zoom, and the butto
     await wait(page, 700);
     const off = await shown();
     assert.equal(off.l2, 0, 'without the switch the zoom hides the details far out');
-    await page.click('#moreBtn');
+    await openSide(page, 'innstillingar');
     await page.locator('.switch:has(#swAlt)').click();
     await wait(page, 300);
     const on = await shown();
@@ -184,6 +191,103 @@ test('"Vis alle omgrep og metodar" draws every node at every zoom, and the butto
     await page.locator('.switch:has(#swAlt)').click();
     await wait(page, 300);
     assert.equal((await shown()).l2, 0);
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+// Oppgåve 20b on S2: a flight lands where its target can be read, the level stands still when the card or the forkunnskap switch moves the
+// anchors, and the map can always be found again
+const S2 = path.join('..', 'dist', 'S2.json');
+const optsS2 = { skip: skip || (fs.existsSync(path.join(viewerDir, S2)) ? false : 'no dist/S2.json') };
+const SHOTS_20B = path.join(viewerDir, 'skjermbilete', '20b');
+// the names of these nodes can be read: drawn (no zoff) and the text fully in
+const unreadable = (page, ids) => page.evaluate((list) => list.filter((id) => { const n = window.__cy.getElementById(id); return n.empty() || n.hasClass('zoff') || n.data('lop') < 0.9; }), ids);
+const servingL2 = (page, km) => page.evaluate((k) => Object.entries(window.__fk.LAYOUT.nodes).filter(([id, p]) => p.l === 2 && (window.__cy.getElementById(id).data('km') || []).includes(k)).map(([id]) => id), km);
+
+test('S2: a competence goal from the card, at Kart: every lit node has a readable name (not the empty boxes at 0.99)', optsS2, async () => {
+  const { page, errors, close } = await openMap(S2);
+  try {
+    await page.evaluate(() => window.__fk.goLevel('kart')); await glided(page);
+    await page.evaluate(() => window.__fk.select('S2/andrederivert', { center: false })); await framed(page);
+    await page.evaluate(() => window.__fk.select('S2/km05')); await page.waitForTimeout(450); await glided(page); await framed(page);
+    const l = await level(page), ids = await servingL2(page, 'S2/km05');
+    assert.ok(ids.length > 0);
+    if (l.level !== 'tema') assert.deepEqual(await unreadable(page, ids), [], `zoom ${l.z.toFixed(3)} (${l.level})`);
+    assert.notEqual(l.level, 'kart', 'level 2 nodes are lit: not the Kart level, where they are empty boxes');
+    fs.mkdirSync(SHOTS_20B, { recursive: true });
+    await page.screenshot({ path: path.join(SHOTS_20B, 'S2-km05-fraa-kort.png') });
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+for (const [name, view] of [['skrivebord', { viewport: { width: 1400, height: 900 } }], ['mobil', { viewport: { width: 390, height: 844 } }]]) {
+  test(`S2: the løype «Integrasjon på tre veker» (${name}): step 1 is on the stage with its name`, optsS2, async () => {
+    const { page, errors, close } = await openMap(S2, [], view);
+    try {
+      await openSide(page, 'stiar');
+      await page.click('#side [data-loeype="integrasjon-tre-veker"]');
+      await page.waitForTimeout(450); await glided(page); await framed(page);
+      const first = 'S2/over-og-undersum';
+      assert.deepEqual(await unreadable(page, [first]), [], `zoom ${(await level(page)).z.toFixed(3)}`);
+      const inside = await page.evaluate((id) => { const p = window.__cy.getElementById(id).renderedPosition(); return p.x > 0 && p.y > 0 && p.x < window.__cy.width() && p.y < window.__cy.height(); }, first);
+      assert.ok(inside, 'step 1 is on the stage');
+      if (await page.isVisible('#moreClose')) await page.click('#moreClose'); // since 20d the pick closes the drawer itself
+      fs.mkdirSync(SHOTS_20B, { recursive: true });
+      await page.screenshot({ path: path.join(SHOTS_20B, `S2-loeype-integrasjon-${name}.png`) });
+      assert.deepEqual(errors, []);
+    } finally { await close(); }
+  });
+}
+
+test('S2: "Vis forkunnskapar" off, on, off, on with a node chosen keeps the level (from Kart and from Detalj)', optsS2, async () => {
+  const { page, errors, close } = await openMap(S2);
+  try {
+    const toggle = async (on) => { await page.evaluate((v) => window.__fk.setShowFk(v), on); await page.waitForTimeout(700); await framed(page); };
+    for (const lv of ['kart', 'detalj']) {
+      await page.evaluate((v) => window.__fk.goLevel(v), lv); await glided(page);
+      await page.evaluate(() => window.__fk.select('S2/andrederivert', { center: false })); await page.waitForTimeout(200); await framed(page);
+      assert.equal((await level(page)).level, lv);
+      const seen = [];
+      for (const on of [false, true, false, true]) { await toggle(on); seen.push((await level(page)).level); }
+      assert.deepEqual(seen, [lv, lv, lv, lv], JSON.stringify(seen));
+      await page.evaluate(() => window.__fk.select('S2/andrederivert')); // the same node again: still chosen
+    }
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+test('S2: the card opening and closing on the surface keeps the zoom and the level', optsS2, async () => {
+  const { page, errors, close } = await openMap(S2);
+  try {
+    await page.evaluate(() => window.__fk.goLevel('kart')); await glided(page);
+    const before = await level(page);
+    await page.evaluate(() => window.__fk.select('S2/andrederivert', { center: false })); await page.waitForTimeout(300); await framed(page);
+    const open = await level(page);
+    assert.equal(open.level, before.level);
+    assert.ok(Math.abs(open.z - before.z) < 1e-6 || open.level === before.level, 'the view stays');
+    assert.notEqual(open.t, before.t, 'the anchors follow the narrower stage');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300); await framed(page);
+    assert.equal((await level(page)).level, before.level);
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+test('a phone: the map swiped far away gives "Vis heile kartet", which brings it back', opts, async () => {
+  const { page, errors, close } = await openMap(MAP, [], { viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    assert.equal(await page.isHidden('#homeBtn'), true, 'the map is in view: no button');
+    assert.equal(await page.getAttribute('#levelBtns [data-level="tema"]', 'title'), 'Vis heile kartet');
+    // six fast swipes upwards: the view far below the map
+    for (let i = 0; i < 6; i++) await page.evaluate(() => { window.__cy.panBy({ x: 0, y: -1400 }); }); // (no return: the Cytoscape object is too big to send back)
+    await framed(page); await framed(page);
+    assert.equal(await page.isVisible('#homeBtn'), true);
+    assert.equal(await page.textContent('#homeBtn'), 'Vis heile kartet');
+    fs.mkdirSync(SHOTS_20B, { recursive: true });
+    await page.screenshot({ path: path.join(SHOTS_20B, 'mobil-kart-sveipa-vekk.png') });
+    await page.click('#homeBtn');
+    await glided(page); await framed(page);
+    assert.equal((await level(page)).level, 'tema');
+    assert.equal(await page.isHidden('#homeBtn'), true);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

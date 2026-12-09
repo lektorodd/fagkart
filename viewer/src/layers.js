@@ -6,8 +6,10 @@
 // Higher wins. The selection itself (val) is drawn by the core above every layer.
 export const PRIORITY = { tema: 10, markering: 20, sti: 30, val: 40 };
 
-const HOOKS = ['init', 'styles', 'prepare', 'nodeStyle', 'nodeLabel', 'edgeStyle', 'clusterStyle', 'nodeCard', 'kmCard', 'toolbar', 'render', 'status', 'reveal', 'onSelect', 'viewport'];
+const HOOKS = ['init', 'styles', 'prepare', 'nodeStyle', 'nodeLabel', 'edgeStyle', 'clusterStyle', 'nodeCard', 'kmCard', 'toolbar', 'render', 'status', 'chip', 'reveal', 'onSelect', 'viewport'];
 const MODES = ['elev', 'laerar', 'faglogg'];
+// Where the section of a layer goes in the side panel: tools (default), finding things, or settings (behind the cog)
+export const GROUPS = ['verktoy', 'finn', 'innstillingar'];
 
 export function createLayerRegistry() {
   const layers = [];
@@ -21,7 +23,10 @@ export function createLayerRegistry() {
     for (const m of modes) if (!MODES.includes(m)) throw new Error(`registerLayer: ${def.id}: unknown mode "${m}"`);
     const priority = typeof def.priority === 'number' ? def.priority : PRIORITY[def.priority || 'markering'];
     if (typeof priority !== 'number') throw new Error(`registerLayer: ${def.id}: unknown priority "${def.priority}"`);
-    const layer = { ...def, modes, priority, cardSlot: def.cardSlot || 'bottom', order: layers.length };
+    const group = def.group == null ? 'verktoy' : def.group;
+    if (!GROUPS.includes(group)) throw new Error(`registerLayer: ${def.id}: unknown group "${def.group}"`);
+    if (def.button != null && (typeof def.button !== 'string' || !def.button)) throw new Error(`registerLayer: ${def.id}.button must be a label`);
+    const layer = { ...def, group, modes, priority, cardSlot: def.cardSlot || 'bottom', order: layers.length };
     layers.push(layer);
     return layer;
   }
@@ -57,7 +62,7 @@ export function createLayerRegistry() {
     clusterStyle: (mode, cid, ctx) => merge(call(active(mode), 'clusterStyle', [cid, ctx])),
     // Extra label lines under the name, in priority order
     nodeLabel: (mode, node, ctx) => call(active(mode), 'nodeLabel', [node, ctx]).map((p) => p.value).filter((v) => v != null && v !== ''),
-    // Card sections for one slot ('top' under the heading, 'bottom' after the links), in priority order
+    // Card sections for one slot ('top' under the heading, 'bottom' after the links, 'foot' fixed at the bottom of the card), in priority order
     cards: (mode, slot, node, ctx) => call(active(mode).filter((l) => l.cardSlot === slot), 'nodeCard', [node, ctx]).flatMap((p) => [].concat(p.value || [])).filter(Boolean),
     kmCards: (mode, km, ctx) => call(active(mode), 'kmCard', [km, ctx]).flatMap((p) => [].concat(p.value || [])).filter(Boolean),
   };

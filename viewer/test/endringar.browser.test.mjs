@@ -23,17 +23,19 @@ test('the help box lists what is new, changed and deleted, with names that choos
   try {
     assert.equal(await page.isVisible('#nytt'), false, 'the box is in the closed help box');
     await open(page);
+    assert.equal(await page.isVisible('#nytt'), false, '"Kva er nytt" is folded, so the help box starts with the help');
+    await page.click('#nyttBox > summary');
     assert.equal(await page.isVisible('#nytt'), true);
     assert.equal(await page.textContent('#nytt h3'), 'Kva er nytt i 0.1');
     assert.match(await page.textContent('#nytt .nytt-samandrag'), /Fordelingane har fått/);
-    assert.match(await page.textContent('#nytt .note'), /29\. oktober 2026 · etter 2 innspel/);
+    assert.match(await page.textContent('#nytt .note'), /29\. oktober 2026, etter 2 innspel/);
     assert.deepEqual(await texts(page, '#nytt > .nytt-v h5'), ['Nytt (2)', 'Endra (2)', 'Sletta (1)']);
     // teacher view: the names of the changed fields stand after the name
     const rows = await texts(page, '#nytt > .nytt-v .nytt-liste li');
     assert.ok(rows.some((t) => /σ2/.test(t) && /forklaring til eleven, døme/.test(t)), rows.join(' | '));
     assert.ok(rows.some((t) => /nivå, forkjennskap/.test(t)));
     assert.ok(rows.some((t) => /Variasjonsbreidd/.test(t)));
-    assert.equal((await texts(page, '#nytt > .nytt-v .note')).pop(), '2 nye piler · 1 fjerna');
+    assert.equal((await texts(page, '#nytt > .nytt-v .note')).pop(), '2 nye piler, 1 fjerna');
     // a name in the map is a button; a deleted node is plain text
     assert.equal((await page.$$('#nytt > .nytt-v .nytt-liste button.linkbtn')).length, 4);
     assert.equal((await page.$$('#nytt > .nytt-v ul.nytt-liste:last-of-type button')).length, 0, 'the deleted node is not a button');
@@ -61,7 +63,7 @@ test('the student view has the same lists but no names of fields', { skip }, asy
     for (const f of ['forklaring til eleven', 'døme', 'forkjennskap', 'nivå,']) assert.ok(!text.includes(f), `no "${f}" in the student view`);
     assert.equal((await page.$$('#nytt > .nytt-v .nytt-liste .note')).length, 0);
     assert.match(text, /Varians/);
-    assert.equal((await texts(page, '#nytt > .nytt-v .note')).pop(), '2 nye piler · 1 fjerna');
+    assert.equal((await texts(page, '#nytt > .nytt-v .note')).pop(), '2 nye piler, 1 fjerna');
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -90,7 +92,7 @@ test('sessionStorage fagkart.nytt opens the help box once and is removed', { ski
     await page.waitForTimeout(300);
     assert.equal(await page.isVisible('#helpBox'), true);
     assert.equal(await page.getAttribute('#helpBtn', 'aria-expanded'), 'true');
-    assert.equal(await page.isVisible('#nytt h3'), true);
+    assert.equal(await page.isVisible('#nytt h3'), true, 'the fold "Kva er nytt" is open');
     assert.equal(await page.evaluate(() => sessionStorage.getItem('fagkart.nytt')), null);
     await page.reload(); // the mark is used up: the next load starts with the box closed
     await page.waitForSelector('html[data-ready="1"]');
@@ -116,6 +118,7 @@ for (const [name, viewport] of [['skrivebord', { width: 1400, height: 900 }], ['
     const { page, errors, close } = await openMap(S2, [], { viewport });
     try {
       await open(page);
+      await page.click('#nyttBox > summary');
       const box = await page.textContent('#nytt h3');
       assert.match(box, /^Kva er nytt i \d{4}\.\d+$/); // the newest version of the map, whatever it is now
       // 2026.2 is the version the lists are known for (12 new nodes, among them Eulers metode): the top box, or one of the earlier versions

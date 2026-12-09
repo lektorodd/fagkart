@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir, TOUR_DONE } from './browser.mjs';
+import { openMap, skip, viewerDir, TOUR_DONE, KART_FIRST } from './browser.mjs';
 import { realMaps } from './kart.mjs';
 
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(viewerDir, '..', 'schema', 'overlegg.schema.json'), 'utf8'));
@@ -22,9 +22,9 @@ const stored = (page, key) => page.evaluate((k) => JSON.parse(localStorage.getIt
 const badges = (page) => page.evaluate(() => window.__cy.nodes('.ghost[role^="pill-"]').map((n) => n.data('label')));
 const numbers = (page) => page.evaluate(() => Object.fromEntries(window.__cy.nodes('.ghost[role="pill-new"]').filter((g) => !g.data('area') && /^\d+$/.test(g.data('label'))).map((g) => [g.data('of'), g.data('label')])));
 const evClasses = (page) => page.evaluate(() => Object.fromEntries(window.__cy.nodes('[kind="node"]').map((n) => [n.id(), ['ikkje', 'delvis', 'heilt'].find((v) => n.hasClass('ev-' + v))]).filter(([, v]) => v)));
-const isOpen = async (page) => (await page.getAttribute('#moreBtn', 'aria-expanded')) === 'true';
+const isOpen = async (page) => (await page.getAttribute('#app', 'data-more')) === 'open';
 const openMore = async (page) => { if (!(await isOpen(page))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); } };
-const closeMore = async (page) => { if (await isOpen(page)) { await page.tap('#moreBtn'); await page.waitForTimeout(300); } };
+const closeMore = async (page) => { if (await isOpen(page)) { await page.tap((await page.getAttribute('#setBtn', 'aria-expanded')) === 'true' ? '#setBtn' : '#moreBtn'); await page.waitForTimeout(300); } };
 const watch = (page, errors) => {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errors.push(m.text()); });
@@ -80,7 +80,7 @@ for (const code of realMaps) {
     let ctx, ctx2;
     try {
       ctx = await browser.newContext(PHONE);
-      await ctx.addInitScript(TOUR_DONE);
+      await ctx.addInitScript(TOUR_DONE + KART_FIRST);
       const page = await ctx.newPage();
       watch(page, errors);
       await page.goto(url + '?vising=elev');
@@ -138,9 +138,8 @@ for (const code of realMaps) {
       const listed = await page.$$eval('#side [data-sti-steps] > li', (l) => l.map((li) => li.dataset.id));
       assert.deepEqual(listed, route.nodar, 'the steps listed are the steps of the løype');
       assert.deepEqual(await numbers(page), Object.fromEntries(route.nodar.map((id, i) => [id, String(i + 1)])), 'the steps are numbered 1…n on the map');
-      await page.tap('#side [data-sti="neste"]');
-      await page.waitForTimeout(500);
-      assert.equal(await sel(page), route.nodar[0]);
+      assert.equal(await sel(page), route.nodar[0], 'step 1 is chosen when the løype is picked (20d)');
+      assert.equal(await page.getAttribute('#moreBtn', 'aria-expanded'), 'false', 'and the drawer is closed');
       for (let i = 1; i < route.nodar.length; i++) {
         assert.match(await page.textContent('#panel [data-sti-bar]'), new RegExp(`steg ${i} av ${route.nodar.length}`));
         await page.tap('#panel [data-sti="neste"]');
@@ -155,7 +154,8 @@ for (const code of realMaps) {
       await page.screenshot({ path: path.join(SHOTS, `${code}-mobil-loeype.png`) });
 
       // 4. "Last ned": the file is valid and holds the 10 marks
-      await openMore(page);
+      await page.tap('#setBtn'); // the file buttons are under the cog
+      await page.waitForTimeout(300);
       const [dl] = await Promise.all([page.waitForEvent('download'), page.tap('#side [data-ev-act="ned"]')]);
       const saved = path.join(fs.mkdtempSync(path.join(path.dirname(SHOTS), '.dl-')), dl.suggestedFilename());
       await dl.saveAs(saved);
@@ -169,7 +169,7 @@ for (const code of realMaps) {
 
       // 5. A new, empty browser: "Opne fil" gives the same 10 marks
       ctx2 = await browser.newContext(PHONE);
-      await ctx2.addInitScript(TOUR_DONE);
+      await ctx2.addInitScript(TOUR_DONE + KART_FIRST);
       const p2 = await ctx2.newPage();
       watch(p2, errors);
       await p2.goto(url + '?vising=elev');
@@ -181,12 +181,47 @@ for (const code of realMaps) {
       await openMore(p2);
       await p2.setInputFiles('#side [data-ev-file]', { name: `eigenvurdering-${code}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(o)) });
       await p2.waitForTimeout(300);
-      assert.match(await p2.textContent('#side [data-layer="eigenvurdering"]'), /Fila er opna/);
+      assert.match(await p2.evaluate(() => document.getElementById('side').textContent), /Fila er opna/);
       assert.deepEqual((await stored(p2, KEY)).merke, expected);
       assert.deepEqual(await evClasses(p2), expected, 'the same 10 nodes are coloured');
       assert.deepEqual((await badges(p2)).filter((t) => /av \d+ kan eg godt/.test(t)).sort(), (await badges(page)).filter((t) => /av \d+ kan eg godt/.test(t)).sort());
 
       assert.deepEqual(errors, [], 'the console is clean');
     } finally { if (ctx2) await ctx2.close(); if (ctx) await ctx.close(); await first.close(); }
+  });
+}
+
+// Oppgåve 20a: the student link is remembered, so a link to a node without ?vising keeps the student view; the switch "Lærar | Elev" is for one
+// visit only. And a card in the student view without marks has no "Manglar" (no verdict the student has given grounds for).
+{
+  const rel = '../dist/S2.json';
+  const missing = !fs.existsSync(path.join(viewerDir, rel)) && `${rel} is missing`;
+  test('S2: the student link, then a link to a node without ?vising: still the student view; "Elev" on the switch does not last a reload', { skip: skip || missing }, async () => {
+    const { page, errors, close } = await openMap(rel);
+    try {
+      const url = page.url().split('?')[0];
+      const mode = () => page.evaluate(() => (window.__fk.state.elev ? 'elev' : 'laerar'));
+      await page.goto(url + '?vising=elev'); await ready(page);
+      assert.equal(await mode(), 'elev');
+      await page.goto(url + '?node=S2%2Fnormalfordeling'); await ready(page);
+      assert.equal(await mode(), 'elev', 'the student link is remembered');
+      assert.equal(await page.evaluate(() => window.__fk.state.sel), 'S2/normalfordeling');
+      assert.doesNotMatch(await page.textContent('#panel'), /Forklaring til lærar/);
+      // "Kva kan eg?" on, nothing marked: the card has no "Manglar"
+      if ((await page.getAttribute('#evBtn', 'aria-pressed')) !== 'true') { await page.click('#evBtn'); await page.waitForTimeout(150); }
+      assert.equal(await page.$('#panel .ns-miss'), null, 'no "Manglar" without marks');
+      assert.doesNotMatch(await page.textContent('#panel'), /Manglar/);
+      fs.mkdirSync(path.join(viewerDir, 'skjermbilete', '20a'), { recursive: true });
+      await page.screenshot({ path: path.join(viewerDir, 'skjermbilete', '20a', 'S2-elev-nodelenkje-utan-param.png') });
+      // a teacher: "Lærar" forgets the student view, "Elev" on the switch is for this visit only
+      await page.click('#modeSeg [data-mode="laerar"]');
+      await page.goto(url); await ready(page);
+      assert.equal(await mode(), 'laerar');
+      await page.click('#modeSeg [data-mode="elev"]');
+      assert.equal(await mode(), 'elev');
+      await page.goto(url); await ready(page);
+      assert.equal(await mode(), 'laerar', 'the switch did not last the reload');
+      assert.deepEqual(errors, []);
+    } finally { await close(); }
   });
 }

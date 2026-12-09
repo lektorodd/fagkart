@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { openMap, skip, viewerDir, TOUR_DONE } from './browser.mjs';
+import { openMap, skip, viewerDir, TOUR_DONE, KART_FIRST, openSide, closeSide } from './browser.mjs';
 
 const MAP = 'fixtures/DEMO-01.json';
 const KEY = 'fagkart.DEMO-01.eigenvurdering';
@@ -22,14 +22,16 @@ const select = (page, id) => page.evaluate((i) => window.__fk.select(i, { center
 const mark = async (page, id, v) => { await evOn(page); await select(page, id); await page.click(`#panel [data-ev="${v}"]`); };
 const fill = (page, id) => page.evaluate((i) => window.__cy.getElementById(i).pstyle('background-color').strValue, id);
 const badges = (page) => page.evaluate(() => window.__cy.nodes('.ghost[role^="pill-"]').map((n) => n.data('label')));
-const section = (page) => page.textContent('#side [data-layer="eigenvurdering"]');
-const openMore = async (page) => { if ((await page.getAttribute('#moreBtn', 'aria-expanded')) !== 'true') await page.click('#moreBtn'); };
+const openSet = (page) => openSide(page, 'innstillingar'); // the file buttons are under the cog / "Vising"
+// the section and the file section (under the cog) together
+const section = (page) => page.evaluate(() => [...document.querySelectorAll('#side [data-layer^="eigenvurdering"]')].map((e) => e.textContent).join(' '));
+const openMore = (page, key = 'eigenvurdering') => openSide(page, key);
 const file = (obj, name = 'fil.json') => ({ name, mimeType: 'application/json', buffer: Buffer.from(typeof obj === 'string' ? obj : JSON.stringify(obj)) });
 const overlay = (merke, extra = {}) => ({ format: 'fagkart-overlegg/1', kart: 'DEMO-01', kartversjon: '0.1', namn: 'Mi eigenvurdering', type: 'eigenvurdering', skala: ['ikkje', 'delvis', 'heilt'], merke, ...extra });
 // a new browser context: an empty browser, nothing stored
 async function emptyBrowser(page, query = '') {
   const ctx = await page.context().browser().newContext({ viewport: { width: 1400, height: 900 }, acceptDownloads: true });
-  await ctx.addInitScript(TOUR_DONE);
+  await ctx.addInitScript(TOUR_DONE + KART_FIRST);
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -74,8 +76,10 @@ test('"Kva kan eg?" in the top bar: off the first time, on gives line work and t
     assert.equal(await pressed(), 'true', 'remembered');
     assert.equal(await strek(), true);
     assert.equal(await page.evaluate(() => localStorage.getItem('fagkart.DEMO-01.evvising')), 'pa');
-    await goto0(page); // without the student link: the stored choice, the teacher view
+    await goto0(page); // a link without ?vising: the student link is remembered, but the switch is back
     assert.equal(await page.isVisible('#modeSeg'), true);
+    assert.equal(await strek(), true, 'still the student view');
+    await page.click('#modeSeg [data-mode="laerar"]');
     assert.equal(await strek(), false, 'the teacher view is the plain map');
     assert.equal(await page.isHidden('#evBtn'), true);
     await page.click('#modeSeg [data-mode="elev"]');
@@ -92,15 +96,13 @@ test('"Kva kan eg?" in the top bar: off the first time, on gives line work and t
 test('the student view puts its own sections first, hints while nothing is marked, shows the version, and reminds about a copy from 10 marks', { skip }, async () => {
   const { page, errors, close } = await openMap(MAP);
   try {
-    const order = () => page.evaluate(() => [...document.querySelectorAll('#side > details.sec')].map((d) => d.dataset.layer || d.id));
-    // teacher view: "Visning" first and open, the student sections after the built-in ones
-    assert.equal((await order())[0], 'visningSec');
-    assert.equal(await page.evaluate(() => document.getElementById('visningSec').open), true);
-    assert.match(await page.textContent('#moreVersjon'), /^DEMO-01 · versjon \S+$/);
-    assert.equal(await page.textContent('#helpVersjon'), await page.textContent('#moreVersjon'));
+    const order = () => page.evaluate(() => [...document.querySelectorAll('#side > details.sec')].filter((d) => !d.hidden).map((d) => d.dataset.layer || d.id));
+    // teacher view: "Vising" is last, in the settings; the version is not in the panel (it stands in the top bar and the help box)
+    assert.equal((await order()).at(-1), 'visningSec');
+    assert.equal(await page.$('#moreVersjon'), null);
+    assert.match(await page.textContent('#helpVersjon'), /^DEMO-01, versjon \S+, visning \d+\.\d+\.\d+$/);
     await goto(page, '?vising=elev'); // evOn turns "Kva kan eg?" on
-    assert.deepEqual((await order()).slice(0, 4), ['eigenvurdering', 'nestesteg', 'stiar', 'visningSec']);
-    assert.equal(await page.evaluate(() => document.getElementById('visningSec').open), false);
+    assert.deepEqual((await order()).slice(0, 3), ['eigenvurdering', 'nestesteg', 'stiar']);
     assert.equal(await page.isHidden('#swImplRow'), true);
     assert.equal(await page.isVisible('#evHint'), true, 'on and nothing marked: the hint over the map');
     await select(page, VARIANS);
@@ -111,7 +113,8 @@ test('the student view puts its own sections first, hints while nothing is marke
     await page.keyboard.press('Escape');
     assert.equal(await page.isHidden('#evHint'), true, 'something is marked: no hint');
     await openMore(page);
-    assert.match(await section(page), /Slettar du nettlesardata, forsvinn dei/);
+    assert.match(await section(page), /Markeringane ligg berre på denne eininga\./);
+    assert.match(await page.getAttribute('#side .ev-stored', 'title'), /Slettar du nettlesardata, forsvinn dei/);
     assert.match(await page.textContent('#side [data-ev-act="ned"]'), /Lagre kopi \(fil\)/);
     assert.match(await page.textContent('#side [data-ev-act="opne"]'), /Hent frå fil/);
     // ten marks: the reminder, in the section and in the card; "Lagre kopi" clears it and the stamp of the copy shows
@@ -141,7 +144,7 @@ test('the student view puts its own sections first, hints while nothing is marke
   } finally { await close(); }
 });
 
-test('?vising=elev opens the student view, ?vising=laerar the teacher view, and the choice is remembered', { skip }, async () => {
+test('?vising=elev opens the student view, ?vising=laerar the teacher view, and the URL is remembered; the switch is for this visit', { skip }, async () => {
   const { page, errors, close } = await openMap(MAP);
   try {
     const checked = () => page.evaluate(() => document.querySelector('#modeSeg [aria-checked="true"]').dataset.mode);
@@ -151,16 +154,22 @@ test('?vising=elev opens the student view, ?vising=laerar the teacher view, and 
     assert.equal(await page.isHidden('#modeSeg'), true, 'the student link has no "Lærar | Elev" switch');
     await select(page, VARIANS);
     assert.doesNotMatch(await page.textContent('#panel'), /Elevvising er på/, 'nor the line that says so');
-    await goto(page); // no parameter: the stored choice is still the teacher view, the link did not store anything
-    assert.equal(await checked(), 'laerar');
-    await page.click('#modeSeg [data-mode="elev"]');
-    await goto(page);
-    assert.equal(await checked(), 'elev'); // the click is remembered
-    await goto(page, '?vising=laerar');
-    assert.equal(await checked(), 'laerar'); // the URL wins over the remembered choice
-    assert.equal(await page.isVisible('#modeSeg'), true);
+    await goto(page); // no parameter (a link to a node, say): the student link is remembered
+    assert.equal(await checked(), 'elev');
+    assert.equal(await page.isVisible('#modeSeg'), true, 'without the parameter the switch is back');
     await goto(page, '?vising=noko-anna');
     assert.equal(await checked(), 'elev'); // an unknown value is ignored: the remembered choice holds
+    await page.click('#modeSeg [data-mode="laerar"]'); // "Lærar" on the switch forgets the remembered student view
+    await goto(page);
+    assert.equal(await checked(), 'laerar');
+    await page.click('#modeSeg [data-mode="elev"]'); // the switch lasts for this visit only
+    assert.equal(await checked(), 'elev');
+    await goto(page);
+    assert.equal(await checked(), 'laerar', 'a teacher who tried "Elev" gets the teacher view on the next load');
+    await goto(page, '?vising=laerar');
+    assert.equal(await checked(), 'laerar');
+    assert.equal(await page.evaluate(() => localStorage.getItem('fagkart.vising')), 'laerar', 'the URL is remembered');
+    assert.equal(await page.isVisible('#modeSeg'), true);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -217,8 +226,11 @@ test('a mark from the card colours the node, counts on the tema box, lasts throu
     await openMore(page);
     assert.match(await section(page), /1\s*kan eg godt/);
     assert.match(await section(page), /Sist endra \d\d\.\d\d\.\d{4} kl\./);
-    assert.match(await page.textContent('#stView'), /1 godt/);
-    await page.keyboard.press('Escape'); // "Fleire val" covers the card on a wide screen
+    // the status stands by the section of the layer, not by "Vising", and the dot on "Fleire val" is for choices, not for marks
+    assert.match(await page.textContent('#side [data-layer="eigenvurdering"] > summary [data-layer-state]'), /^1 godt$/);
+    assert.equal(await page.textContent('#stView'), '');
+    assert.equal(await page.isHidden('#moreDot'), true);
+    await closeSide(page); // the panel beside the map; Escape with the focus outside it would close the card instead
 
     await page.click('#panel [data-ev="heilt"]'); // the same button once more
     assert.equal(await fill(page, VARIANS), plain);
@@ -258,13 +270,14 @@ test('"Last ned" gives a file that fits the schema and "Opne fil" in an empty br
     await mark(page, 'DEMO-01/spreiing', 'ikkje');
     const colours = Object.fromEntries(await Promise.all([VARIANS, AVVIK, 'DEMO-01/spreiing'].map(async (i) => [i, await fill(page, i)])));
     await openMore(page);
+    await openSet(page);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#side [data-ev-act="ned"]')]);
     assert.match(dl.suggestedFilename(), /^eigenvurdering-DEMO-01-\d{4}-\d\d-\d\d\.json$/);
     const saved = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fagkart-ev-')), dl.suggestedFilename());
     await dl.saveAs(saved);
     const o = JSON.parse(fs.readFileSync(saved, 'utf8'));
     assert.deepEqual(o, { ...(await stored(page)) }); // the file is the stored object
-    assert.deepEqual(Object.keys(o), ['format', 'kart', 'kartversjon', 'namn', 'type', 'skala', 'merke', 'oppdatert']);
+    assert.deepEqual(Object.keys(o), ['format', 'kart', 'kartversjon', 'namn', 'type', 'skala', 'merke', 'oppdatert', 'visning']);
     // validates against schema/overlegg.schema.json (python: jsonschema is what the lint uses)
     execFileSync('python3', ['-c', 'import json,sys,jsonschema; jsonschema.Draft202012Validator(json.load(open(sys.argv[1]))).validate(json.load(open(sys.argv[2])))',
       path.join(viewerDir, '..', 'schema', 'overlegg.schema.json'), saved], { stdio: 'pipe' });
@@ -288,8 +301,8 @@ test('a file for the wrong map or of the wrong kind is turned down and changes n
     const before = await stored(page);
     const reject = async (f, re) => {
       await openFile(page, f);
-      assert.match(await page.textContent('#side [data-layer="eigenvurdering"] .ev-msg'), re);
-      assert.equal(await page.$('#side .ev-confirm button'), null, 'no question: nothing to replace');
+      assert.match(await page.textContent('#side [data-layer="eigenvurdering-fil"] .ev-msg'), re);
+      assert.equal(await page.$('#side [data-layer="eigenvurdering-fil"] .ev-confirm button'), null, 'no question: nothing to replace');
       assert.deepEqual(await stored(page), before);
     };
     await reject(file(overlay({ [VARIANS]: 'ikkje' }, { kart: 'XYZ-99' })), /XYZ-99.*DEMO-01/);
@@ -324,6 +337,7 @@ test('a file with an unknown node id is taken in and shown as orphans, which com
     assert.deepEqual((await stored(p)).merke, { [VARIANS]: 'heilt', 'DEMO-01/gammalt-omgrep': 'delvis' });
     assert.equal(await stored(p).then((o) => o.kartversjon), '0.0');
     // the orphan is in the file that is downloaded
+    await openSet(p);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#side [data-ev-act="ned"]')]);
     const out = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
     assert.equal(out.merke['DEMO-01/gammalt-omgrep'], 'delvis');
@@ -346,22 +360,28 @@ test('a file over marks you already have asks first; "Tøm alle" asks too', { sk
     await goto(page, '?vising=elev');
     await mark(page, VARIANS, 'heilt');
     await openFile(page, file(overlay({ [AVVIK]: 'ikkje' })));
-    const confirm = '#side .ev-confirm';
+    const confirm = '#side [data-layer="eigenvurdering-fil"] .ev-confirm';
     assert.match(await page.textContent(confirm), /Du har alt 1 markering her/);
     assert.deepEqual((await stored(page)).merke, { [VARIANS]: 'heilt' }); // nothing has happened yet
+    await openSet(page);
     await page.click(`${confirm} [data-ev-act="nei"]`);
     assert.equal(await page.isHidden(confirm), true);
     assert.deepEqual((await stored(page)).merke, { [VARIANS]: 'heilt' });
 
     await openFile(page, file(overlay({ [AVVIK]: 'ikkje' })));
+    await openSet(page);
     await page.click(`${confirm} [data-ev-act="ja"]`);
     assert.deepEqual((await stored(page)).merke, { [AVVIK]: 'ikkje' });
 
+    await openSet(page);
     await page.click('#side [data-ev-act="tom"]');
     assert.match(await page.textContent(confirm), /Tøme alle 1 markeringane/);
+    await openSet(page);
     await page.click(`${confirm} [data-ev-act="nei"]`);
     assert.equal(Object.keys((await stored(page)).merke).length, 1);
+    await openSet(page);
     await page.click('#side [data-ev-act="tom"]');
+    await openSet(page);
     await page.click(`${confirm} [data-ev-act="ja"]`);
     assert.deepEqual((await stored(page)).merke, {});
     assert.equal(await page.isDisabled('#side [data-ev-act="tom"]'), true);
@@ -379,11 +399,12 @@ test('with storage blocked the marks stay in memory and the page says so', { ski
     await page.evaluate(() => window.__tour.finish());
     await evOn(page);
     await mark(page, VARIANS, 'heilt');
-    assert.match(await page.textContent('#panel'), /Markeringane blir ikkje lagra i denne nettlesaren\. Last ned fila før du lukkar sida\./);
+    assert.match(await page.textContent('#panel'), /Markeringane blir ikkje lagra i denne nettlesaren\. Trykk «Lagre kopi \(fil\)» før du lukkar sida\./);
     await openMore(page);
-    assert.match(await section(page), /Markeringane blir ikkje lagra i denne nettlesaren\. Last ned fila før du lukkar sida\./);
+    assert.match(await section(page), /Markeringane blir ikkje lagra i denne nettlesaren\. Trykk «Lagre kopi \(fil\)» før du lukkar sida\./);
     assert.match(await fill(page, VARIANS), /^rgb/);
     assert.ok((await badges(page)).includes('1 av 8 kan eg godt'));
+    await openSet(page);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#side [data-ev-act="ned"]')]);
     assert.deepEqual(JSON.parse(fs.readFileSync(await dl.path(), 'utf8')).merke, { [VARIANS]: 'heilt' });
     assert.deepEqual(errors, []);
@@ -409,10 +430,11 @@ test('no network and nothing in the URL', { skip }, async () => {
     requests.length = 0;
     await mark(page, VARIANS, 'heilt');
     await openMore(page);
+    await openSet(page);
     await Promise.all([page.waitForEvent('download'), page.click('#side [data-ev-act="ned"]')]);
     assert.deepEqual(requests.filter((u) => !u.startsWith('blob:') && !u.startsWith('file:')), []);
     assert.equal(page.url().includes('heilt'), false);
-    assert.equal(new URL(page.url()).search, '?vising=elev');
+    assert.equal(new URL(page.url()).search, `?vising=elev&node=${encodeURIComponent(VARIANS)}`, 'only the place, no marks'); // the place (20c) is in the address, the mark is not
   } finally { await close(); }
 });
 
@@ -421,7 +443,7 @@ test('two pages of the same browser (the itslearning frame and a tab of its own)
   let ctx = null;
   try {
     ctx = await first.context().browser().newContext({ viewport: { width: 1400, height: 900 } }); // one browser, two pages
-    await ctx.addInitScript(TOUR_DONE);
+    await ctx.addInitScript(TOUR_DONE + KART_FIRST);
     const errs = [];
     const open = async () => {
       const p = await ctx.newPage();
@@ -487,7 +509,7 @@ test('a marked forkunnskap node is not faded, and the tema box shows the holes a
     assert.equal(await opacity(), 1);
     const after = (await badges(page)).filter((t) => /hol/.test(t));
     assert.equal(after.length, 1);
-    assert.match(after[0], new RegExp('^' + before[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' · 0 av \\d+ kan eg godt$'));
+    assert.match(after[0], new RegExp('^' + before[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ', 0 av \\d+ kan eg godt$'));
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

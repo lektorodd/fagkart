@@ -1,6 +1,6 @@
 {
   "name": "fagkart-viewer",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "description": "Frittståande, frakopla visning av fagkart (dist/<KODE>.html)",
   "scripts": {
     "build": "node build.mjs",
@@ -15,9 +15,12 @@
     "katex": "^0.16.11"
   },
   "devDependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/source-sans-3": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "playwright-core": "^1.64.1"
   },
   "private": true,

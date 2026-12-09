@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { openMap, skip, viewerDir, TOUR_DONE } from './browser.mjs';
+import { openMap, skip, viewerDir, TOUR_DONE, KART_FIRST, openSide } from './browser.mjs';
 import { makeGraph, prerequisiteChain } from '../src/graph.js';
 
 const MAP = 'fixtures/DEMO-01.json';
@@ -20,7 +20,7 @@ const base = (page) => page.url().split('?')[0];
 const ready = (page) => page.waitForSelector('html[data-ready="1"]').then(() => page.waitForTimeout(250));
 const goto = async (page, query = '') => { await page.goto(base(page) + query); await ready(page); };
 const select = (page, id) => page.evaluate((i) => window.__fk.select(i, { center: false }), id);
-const openMore = async (page) => { if ((await page.getAttribute('#moreBtn', 'aria-expanded')) !== 'true') await page.click('#moreBtn'); };
+const openMore = (page) => openSide(page, 'stiar'); // the rail on a wide screen, "Fleire val" on a phone
 const openFold = async (page) => { if (!(await page.$('#panel .fold[data-fold="stiar-foer"][open]'))) await page.click('#panel .fold[data-fold="stiar-foer"] summary'); };
 // the numbers on the nodes: { id: '3' } from the badges of the real nodes (the badges of the tema boxes are left out)
 const numbers = (page) => page.evaluate(() => Object.fromEntries(window.__cy.nodes('.ghost[role="pill-new"]').filter((g) => !g.data('area') && /^\d+$/.test(g.data('label'))).map((g) => [g.data('of'), g.data('label')])));
@@ -65,7 +65,7 @@ test('"Vis på kartet" numbers the chain and fades the rest, it stays while othe
     const members = new Set([...CHAIN, SD]);
     const all = await page.evaluate(() => window.__cy.nodes('[kind="node"]').map((x) => x.id()));
     assert.deepEqual(await faded(page), all.filter((id) => !members.has(id)).sort(), 'everything but the path fades');
-    assert.match(await page.textContent('#stView'), /føresetnadskjede/);
+    assert.match(await page.textContent('#side [data-layer="stiar"] > summary [data-layer-state]'), /føresetnadskjede/);
     assert.match(await page.textContent('#panel [data-sti-bar]'), /Føresetnader for «Standardavvik/);
 
     // other nodes can be chosen: the path stays
@@ -124,7 +124,7 @@ test('a løype is chosen in "Fleire val" and followed with Førre / Neste on a p
   let ctx;
   try {
     ctx = await first.page.context().browser().newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-    await ctx.addInitScript(TOUR_DONE);
+    await ctx.addInitScript(TOUR_DONE + KART_FIRST);
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -133,8 +133,9 @@ test('a løype is chosen in "Fleire val" and followed with Førre / Neste on a p
     await ready(page);
     await page.tap('#moreBtn');
     const text = await page.textContent('#side [data-layer="stiar"]');
-    for (const l of DATA.loeyper) assert.ok(text.includes(l.namn) && text.includes(l.skildring), l.id);
-    assert.match(text, /For 1P · 5 steg/);
+    // the description is in the title of the button, not in the panel
+    for (const l of DATA.loeyper) assert.ok(text.includes(l.namn) && !text.includes(l.skildring) && (await page.getAttribute(`#side [data-loeype="${l.id}"]`, 'title')) === l.skildring, l.id);
+    assert.match(text, /For 1P, 5 steg/);
     assert.match(text, /\b5 steg/);
     assert.equal(await page.$('#side [data-sti-steps]'), null, 'no løype, no steps');
     await page.tap('#side [data-loeype="spreiing-til-sd"]');
@@ -143,13 +144,12 @@ test('a løype is chosen in "Fleire val" and followed with Førre / Neste on a p
     assert.equal(await page.getAttribute('#side [data-loeype="normalfordeling-kort"]', 'aria-pressed'), 'false');
     assert.deepEqual(await stepList(page, '#side [data-sti-steps]'), ROUTE.nodar);
     assert.deepEqual(await numbers(page), Object.fromEntries(ROUTE.nodar.map((id, i) => [id, String(i + 1)])));
-    assert.match(await page.textContent('#stView'), /Frå gjennomsnitt til standardavvik/);
-    assert.equal(await page.isDisabled('#side [data-sti="forrige"]'), true, 'nothing before the first step');
-
-    // Neste in "Fleire val" chooses the first step; from there the card carries the buttons
-    await page.tap('#side [data-sti="neste"]');
-    await page.waitForTimeout(500);
+    assert.match(await page.textContent('#side [data-layer="stiar"] > summary [data-layer-state]'), /Frå gjennomsnitt til standardavvik/);
+    // 20d: the drawer closed and step 1 is chosen, with its card open
+    assert.equal(await page.getAttribute('#moreBtn', 'aria-expanded'), 'false');
     assert.equal(await sel(page), ROUTE.nodar[0]);
+    assert.match(await page.textContent('#panel [data-sti-bar]'), new RegExp(`steg 1 av ${ROUTE.nodar.length}`));
+    assert.match(await page.textContent('#pathChip'), new RegExp(`Løype: .*steg 1 av ${ROUTE.nodar.length}`));
     for (let i = 1; i < ROUTE.nodar.length; i++) {
       assert.match(await page.textContent('#panel [data-sti-bar]'), new RegExp(`steg ${i} av ${ROUTE.nodar.length}`));
       assert.ok((await (await page.$('#panel [data-sti="neste"]')).boundingBox()).height >= 44, 'a finger fits');
@@ -178,15 +178,18 @@ test('the other løype replaces the first, and the same one again takes it away'
   try {
     await openMore(page);
     await page.click('#side [data-loeype="spreiing-til-sd"]');
+    await openMore(page);
     await page.click('#side [data-loeype="normalfordeling-kort"]');
     const other = DATA.loeyper.find((l) => l.id === 'normalfordeling-kort');
     const n = await numbers(page);
     assert.equal(n[other.nodar[0]], '1');
     assert.equal(n[ROUTE.nodar[2]], undefined);
+    await openMore(page);
     await page.click('#side [data-loeype="normalfordeling-kort"]');
     assert.deepEqual(await numbers(page), {});
     assert.deepEqual(await faded(page), []);
     // a chain replaces a løype
+    await openMore(page);
     await page.click('#side [data-loeype="spreiing-til-sd"]');
     await select(page, SD);
     await openFold(page);

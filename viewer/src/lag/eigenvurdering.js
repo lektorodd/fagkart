@@ -1,6 +1,6 @@
 /* Layer "eigenvurdering" ("Kva kan eg?"): the student marks each concept or method as ikkje / delvis / heilt.
    The marks are an overlay (fagkart-overlegg/1, type "eigenvurdering", see docs/FORMAT.md § Overleggsformat): an object that lives in
-   localStorage under fagkart.<KODE>.eigenvurdering and is the very same object "Last ned" writes to a file and "Opne fil" reads back.
+   localStorage under fagkart.<KODE>.eigenvurdering and is the very same object "Lagre kopi (fil)" writes to a file and "Hent frå fil" reads back.
    Privacy: no name fields (the overlay is always called "Mi eigenvurdering"), no network, nothing in the URL. Student view only.
    An unmarked node is unknown, not "ikkje". Marks on ids the map does not have (a new map version) are kept, counted as orphans
    and written back on download, never deleted.
@@ -11,6 +11,8 @@
   'use strict';
 
   const FORMAT = 'fagkart-overlegg/1';
+  const SYMBOL = { ikkje: '○', delvis: '~', heilt: '✓' };
+  const TONE = { ikkje: 'hole', delvis: 'part', heilt: 'ok' }; // the tones of the badges in the core
   const NAME = 'Mi eigenvurdering'; // fixed on purpose: the file never carries a name
   const SCALE = ['ikkje', 'delvis', 'heilt'];
   const LABEL = { ikkje: 'Ikkje enno', delvis: 'Delvis', heilt: 'Godt' }; // read as "Eg kan dette …"; the stored values stay ikkje / delvis / heilt
@@ -18,8 +20,9 @@
   const STAMP = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})$/; // ISO 8601 with a zone
   const BACKUP = '.defekt';
   const BROKEN = 'Lagra markeringar kunne ikkje lesast. Den lagra teksten er teken vare på i nettlesaren, og du kan byrje på nytt.';
-  const BLOCKED = 'Markeringane blir ikkje lagra i denne nettlesaren. Last ned fila før du lukkar sida.';
-  const STORED = 'Markeringane ligg berre i denne nettlesaren. Slettar du nettlesardata, forsvinn dei. Lagre ei kopi no og då.';
+  const BLOCKED = 'Markeringane blir ikkje lagra i denne nettlesaren. Trykk «Lagre kopi (fil)» før du lukkar sida.';
+  const STORED = 'Markeringane ligg berre på denne eininga.';
+  const STORED_LONG = 'Markeringane ligg berre i denne nettlesaren. Slettar du nettlesardata, forsvinn dei. Lagre ei kopi no og då.';
   const STORED_SHORT = 'Markeringane ligg berre i denne nettlesaren.';
   const REMIND_AT = 10, REMIND_DAYS = 7; // a reminder to save a copy: 10 marks or more, and never saved, 10 more since, or 7 days since
 
@@ -48,11 +51,13 @@
   const isMark = (v) => typeof v === 'string' && SCALE.includes(v);
   const isPlainObject = (o) => o !== null && typeof o === 'object' && !Array.isArray(o);
 
+  const VISNING = typeof document === 'undefined' ? '' : (((document.querySelector('meta[name="fagkart-visning"]') || {}).content || '').split('+')[0]);
   const fresh = () => ({ format: FORMAT, kart: kode, kartversjon: version, namn: NAME, type: 'eigenvurdering', skala: SCALE.slice(), merke: {} });
   // The overlay as it is stored and downloaded: the fixed fields in a fixed order, then `oppdatert` when it has been changed
   function snapshot() {
     const o = { format: FORMAT, kart: kode, kartversjon: ov.kartversjon, namn: NAME, type: 'eigenvurdering', skala: SCALE.slice(), merke: { ...ov.merke } };
     if (ov.oppdatert) o.oppdatert = ov.oppdatert;
+    if (VISNING) o.visning = VISNING; // optional: the viewer version that wrote the file; files without it are valid
     return o;
   }
 
@@ -155,6 +160,7 @@
     pending = null; msg = null;
     if (ov.merke[id] === v) delete ov.merke[id]; else ov.merke[id] = v; // the same button once more takes the mark away
     changed();
+    if (ctx.say) ctx.say(ov.merke[id] ? `Markert: ${LABEL[v]}` : 'Markeringa er fjerna');
   }
   function clearAll() {
     pending = null;
@@ -253,13 +259,14 @@
       clear: btn('Tøm alle', () => { msg = null; pending = { kind: 'clear' }; ctxRef.update(); }, { 'data-ev-act': 'tom' }),
     };
     ui.remind = h('div', { class: 'ev-remindbox' });
-    return h('div', { class: 'ev-sec' },
-      h('p', { class: 'note' }, 'Slå på «Kva kan eg?» øvst, trykk på eit omgrep eller ein metode i kartet og vel kor godt du kan det: ikkje enno, delvis eller godt. Det du ikkje har markert, er ukjend. Slår du av, ser du kartet utan fargane dine. Markeringane står.'),
-      h('p', { class: 'note ev-stored' }, STORED),
-      ui.remind,
-      counts, ui.stamp, ui.warn, ui.broken,
+    // The counts and the warnings stay in the section; the file buttons and what they answer with are in the settings (fileSection)
+    ui.files = h('div', { class: 'ev-sec' },
       h('div', { class: 'ev-actions' }, btn('Lagre kopi (fil)', download, { 'data-ev-act': 'ned' }), btn('Hent frå fil', () => input.click(), { 'data-ev-act': 'opne' }), ui.clear, input),
       ui.confirm, ui.msg, ui.version, ui.orphans);
+    return h('div', { class: 'ev-sec' },
+      h('p', { class: 'note ev-stored', title: STORED_LONG }, STORED),
+      ui.remind,
+      counts, ui.stamp, ui.warn, ui.broken);
   }
 
   function renderSection(ctx) {
@@ -302,11 +309,12 @@
 
   fagkart.registerLayer({
     id: 'eigenvurdering',
-    label: 'Kva kan eg?',
+    label: 'Markeringane mine',
     modes: ['elev'],
     priority: 'markering',
     overlay: 'eigenvurdering',
-    cardSlot: 'top',
+    rail: 'Mine markeringar', // the button on the rail: two words, so the line breaks between them and not inside a word
+    cardSlot: 'foot', // "Eg kan dette …" stays at the bottom of the card
     // For other layers (ctx.layer('eigenvurdering')): the mark of a node ('ikkje' | 'delvis' | 'heilt' | null) and a copy of all marks.
     mark: (id) => (ov && ov.merke[id]) || null,
     marks: () => ({ ...((ov && ov.merke) || {}) }),
@@ -326,7 +334,7 @@
     styles: (c, { mix }) => [
       { selector: '.ev-ikkje', style: { 'background-color': mix(c.red, c.surface, Math.min(0.5, c.tint * 2.6)), 'border-color': c.red } },
       { selector: '.ev-delvis', style: { 'background-color': mix(c.warn, c.surface, Math.min(0.4, c.tint * 2.2)), 'border-color': c.warn } },
-      { selector: '.ev-heilt', style: { 'background-color': mix(c.mint, c.surface, 0.8), 'border-color': c.mintDeep } },
+      { selector: '.ev-heilt', style: { 'background-color': mix(c.mint, c.surface, 0.8), 'border-color': c.green } }, // c.green: 3:1 or more against the page in both themes (mintDeep is not)
       { selector: '.hole-delvis.ev-ikkje, .hole-delvis.ev-delvis, .hole-delvis.ev-heilt', style: { 'border-color': c.warn } },
       { selector: '.hole-nei.ev-ikkje, .hole-nei.ev-delvis, .hole-nei.ev-heilt', style: { 'border-color': c.red } },
       // the student's colour wins over the fade the forkunnskap layer gives a node the subject already covers (.fkok)
@@ -335,7 +343,8 @@
     nodeStyle(n, ctx, el) {
       if (!on(ctx) || el.grey || ctx.isKm(n)) return null; // a grey neighbour in the tema view stays grey
       const v = ov.merke[n.id];
-      return isMark(v) ? { classes: 'ev-' + v } : null;
+      // a symbol in the corner as well as the colour, so the state does not depend on colour alone: ✓ godt, ~ delvis, ○ ikkje enno
+      return isMark(v) ? { classes: 'ev-' + v, badge: { tone: TONE[v], size: 13, text: SYMBOL[v] } } : null;
     },
     clusterStyle(cid, ctx) {
       if (!on(ctx)) return null;
@@ -347,7 +356,7 @@
       const l = ctx.layer('forkunnskap');
       other = l && l.clusterStyle ? l.clusterStyle(cid, ctx) : null;
       const b = other && other.badge;
-      if (b) return { badge: { tone: b.tone, size: 13, text: `${b.text} · ${countLine(t)}` } };
+      if (b) return { badge: { tone: b.tone, size: 13, text: `${b.text}, ${countLine(t)}` } };
       return { badge: { tone: t.heilt === t.total ? 'ok' : 'part', size: 13, text: countLine(t) } };
     },
     nodeCard(n, ctx) {
@@ -367,5 +376,14 @@
       return t.heilt ? `${t.heilt} godt` : t.delvis ? `${t.delvis} delvis` : t.ikkje ? `${t.ikkje} ikkje enno` : '';
     },
     render: (ctx) => renderSection(ctx),
+  });
+
+  // The file buttons of the markings live under the cog (group innstillingar); built by the toolbar of the layer above, which comes first
+  fagkart.registerLayer({
+    id: 'eigenvurdering-fil',
+    label: 'Markeringane mine: fil',
+    modes: ['elev'],
+    group: 'innstillingar',
+    toolbar: () => (ui ? ui.files : null),
   });
 })();

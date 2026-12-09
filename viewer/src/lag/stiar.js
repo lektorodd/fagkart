@@ -32,10 +32,16 @@
   function setActive(ctx, next) {
     active = next;
     cursor = -1;
+    // a løype starts where the student can see it: step 1 is chosen with its card open (this also closes "Fleire val"); one update, so one entry in the history
+    if (active && active.kind === 'loeype') {
+      path = resolve(ctx);
+      const first = firstShown(ctx);
+      if (first) { ctx.select(first, { center: true }); if (ctx.state.sel !== first) ctx.update(); return; }
+    }
     ctx.update();
     if (active) { const p = resolve(ctx); if (p) ctx.frame(p.ids.filter((id) => shown(ctx, id))); }
   }
-  const clear = (ctx) => { active = null; cursor = -1; ctx.update(); };
+  const clear = (ctx) => { const was = active; active = null; cursor = -1; ctx.update(); if (was) ctx.say(was.kind === 'loeype' ? 'Løypa er fjerna' : 'Stien er fjerna'); };
 
   // The mark of the student on a node, or null in the teacher view (and when the layer "Kva kan eg?" is missing or the node is unmarked)
   function markOf(ctx, id) {
@@ -93,6 +99,39 @@
     };
     return [mk(-1, 'Førre', 'forrige'), mk(1, 'Neste', 'neste')];
   }
+  // The step the Neste button leads to (index in the løype), or -1
+  const nextIndex = (ctx) => {
+    if (!path) return -1;
+    for (let i = position(ctx) + 1; i < path.ids.length; i++) if (shown(ctx, path.ids[i])) return i;
+    return -1;
+  };
+  // ---------- The chip over the map ----------
+  // While a sti or løype is active the map is dimmed: the chip says why and offers the way out (same place and style as the chip of a chosen goal)
+  function renderChip(ctx) {
+    const el = ctx.pathChip;
+    if (!el) return;
+    const on = !!(active && path);
+    el.hidden = !on;
+    if (!on) { el.replaceChildren(); return; }
+    const { h } = ctx, loeype = active.kind === 'loeype', at = loeype ? position(ctx) : -1;
+    const text = loeype
+      ? [h('strong', null, 'Løype: '), h('span', { class: 'pc-title' }, ctx.rich(path.title)), h('span', { class: 'pc-step' }, at >= 0 ? `, steg ${at + 1} av ${path.ids.length}` : `, ${path.ids.length} steg`)]
+      : [h('strong', null, 'Sti: '), 'det du må kunne før ', ctx.rich(ctx.byId.get(active.id).namn)];
+    const btn = (label, aria, fn, extra) => {
+      const b = h('button', { type: 'button', 'aria-label': aria, 'data-sti-chip': label, ...(extra || {}) }, label);
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const kids = [h('span', { class: 'pc-text' }, text)];
+    if (loeype) {
+      const prev = btn('‹', 'Førre steg', () => stepTo(ctx, -1), { 'data-sti-chip': 'forrige' });
+      const next = btn('›', 'Neste steg', () => stepTo(ctx, 1), { 'data-sti-chip': 'neste' });
+      prev.disabled = !canStep(ctx, -1); next.disabled = !canStep(ctx, 1);
+      kids.push(prev, next);
+    }
+    kids.push(btn('✕', loeype ? 'Fjern løypa' : 'Fjern stien', () => clear(ctx), { 'data-sti-chip': 'fjern' }));
+    el.replaceChildren(...kids);
+  }
   const removeButton = (ctx) => {
     const b = ctx.h('button', { type: 'button', class: 'btn sti-nav', 'data-sti': 'fjern' }, 'Fjern sti');
     b.addEventListener('click', () => clear(ctx));
@@ -108,11 +147,11 @@
       steps: h('div', { class: 'sti-stepsbox' }),
     };
     return h('div', { class: 'sti-sec' },
-      h('p', { class: 'note' }, 'Ei løype er ei rekkjefølgje av omgrep og metodar som passar til eit føremål. Vel ei, så får stega nummer på kartet.'),
       ui.active, ui.list, ui.steps);
   }
 
   function renderSection(ctx) {
+    renderChip(ctx);
     if (!ui) return;
     const { h } = ctx, routes = loeyper(ctx);
     // an active chain (from a card) is named here too, with the way out
@@ -122,10 +161,9 @@
 
     ui.list.replaceChildren(...(routes.length ? routes.map((l) => {
       const on = active && active.kind === 'loeype' && active.id === l.id;
-      const b = h('button', { type: 'button', class: 'sti-route', 'aria-pressed': String(!!on), 'data-loeype': l.id },
+      const b = h('button', { type: 'button', class: 'sti-route', 'aria-pressed': String(!!on), 'data-loeype': l.id, title: l.skildring ? texLabel(l.skildring) : null },
         h('span', { class: 'sti-rname' }, ctx.rich(l.namn)),
-        l.skildring ? h('span', { class: 'sti-rdesc' }, ctx.rich(l.skildring)) : null,
-        h('span', { class: 'note' }, [(l.maalgruppe || []).length ? `For ${l.maalgruppe.map(ctx.fagLabel).join(', ')}` : null, `${l.ids.length} steg`].filter(Boolean).join(' · ')));
+        h('span', { class: 'note' }, [(l.maalgruppe || []).length ? `For ${l.maalgruppe.map(ctx.fagLabel).join(', ')}` : null, `${l.ids.length} steg`].filter(Boolean).join(', ')));
       b.addEventListener('click', () => setActive(ctx, on ? null : { kind: 'loeype', id: l.id }));
       return h('li', null, b);
     }) : [h('li', { class: 'empty' }, 'Dette kartet har ingen løyper enno.')]));
@@ -136,6 +174,7 @@
       h('h3', null, 'Stega i «', ctx.rich(route.title), '»'),
       h('ol', { class: 'sti-list', 'data-sti-steps': '' }, route.ids.map((id, i) => stepItem(ctx, id, { now: ctx.state.sel === id }))),
       h('div', { class: 'sti-actions' }, navList(ctx), removeButton(ctx)),
+      ctx.mode === 'laerar' && ctx.copyLinkButton ? ctx.copyLinkButton() : null,
     ] : []));
   }
 
@@ -145,9 +184,11 @@
   function barCard(n, ctx) {
     if (!active || !path || ctx.isKm(n)) return null;
     const { h } = ctx, loeype = active.kind === 'loeype', at = loeype ? path.ids.indexOf(n.id) : -1;
+    const nx = loeype && at < 0 ? nextIndex(ctx) : -1;
     return h('div', { class: 'sti-bar', 'data-sti-bar': '' },
       h('p', { class: 'sti-now-title' }, h('strong', null, loeype ? 'Løype: ' : 'Sti: '), ctx.rich(path.title),
-        loeype && at >= 0 ? h('span', { class: 'note' }, ` · steg ${at + 1} av ${path.ids.length}`) : null),
+        loeype && at >= 0 ? h('span', { class: 'note' }, `, steg ${at + 1} av ${path.ids.length}`) : null),
+      loeype && at < 0 ? h('p', { class: 'note', 'data-sti-outside': '' }, nx >= 0 ? `Du er utanfor løypa. Neste tek deg til steg ${nx + 1}.` : 'Du er utanfor løypa.') : null,
       h('div', { class: 'sti-actions' }, loeype ? navList(ctx) : [], removeButton(ctx)));
   }
 
@@ -165,8 +206,17 @@
     ], chain.length);
   }
 
+  // What the place (URL and history) of the core asks of this layer: the active løype, and starting or stopping one by id
+  const firstShown = (ctx) => (path ? path.ids.find((id) => shown(ctx, id)) || null : null);
   fagkart.registerLayer({
     id: 'stiar',
+    loeype: () => (active && active.kind === 'loeype' ? active.id : null),
+    hasLoeype: (ctx, id) => loeyper(ctx).some((l) => l.id === id),
+    setLoeype(ctx, id) { if (id) { active = { kind: 'loeype', id }; cursor = -1; ctx.update(); } else if (active && active.kind === 'loeype') clear(ctx); },
+    firstStep: (ctx) => firstShown(ctx),
+    hasPath: () => !!(active && path), // for Escape in the core
+    clearPath: (ctx) => clear(ctx),
+
     label: 'Løyper',
     priority: 'sti',
     cardSlot: 'bottom',

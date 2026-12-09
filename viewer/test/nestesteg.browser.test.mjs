@@ -3,7 +3,7 @@
 // Skipped when no Chromium is installed. Run with: npm test (in viewer/)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openMap, skip } from './browser.mjs';
+import { openMap, skip, openSide } from './browser.mjs';
 
 const MAP = 'fixtures/DEMO-01.json';
 const P = 'DEMO-01/';
@@ -14,7 +14,7 @@ const select = (page, id) => page.evaluate((i) => window.__fk.select(i, { center
 const evOn = async (p) => { if (await p.$('#evBtn:not([hidden])[aria-pressed="false"]')) { await p.click('#evBtn'); await p.waitForTimeout(150); } }; // "Kva kan eg?" on: the card has the buttons
 const goto = async (page, query = '') => { await page.goto(base(page) + query); await ready(page); await evOn(page); };
 const mark = async (page, id, v) => { await evOn(page); await select(page, id); await page.click(`#panel [data-ev="${v}"]`); };
-const openMore = async (page) => { if ((await page.getAttribute('#moreBtn', 'aria-expanded')) !== 'true') await page.click('#moreBtn'); };
+const openMore = (page) => openSide(page, 'nestesteg');
 const SEC = '#side [data-layer="nestesteg"]';
 const names = (page, key) => page.$$eval(`${SEC} [data-ns-list="${key}"] li`, (lis) => lis.map((li) => li.querySelector('button').textContent.trim()));
 const notes = (page, key) => page.$$eval(`${SEC} [data-ns-list="${key}"] li`, (lis) => lis.map((li) => (li.querySelector('.ns-n') || {}).textContent));
@@ -38,12 +38,13 @@ test('without marks: the hint and the starting points, and a click on one select
     await goto(page, '?vising=elev');
     await openMore(page);
     const text = await page.textContent(SEC);
-    assert.match(text, /Slå på «Kva kan eg\?» og marker nokre omgrep \(ikkje enno · delvis · godt\), så får du forslag her\./);
+    assert.match(text, /Marker nokre omgrep, så får du forslag\./);
     assert.match(text, /Startpunkt/);
     assert.doesNotMatch(text, /Svake punkt/);
     assert.equal((await names(page, 'ready')).length, 5);
     assert.match(text, /\d+ omgrep og metodar i faget er ikkje markerte enno/);
     assert.equal(await page.textContent('#stView'), ''); // the switch is off: nothing in the status
+    await page.evaluate(() => { document.querySelector('.ns-startbox').open = true; }); // the starting points wait in a closed box
     await page.click(`${SEC} [data-ns-list="ready"] li button`);
     assert.match(await page.textContent('#panel h2, #panel .ptitle, #panel'), /Avvik|avvik/);
     assert.deepEqual(errors, []);
@@ -81,7 +82,8 @@ test('ten marks: the lists follow, "Vis på kartet" marks and fades, and the sam
     const nKlar = b.filter((x) => x === 'klar').length, nSvakt = b.filter((x) => x === 'svakt').length;
     assert.ok(nKlar > 0 && nSvakt > 0, b.join('|'));
     assert.equal(nKlar + nSvakt, klar.length + weak.filter((w) => !klar.includes(w)).length, 'one badge per listed node');
-    assert.ok((await page.textContent('#stView')).split(', ').includes(`${klar.length} ${klar.length === 1 ? 'klar' : 'klare'}`), await page.textContent('#stView'));
+    assert.equal(await page.textContent(`${SEC} > summary [data-layer-state]`), `${klar.length} ${klar.length === 1 ? 'klar' : 'klare'}`, 'the status stands by the section');
+    assert.equal(await page.textContent('#stView'), '');
     const fadedNodes = await faded(page);
     for (const id of ['avvik', 'spreiing', 'histogram', 'klokkekurve']) assert.ok(fadedNodes.includes(id), id + ' is heilt and fades');
     for (const id of ['fk-gjennomsnitt', 'kvadrert-avvik', 'standardnormal', 'fk-sumteikn', 'rekne-sd', 'z-verdi']) assert.ok(!fadedNodes.includes(id), id + ' is a weak point and stays');
@@ -98,7 +100,7 @@ test('ten marks: the lists follow, "Vis på kartet" marks and fades, and the sam
     // switched off again: the map is plain
     await page.click(`${SEC} .switch`);
     assert.deepEqual((await badges(page)).filter((x) => x === 'klar' || x === 'svakt'), []);
-    assert.doesNotMatch(await page.textContent('#stView'), /klar/);
+    assert.equal(await page.textContent(`${SEC} > summary [data-layer-state]`), '');
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -108,7 +110,7 @@ test('a node whose forkunnskap is marked ikkje is not offered; the card says wha
   try {
     await goto(page, '?vising=elev');
     await select(page, 'avvik');
-    assert.match(await page.textContent('#panel .ns-card'), /^Du har det du treng for å lære dette$/);
+    assert.equal(await page.$('#panel .ns-card'), null, 'nothing marked: no line, and no "Manglar" (no verdict without grounds)');
     await page.click('#panel [data-ev="delvis"]');
     assert.match(await page.textContent('#panel .ns-card'), /^Du har det du treng for å lære dette$/); // not mastered yet: still a step
     await mark(page, 'fk-gjennomsnitt', 'ikkje');

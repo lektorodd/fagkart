@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
-import { skip, viewerDir, chromiumPath, TOUR_DONE } from './browser.mjs';
+import { skip, viewerDir, chromiumPath, TOUR_DONE, KART_FIRST } from './browser.mjs';
 import { distDir } from './kart.mjs';
 
 const S2 = path.join(distDir, 'S2.json');
@@ -38,7 +38,7 @@ async function launch() {
 }
 async function open(browser, base, viewport, extra = {}) {
   const ctx = await browser.newContext({ viewport, ...extra });
-  await ctx.addInitScript(TOUR_DONE);
+  await ctx.addInitScript(TOUR_DONE + KART_FIRST);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -60,7 +60,7 @@ for (const [name, viewport, shot] of [['phone, 390 px', { width: 390, height: 84
       assert.equal(await page.textContent('h1'), 'Fagkart');
       assert.equal(await page.evaluate(() => document.querySelectorAll('ul.kart > li').length), 1, 'one public map');
       assert.match(await page.textContent('ul.kart'), /Matematikk S2/);
-      assert.deepEqual(await page.locator('ul.kart a').evaluateAll((a) => a.map((x) => [x.textContent, x.getAttribute('href')])), [['Opne kartet', 's2/'], ['Elevvising', 's2/?vising=elev']]);
+      assert.deepEqual(await page.locator('ul.kart a').evaluateAll((a) => a.map((x) => [x.textContent, x.getAttribute('href')])), [['Opne kartet', 's2/?vising=laerar'], ['Elevvising', 's2/?vising=elev']]);
       assert.equal(await page.evaluate(() => { const i = document.querySelector('.hero img'); return i.complete && i.naturalWidth > 0; }), true, 'the picture of S2 is loaded');
       assert.ok(!(await page.textContent('body')).match(/MAT1[12]-01|mat1[12]-01/i), 'no other map by code');
       const hrefs = await page.locator('a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
@@ -85,7 +85,7 @@ test('front page, dark mode: a dark board, no sideways scroll', opts, async () =
   const browser = await launch();
   try {
     const { page, errors } = await open(browser, s.base, { width: 390, height: 844 }, { colorScheme: 'dark' });
-    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(21, 32, 43)');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(14, 31, 34)'); // Fjord: a deep fjord
     assert.equal(await noSideways(page), true);
     fs.mkdirSync(SHOTS, { recursive: true });
     await page.screenshot({ path: path.join(SHOTS, 'landingsside-mork.png'), fullPage: true });
@@ -106,7 +106,15 @@ test('the buttons open the map and the student view', opts, async () => {
     await page.goBack();
     await page.click('ul.kart a:text("Opne kartet")');
     await page.waitForSelector('html[data-ready="1"]');
+    // "Opne kartet" asks for the teacher view and overrides the remembered student view
+    assert.equal(new URL(page.url()).searchParams.get('vising'), 'laerar');
     assert.equal(await page.isHidden('#evBtn'), true, 'the teacher view');
+    await page.reload();
+    await page.waitForSelector('html[data-ready="1"]');
+    assert.equal(await page.isHidden('#evBtn'), true, '"Lærar" forgot the student view');
+    await page.goto(s.base + 's2/'); // without the parameter the choice is remembered
+    await page.waitForSelector('html[data-ready="1"]');
+    assert.equal(await page.isHidden('#evBtn'), true, 'the teacher view is remembered');
     assert.deepEqual(errors.filter((e) => !/ERR_/.test(e)), []);
   } finally { await browser.close(); await s.close(); }
 });
