@@ -79,6 +79,13 @@
     return result;
   }
 
+  // The ids of a list as the student meets them: those of the open tema first, then the rest (each part keeps its learning order)
+  function suggestions(ctx, ids) {
+    if (!ctx.tema) return ids;
+    const inTema = (id) => ctx.groupOf(ctx.byId.get(id)) === ctx.tema;
+    return [...ids.filter(inTema), ...ids.filter((id) => !inTema(id))];
+  }
+
   // ---------- Views ----------
   const nPrereq = (k) => `${k} ${k === 1 ? 'føresetnad' : 'føresetnader'}`;
   const buildsOn = (k) => (k === 0 ? 'Ingen omgrep byggjer på dette' : `${k} omgrep byggjer på dette`);
@@ -105,6 +112,7 @@
     return h('div', { class: 'ns-block' }, kids);
   }
 
+  let startOpen = false;
   function buildSection(ctx) {
     const { h } = ctx;
     const input = h('input', { type: 'checkbox', 'data-ns-show': '' });
@@ -122,19 +130,27 @@
   function renderSection(ctx) {
     if (!ui) return;
     const p = plan(ctx);
+    if (!ctx.state.ev) show = false; // "Vis på kartet" goes with "Kva kan eg?"
     ui.input.checked = show;
     const start = !p.marked;
     ui.intro.hidden = !start;
-    ui.intro.textContent = start ? 'Slå på «Kva kan eg?» og marker nokre omgrep (ikkje enno · delvis · godt), så får du forslag her.' : '';
+    ui.intro.textContent = start ? (ctx.state.ev ? 'Marker nokre omgrep, så får du forslag.' : 'Slå på «Kva kan eg?» og marker nokre omgrep, så får du forslag.') : '';
+    const ready = suggestions(ctx, p.ready);
     const blocks = [
-      listBlock(ctx, 'ready', start ? 'Startpunkt' : 'Klar til å lære', p.ready.map((id) => ({ id })), () => '',
+      listBlock(ctx, 'ready', start ? 'Dei fyrste stega' : `Klar til å lære (${ready.length})`, ready.map((id) => ({ id })), () => '',
         start ? 'Ingen startpunkt.' : 'Ingenting er klart akkurat no.'),
     ];
     if (!start) {
       blocks.push(listBlock(ctx, 'weak', 'Svake punkt', p.weak, (it) => buildsOn(it.count),
         'Ingen svake punkt: du har ikkje markert noko som «ikkje enno» eller «delvis».'));
     }
-    ui.lists.replaceChildren(...blocks);
+    // nothing marked yet: the starting points wait in a closed box, so the section is one line
+    if (start) {
+      const box = ctx.h('details', { class: 'ns-startbox', open: startOpen }, ctx.h('summary', null, 'Startpunkt'), ...blocks);
+      box.addEventListener('toggle', () => { startOpen = box.open; });
+      ui.lists.replaceChildren(box);
+    } else ui.lists.replaceChildren(...blocks);
+    ui.rest.hidden = start;
     ui.rest.textContent = p.unassessed === 1 ? '1 omgrep eller metode i faget er ikkje markert enno.' : p.unassessed ? `${p.unassessed} omgrep og metodar i faget er ikkje markerte enno.` : 'Alt er markert.';
   }
 
@@ -147,24 +163,38 @@
     plan,
     init(ctx) { ctxRef = ctx; },
     nodeStyle(n, ctx, el) {
-      if (!show || el.grey || ctx.isKm(n)) return null;
+      if (!show || !ctx.state.ev || el.grey || ctx.isKm(n)) return null; // "Vis på kartet" needs "Kva kan eg?"
       const p = plan(ctx);
       if (p.ready.includes(n.id)) return { badge: { tone: 'new', text: 'klar' } };
       if (p.weak.some((w) => w.id === n.id)) return { badge: { tone: 'hole', text: 'svakt' } };
       return { fade: true };
     },
     nodeCard(n, ctx) {
-      if (ctx.isKm(n) || ctx.isFk(n)) return null;
+      if (ctx.isKm(n)) return null;
+      if (!ctx.state.ev) return null; // "Kva kan eg?" is off
       const p = plan(ctx);
-      if (p.mastered(n.id)) return null;
-      const { h } = ctx, miss = p.missing(n.id);
-      if (!miss.length) return h('p', { class: 'ns-card ns-ok' }, 'Du har det du treng for å lære dette');
-      return h('details', { class: 'ns-card ns-miss' }, h('summary', null, `Manglar: ${nPrereq(miss.length)}`), h('ul', { class: 'links' }, miss.map((id) => ctx.nodeLink(id))));
+      if (!p.marked) return null; // nothing marked: "Manglar" would be a verdict the student has given no grounds for
+      const { h } = ctx, kids = [];
+      if (!ctx.isFk(n) && !p.mastered(n.id)) {
+        const miss = p.missing(n.id);
+        kids.push(!miss.length ? h('p', { class: 'ns-card ns-ok' }, 'Du har det du treng for å lære dette')
+          : h('details', { class: 'ns-card ns-miss' }, h('summary', null, `Manglar: ${nPrereq(miss.length)}`), h('ul', { class: 'links' }, miss.map((id) => ctx.nodeLink(id)))));
+      }
+      // the next suggestion without opening "Fleire val": the one after this node in the list, else the first other one
+      const list = suggestions(ctx, p.ready), i = list.indexOf(n.id);
+      const nextId = i >= 0 ? list[i + 1] || list.find((id) => id !== n.id) : list[0];
+      if (nextId && nextId !== n.id) {
+        const b = h('button', { type: 'button', class: 'btn ns-next', 'data-ns-next': '' }, 'Neste forslag ›');
+        b.addEventListener('click', () => ctx.select(nextId, { center: true }));
+        kids.push(b);
+      }
+      return kids.length ? h('div', { class: 'ns-cardwrap' }, kids) : null;
     },
     toolbar: (ctx) => buildSection(ctx),
     render: (ctx) => renderSection(ctx),
+    chip: (ctx) => (show && ctx.state.ev ? `Neste steg: ${plan(ctx).ready.length} klare` : null),
     status: (ctx) => {
-      if (!show) return '';
+      if (!show || !ctx.state.ev) return '';
       const k = plan(ctx).ready.length;
       return k === 1 ? '1 klar' : `${k} klare`;
     },

@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir } from './browser.mjs';
+import { openMap, skip, viewerDir, openSide } from './browser.mjs';
 
 const MAP = 'fixtures/DEMO-01.json';
 const KEY = 'fagkart.DEMO-01.markering';
@@ -22,7 +22,7 @@ const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)
 const classes = (page, id) => page.evaluate((i) => window.__cy.getElementById(i).classes(), id);
 const badges = (page) => page.evaluate(() => window.__cy.nodes('.ghost[role^="pill-"]').map((n) => n.data('label')));
 const section = (page) => page.textContent('#side [data-layer="markering"]');
-const openMore = async (page) => { if ((await page.getAttribute('#moreBtn', 'aria-expanded')) !== 'true') await page.click('#moreBtn'); };
+const openMore = (page) => openSide(page, 'markering'); // the rail on a wide screen, "Fleire val" on a phone
 const act = async (page, a) => { await openMore(page); await page.click(`#side [data-layer="markering"] [data-mk-act="${a}"]`); await page.waitForTimeout(120); };
 const file = (text, name = 'fil.json') => ({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
 const key = async (page, k) => { await page.keyboard.press(k); await page.waitForTimeout(60); };
@@ -47,7 +47,8 @@ test('off until a file is opened or "Ny markering" is chosen, and only in the te
   try {
     await openMore(page);
     assert.match(await section(page), /Ny markering/);
-    assert.match(await section(page), /Opne fil/);
+    assert.match(await section(page), /Hent frå fil/);
+    assert.match(await section(page), /Markeringane blir hugsa i denne nettlesaren på denne maskina/);
     assert.equal(await page.isHidden('#side [data-mk-act="lagre"]'), true, 'nothing to save yet');
     await select(page, KM01_NODES[0]);
     assert.equal(await page.$('#panel [data-mk-card]'), null, 'off: nothing in the card');
@@ -66,11 +67,11 @@ test('eksamen: open the file, mark five nodes with the keys, make a set, save to
   try {
     const requests = [];
     const pageUrl = page.url();
-    page.on('request', (r) => { if (!/^(blob|data):/.test(r.url()) && r.url() !== pageUrl) requests.push(r.url()); });
+    page.on('request', (r) => { if (!/^(blob|data):/.test(r.url()) && r.url().split('?')[0] !== pageUrl.split('?')[0]) requests.push(r.url()); });
     await page.evaluate((t) => { window.__fs.text = t; }, EKSAMEN);
     await act(page, 'opne');
     assert.match(await section(page), /Opna «Eksamen DEMO-01, konstrukt»/);
-    assert.match(await section(page), /«Lagre» skriv rett til eksamen-DEMO-01\.json/);
+    assert.match(await section(page), /Hugsa i nettlesaren, henta frå fila eksamen-DEMO-01\.json/);
     assert.equal((await overlay(page)).merke[D('avvik')], 'del1');
     assert.ok((await classes(page, D('avvik'))).includes('mk-blue'), 'del 1 is blue on the map');
     assert.ok((await classes(page, D('rekne-sd'))).includes('mk-sett'), 'the first set is active: its frame');
@@ -79,7 +80,7 @@ test('eksamen: open the file, mark five nodes with the keys, make a set, save to
     assert.deepEqual(await page.$$eval('#panel [data-mk]', (bs) => bs.map((b) => b.textContent)), ['1Del 1 (utan hjelpemiddel)', '2Del 2', '3Ikkje eigna', '4Uavklart']);
     assert.equal(await page.getAttribute('#panel [data-mk="del2"]', 'aria-checked'), 'true');
     assert.equal(await page.inputValue('#panel [data-mk-notat]'), 'Demo: eit notat frå møtet.');
-    assert.match(await page.textContent('#panel .mk-sets'), /I sett: Sett A, hausten 2027/);
+    assert.match(await page.textContent('#panel .mk-sets'), /I gruppe: Sett A, hausten 2027/);
     // a new set, active
     await openMore(page);
     await page.fill('#side [data-mk-settnamn]', 'Sett B');
@@ -126,12 +127,13 @@ test('eksamen: open the file, mark five nodes with the keys, make a set, save to
     // the badge on the tema box
     await page.evaluate(() => window.__fk.goLevel('tema'));
     await page.waitForTimeout(400);
-    assert.ok((await badges(page)).some((t) => /^3 del 1 · 2 del 2 · 1 ikkje eigna · 1 uavklart$/.test(t)), (await badges(page)).join(' | '));
+    assert.ok((await badges(page)).some((t) => /^3 del 1, 2 del 2, 1 ikkje eigna, 1 uavklart$/.test(t)), (await badges(page)).join(' | '));
     // save: straight to the opened file
-    assert.match(await section(page), /Ulagra endringar/);
+    assert.match(await section(page), /endringar etter det/);
     await act(page, 'lagre');
     assert.match(await section(page), /Lagra i eksamen-DEMO-01\.json/);
-    assert.match(await section(page), /Alt er lagra/);
+    assert.match(await section(page), /sist lagra som fil: i dag \d\d\.\d\d/);
+    assert.doesNotMatch(await section(page), /endringar etter det/);
     const written = JSON.parse(await page.evaluate(() => window.__fs.text));
     assert.deepEqual(await page.evaluate(() => window.__fs.names), ['eksamen-DEMO-01.json']);
     assert.equal(written.type, 'dekning');
@@ -143,8 +145,17 @@ test('eksamen: open the file, mark five nodes with the keys, make a set, save to
     await ready(page);
     assert.deepEqual(await overlay(page), written);
     assert.equal((await stored(page)).ulagra, false);
-    // "Lukk", then open the saved file again: all is there
+    // "Slutt å markere" asks, also when all is saved, and names the file; "Avbryt" leaves all as it was
+    assert.equal(await page.textContent('#side [data-layer="markering"] [data-mk-act="lukk"]'), 'Slutt å markere');
     await act(page, 'lukk');
+    assert.equal(await page.textContent('#side [data-layer="markering"] .ev-confirm p'),
+      'Markeringa blir fjerna frå denne nettlesaren. Du kan hente ho att frå fila eksamen-DEMO-01.json.');
+    await act(page, 'nei');
+    assert.deepEqual(await overlay(page), written);
+    assert.deepEqual((await stored(page)).overlegg, written, 'Avbryt: the copy in this browser is still there');
+    // yes: then open the saved file again, and all is there
+    await act(page, 'lukk');
+    await act(page, 'ja');
     assert.equal(await overlay(page), null);
     assert.equal(await stored(page), null, 'closed: no copy kept');
     assert.deepEqual(await page.evaluate(() => window.__cy.nodes('[id ^= "DEMO-01/"]').filter((n) => /\bmk-/.test(n.classes().join(' '))).map((n) => n.id())), [], 'closed: no colours');
@@ -173,7 +184,7 @@ test('the coverage table: counts per competence goal, "ingen" in red, the two ex
     const row = (km) => page.$$eval(`#side [data-mk-dekning] tr[data-km="${km}"] > *`, (cs) => cs.map((c) => c.textContent));
     // km01: avvik (del 1) and rekne-sd (del 2); km02 has no mark
     const r1 = await row(D('km01')), r2 = await row(D('km02'));
-    assert.equal(r1[0], 'km01');
+    assert.match(r1[0], /^km01 utforske og beskrive spreiing/, 'the code and the first words of the goal');
     assert.deepEqual(r1.slice(2), ['1', '1', '·', '·', '2']);
     assert.equal(r2[r2.length - 1], 'ingen');
     assert.equal(await page.getAttribute(`#side [data-mk-dekning] tr[data-km="${D('km02')}"] td:last-child`, 'class'), 'mk-none');
@@ -194,7 +205,7 @@ test('the coverage table: counts per competence goal, "ingen" in red, the two ex
     await km(D('km02'));
     assert.match(await page.textContent('#panel [data-mk-km]'), /Ingen er merkte/);
     await km(D('km01'));
-    assert.match(await page.textContent('#panel [data-mk-km]'), /1 del 1 · 1 del 2/);
+    assert.match(await page.textContent('#panel [data-mk-km]'), /1 del 1, 1 del 2/);
     // the table as text
     const text = await page.evaluate(() => window.__fk.layers.get('markering').dekningTekst());
     assert.match(text, /^Eksamen DEMO-01, konstrukt \(DEMO-01, versjon 0\.1\)\n/);
@@ -214,7 +225,7 @@ test('årsplan: "Ny markering" with three values, the keys, "ingen", the badge; 
   try {
     const requests = [];
     const pageUrl = page.url();
-    page.on('request', (r) => { if (!/^(blob|data):/.test(r.url()) && r.url() !== pageUrl) requests.push(r.url()); });
+    page.on('request', (r) => { if (!/^(blob|data):/.test(r.url()) && r.url().split('?')[0] !== pageUrl.split('?')[0]) requests.push(r.url()); });
     await act(page, 'ny');
     await page.fill('#side [data-mk-nytt-namn]', 'Årsplan 2027–28');
     await page.click('#side [data-mk-skala="aarsplan"]');
@@ -234,7 +245,7 @@ test('årsplan: "Ny markering" with three values, the keys, "ingen", the badge; 
     // s without a set says so
     await key(page, 's');
     await openMore(page);
-    assert.match(await section(page), /Ingen sett er aktivt/);
+    assert.match(await section(page), /Ingen gruppe er aktiv/);
     assert.equal((await page.$$eval(`#side [data-mk-dekning] tr[data-km="${D('km02')}"] td:last-child`, (c) => c.map((x) => x.textContent)))[0], 'ingen');
     // one value in use on a tema: "1 av 7 planlagt"
     await page.keyboard.press('Escape');
@@ -249,7 +260,15 @@ test('årsplan: "Ny markering" with three values, the keys, "ingen", the badge; 
     assert.equal(dl.suggestedFilename(), 'markering-DEMO-01-arsplan-2027-28.json');
     const saved = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
     assert.deepEqual(saved.merke, { [KM01_NODES[0]]: 'planlagt' });
-    assert.match(await section(page), /Lasta ned markering-DEMO-01-arsplan-2027-28\.json/);
+    assert.match(await section(page), /Fila markering-DEMO-01-arsplan-2027-28\.json ligg i Nedlastingar/);
+    // a downloaded file is in the downloads folder: "Slutt å markere" says so, also after a reload; "Avbryt" leaves all as it was
+    await page.reload();
+    await ready(page);
+    await act(page, 'lukk');
+    assert.equal(await page.textContent('#side [data-layer="markering"] .ev-confirm p'),
+      'Markeringa blir fjerna frå denne nettlesaren. Du kan hente ho att frå fila markering-DEMO-01-arsplan-2027-28.json (Nedlastingar).');
+    await act(page, 'nei');
+    assert.deepEqual((await overlay(page)).merke, saved.merke);
     // the fixture: opening it while there are no unsaved changes replaces at once
     await page.setInputFiles('#side [data-mk-file]', file(AARSPLAN, 'aarsplan.json'));
     await page.waitForTimeout(150);
@@ -280,7 +299,7 @@ test('own scale, sets (rename, active, delete), files that are refused, and "Vis
     await page.click('#side [data-mk-skala="eiga"]');
     await page.fill('#side [data-mk-eiga]', 'Ja');
     await act(page, 'lag');
-    assert.match(await section(page), /2–6 verdiar/);
+    assert.match(await section(page), /Eigne kategoriar må vere 2–6/);
     assert.equal(await overlay(page), null);
     await page.fill('#side [data-mk-eiga]', 'Ja, Nei, Kanskje');
     await act(page, 'lag');
@@ -291,7 +310,7 @@ test('own scale, sets (rename, active, delete), files that are refused, and "Vis
     for (const s of ['A', 'B']) { await page.fill('#side [data-mk-settnamn]', s); await page.click('#side [data-mk-act="lag-sett"]'); }
     await page.fill('#side [data-mk-settnamn]', 'A');
     await page.click('#side [data-mk-act="lag-sett"]');
-    assert.match(await section(page), /Det finst alt eit sett som heiter «A»/);
+    assert.match(await section(page), /Det finst alt ei gruppe som heiter «A»/);
     await page.click('#side [data-mk-aktiv="A"]');
     await page.fill('#side [data-mk-settnamn-for="A"]', 'Sett A');
     await page.press('#side [data-mk-settnamn-for="A"]', 'Enter');
@@ -309,7 +328,7 @@ test('own scale, sets (rename, active, delete), files that are refused, and "Vis
       ['{', /ikkje gyldig JSON/],
       [JSON.stringify({ ...JSON.parse(EKSAMEN), kart: 'S2' }), /laga for kartet «S2»/],
       [JSON.stringify({ ...JSON.parse(EKSAMEN), type: 'eigenvurdering' }), /type «eigenvurdering»/],
-      [JSON.stringify({ ...JSON.parse(EKSAMEN), skala: ['a'] }), /2–6 ulike verdiar/],
+      [JSON.stringify({ ...JSON.parse(EKSAMEN), skala: ['a'] }), /må vere 2–6 og ulike/],
     ];
     for (const [text, re] of tries) {
       await page.setInputFiles('#side [data-mk-file]', file(text));
@@ -346,7 +365,7 @@ test('own scale, sets (rename, active, delete), files that are refused, and "Vis
     assert.equal(await page.evaluate(() => window.__fk.state.tekst), tekst);
     assert.equal(await badgeSize(), 13);
     // the keys are listed in the section
-    assert.match(await page.textContent('#side [data-mk-sub-tastar]'), /fjernar markeringa.*opnar notatet.*aktive settet/s);
+    assert.match(await page.textContent('#side [data-mk-sub-tastar]'), /fjernar merket.*opnar notatet.*aktive gruppa/s);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

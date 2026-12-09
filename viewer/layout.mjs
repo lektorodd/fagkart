@@ -45,6 +45,12 @@ const OFFSETS = (() => {
   return o.sort((p, q) => dist(p) - dist(q) || p[1] - q[1] || p[0] - q[0]);
 })();
 
+// The map has level 2 nodes ("Berre kjernen" has something to hide): it uses nivaa and not every live node is level 1
+export function hasLevel2(data) {
+  if (!(data.oversiktskantar || []).length && !data.nodar.some((n) => n.nivaa === 1)) return false; // a flat map: all level 1
+  return data.nodar.some((n) => !n.utgaatt && n.type !== 'kompetansemaal' && n.nivaa !== 1);
+}
+
 export async function computeLayout(data, opts = {}) {
   const aspect = opts.aspect || ASPECT;
   const nodes = data.nodar.filter((n) => !n.utgaatt && n.type !== 'kompetansemaal' && !(opts.withoutForkunnskap && n.forkunnskap));
@@ -326,7 +332,10 @@ export async function computeLayout(data, opts = {}) {
   // the tema view (temalayout.mjs): one layout per tema, packed for the same stage shape
   const tv = await computeTemaLayouts(data, { aspect, withoutForkunnskap: opts.withoutForkunnskap });
   problems.push(...tv.problems);
-  return { version: 2, order: best.ord, cols: best.cols.map((c) => c.items), nodes: outNodes, areas, bounds: { x1, y1, x2, y2 }, routes, tema: tv.tema, problems };
+  // "Berre kjernen": the tema view once more with the level 1 nodes only, when the map has level 2 nodes to hide
+  const tk = hasLevel2(data) ? await computeTemaLayouts(data, { aspect, withoutForkunnskap: opts.withoutForkunnskap, berreKjerne: true }) : null;
+  if (tk) problems.push(...tk.problems.map((p) => 'berre kjernen: ' + p));
+  return { version: 2, order: best.ord, cols: best.cols.map((c) => c.items), nodes: outNodes, areas, bounds: { x1, y1, x2, y2 }, routes, tema: tv.tema, temaKjerne: tk ? tk.tema : null, problems };
 }
 
 // ---- 5. the arrows: every arrow the page draws gets a path of horizontal and vertical runs that keeps clear of all the nodes ----

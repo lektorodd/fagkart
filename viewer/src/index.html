@@ -9,64 +9,67 @@
 <style>
 /*__FONTS__*/
 :root {
-  --lo-cream:#F6F1E6; --lo-surface:#FCFAF4; --lo-subtle:#EFE9DC;
-  --lo-border:#E8E1D2; --lo-border-strong:#D8D2C4;
-  --lo-ink:#1F2933; --lo-ink-strong:#15202B; --lo-muted:#5B6573;
-  --lo-blue:#2B6CB0; --lo-on-accent:#FFFFFF; --lo-mint:#98D3B4;
-  --lo-link:var(--lo-blue); --lo-grid:rgba(31,41,51,.045);
-  --font-display:'Space Grotesk','Source Sans 3',sans-serif;
-  --font-sans:'Source Sans 3',system-ui,-apple-system,sans-serif;
-  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+  /* Lektorodd Fjord */
+  --lo-cream:#FFFFFF; --lo-surface:#FFFFFF; --lo-subtle:#EFF3F5; --lo-sand:#F4EFE6;
+  --lo-border:#E2E6E9; --lo-border-strong:#C9CFD3;
+  --lo-ink:#1E2A2E; --lo-ink-strong:#0E1B1F; --lo-muted:#5A6870;
+  --lo-accent:#0F5E63; --lo-accent-hover:#004448; --lo-on-accent:#FFFFFF; --lo-mark:#FFDBBD;
+  --lo-link:#055156; --lo-focus:#0F5E63; --lo-grid:rgba(15,94,99,.045);
+  --font-display:'Figtree','Inter',system-ui,sans-serif;
+  --font-sans:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root {
   color-scheme: dark;
-  --lo-cream:#15202B; --lo-surface:#1C2A38; --lo-subtle:#243341;
-  --lo-border:#2E3E4D; --lo-border-strong:#3C4E5F;
-  --lo-ink:#F7F5EF; --lo-ink-strong:#FFFFFF; --lo-muted:#A9B4C0;
-  --lo-blue:#6BA6E0; --lo-on-accent:#15202B;
-  --lo-link:var(--lo-mint); --lo-grid:rgba(255,255,255,.035); } }
+  --lo-cream:#0E1F22; --lo-surface:#15292C; --lo-subtle:#1C3337; --lo-sand:#132629;
+  --lo-border:#2A4144; --lo-border-strong:#3A5559;
+  --lo-ink:#E9F0EF; --lo-ink-strong:#FFFFFF; --lo-muted:#A9B1B6;
+  --lo-accent:#89AEB0; --lo-accent-hover:#B3CED0; --lo-on-accent:#0E1F22; --lo-mark:#FAC69B;
+  --lo-link:#B3CED0; --lo-focus:#B3CED0; --lo-grid:rgba(255,255,255,.03); } }
 * { box-sizing: border-box; }
-html { font-size: 112.5%; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background-color: var(--lo-cream); color: var(--lo-ink); font: 1rem/1.6 var(--font-sans);
-  background-image: linear-gradient(var(--lo-grid) 1px, transparent 1px), linear-gradient(90deg, var(--lo-grid) 1px, transparent 1px);
-  background-size: 34px 34px; background-attachment: fixed; }
-::selection { background: var(--lo-mint); color: #15202B; }
-main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1rem 3rem; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 600; color: var(--lo-ink-strong); line-height: 1.08; text-wrap: balance; margin: 0; }
-h1 { font-size: 2.6rem; letter-spacing: -.03em; margin-bottom: 1rem; }
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background-color: var(--lo-cream); color: var(--lo-ink); font: 1rem/1.6 var(--font-sans); }
+::selection { background: var(--lo-mark); color: #0E1B1F; }
+main { max-width: 62rem; margin: 0 auto; padding: 0 1rem 3rem; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; color: var(--lo-ink-strong); line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.6rem; letter-spacing: -.02em; margin-bottom: 1rem; }
 h2 { font-size: 1.9rem; letter-spacing: -.02em; margin-bottom: 1rem; }
-h3 { font-size: 1.4rem; letter-spacing: -.02em; }
-h1 .mark { background: linear-gradient(100deg, rgba(152,211,180,0) 1%, #9FD8BD 5%, #86C9A6 95%, rgba(152,211,180,0) 99%); color: #15202B; padding: 0 .28em; margin-left: -.28em;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+h3 { font-size: 1.35rem; letter-spacing: -.01em; }
+/* The sand band at the top (Fjord: toppband with the word mark, the title and one meta line), with the squared paper inside it only */
+.toppband { background-color: var(--lo-sand); margin-bottom: .5rem;
+  background-image: linear-gradient(var(--lo-grid) 1px, transparent 1px), linear-gradient(90deg, var(--lo-grid) 1px, transparent 1px); background-size: 24px 24px; }
+.toppband > .hero { max-width: 62rem; margin: 0 auto; padding: 2.2rem 1rem 2.4rem; }
+.ordmerke { font: 700 1.05rem/1 var(--font-display); color: var(--lo-ink-strong); letter-spacing: -.01em; margin: 0 0 1.4rem; }
+.ordmerke a { color: inherit; text-decoration: none; font-weight: 700; }
 p { margin: 0 0 1rem; max-width: 66ch; }
 a { color: var(--lo-link); font-weight: 600; text-underline-offset: .15em; }
-:focus-visible { outline: 2px solid var(--lo-blue); outline-offset: 3px; }
-@media (prefers-color-scheme: dark) { :focus-visible { outline-color: var(--lo-mint); } }
+:focus-visible { outline: 2px solid var(--lo-focus); outline-offset: 2px; }
 section { margin-top: 3rem; }
 .muted { color: var(--lo-muted); }
-.mono { font-family: var(--font-mono); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-size: .8rem; color: var(--lo-muted); font-variant-numeric: tabular-nums; }
 
 .hero { display: grid; gap: 1.6rem; align-items: center; }
-.hero .lead { font-size: 1.2rem; color: var(--lo-ink); }
-.hero figure { margin: 0; background: var(--lo-surface); border: 1px solid var(--lo-border); border-radius: 6px; box-shadow: 0 1px 3px rgba(2,6,23,.05); overflow: hidden; }
+.hero .lead { font-size: 1.12rem; color: var(--lo-ink); max-width: 60ch; }
+.hero figure { margin: 0; background: var(--lo-surface); border: 1px solid var(--lo-border); border-radius: 8px; box-shadow: 0 1px 2px rgba(14,27,31,.06); overflow: hidden; }
 .hero img { display: block; width: 100%; height: auto; }
 @media (min-width: 52rem) { .hero.med-bilete { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.4rem; } }
 
 ul.kart { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
-ul.kart > li { background: var(--lo-surface); border: 1px solid var(--lo-border); border-radius: 5px; box-shadow: 0 1px 3px rgba(2,6,23,.05); padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .35rem; }
+ul.kart > li { background: var(--lo-surface); border: 1px solid var(--lo-border); border-radius: 8px; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .35rem; }
 .knappar { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .7rem; }
-.btn { display: inline-block; font: 600 1rem/1.2 var(--font-sans); text-decoration: none; padding: .7rem 1.5rem; border-radius: 4px; border: 1px solid var(--lo-border-strong); background: transparent; color: var(--lo-ink); transition: transform .1s; }
+.btn { display: inline-block; font: 600 1rem/1.2 var(--font-sans); text-decoration: none; min-height: 44px; padding: .7rem 1.5rem; border-radius: 8px; border: 1px solid var(--lo-border-strong); background: var(--lo-surface); color: var(--lo-ink-strong); transition: transform .1s; }
 .btn:active { transform: scale(.98); }
-.btn.primar { background: var(--lo-blue); border-color: var(--lo-blue); color: var(--lo-on-accent); }
-.btn:hover { border-color: var(--lo-blue); }
+.btn:hover { border-color: var(--lo-accent); }
+.btn.primar { background: var(--lo-accent); border-color: var(--lo-accent); color: var(--lo-on-accent); }
+.btn.primar:hover { background: var(--lo-accent-hover); border-color: var(--lo-accent-hover); }
 .forklaring { font-size: .9rem; color: var(--lo-muted); margin-top: .9rem; }
 
 ul.kjem { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
-ul.kjem li { border: 1px dashed var(--lo-border-strong); background: var(--lo-surface); border-radius: 5px; padding: .5rem 1rem; font-family: var(--font-display); font-weight: 600; }
+ul.kjem li { border: 1px dashed var(--lo-border-strong); background: var(--lo-surface); border-radius: 8px; padding: .5rem 1rem; font-family: var(--font-display); font-weight: 700; }
 
 ul.lenkjer { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .5rem; }
-.sitat { margin: 0 0 1rem; max-width: 66ch; background: var(--lo-surface); border: 1px solid var(--lo-border); border-left: 3px solid var(--lo-mint); border-radius: 5px; padding: .8rem 1rem;
+.sitat { margin: 0 0 1rem; max-width: 66ch; background: var(--lo-surface); border: 1px solid var(--lo-border); border-radius: 8px; padding: .8rem 1rem;
   font-family: var(--font-mono); font-size: .85rem; line-height: 1.55; overflow-wrap: anywhere; user-select: all; }
 .sitat p { margin: 0 0 .5rem; max-width: none; }
 .sitat p:last-child { margin: 0; }
@@ -76,15 +79,18 @@ footer p { margin: 0; }
 </style>
 </head>
 <body>
-<main>
+<header class="toppband">
   <div class="hero__BILETEKLASSE__">
     <div>
-      <h1><span class="mark">Fagkart</span></h1>
+      <p class="ordmerke"><a href="https://lektorodd.no/">lektorodd</a></p>
+      <h1>Fagkart</h1>
       <p class="lead">Eit fagkart viser korleis kompetansemål, omgrep, metodar og forkunnskapar i ein læreplan heng saman. Elevar ser kva dei kan og kva som er neste steg, og lærarar kan planleggje med kartet.</p>
       <p class="muted">Kartet verkar på mobil, og utan nett etter at du har opna det ein gong.</p>
     </div>
 __BILETE__
   </div>
+</header>
+<main>
 
   <section aria-labelledby="kart-tittel">
     <h2 id="kart-tittel">Kart</h2>

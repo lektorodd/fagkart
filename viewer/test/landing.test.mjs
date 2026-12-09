@@ -1,5 +1,5 @@
-// The front page (src/index.html, build.mjs): it lists only the maps of "offentlege" in publisering.json (all maps when the key is missing), the other maps are still
-// built into publiser/, the blog link is left out when "blogg" is missing, and the citation names the map. Builds the demo map under two codes into a temp folder.
+// The front page (src/index.html, build.mjs): it lists only the maps of "offentlege" in publisering.json (all but the private maps when the key is missing), the other
+// maps are built into privat/ and never into publiser/, the blog link is left out when "blogg" is missing, and the citation names the map. Builds the demo map under two codes into a temp folder.
 // No browser needed. Run with: npm test (in viewer/)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,16 +11,19 @@ import { viewerDir } from './browser.mjs';
 
 const ADRESSE = 'https://fagkart.example.org/';
 // Two maps: the demo map as DEMO-01 and as DEMO-02 (the code of a map is the name of its file). args = more build.mjs arguments.
-function build(args = [], { codes = ['DEMO-01', 'DEMO-02'], versjon = '2026.3' } = {}) {
+// An --out= in args is used instead of a new temp folder (and is then left for the caller to remove). namn: the name of a map, by code.
+function build(args = [], { codes = ['DEMO-01', 'DEMO-02'], versjon = '2026.3', namn = {} } = {}) {
   const src = fs.mkdtempSync(path.join(os.tmpdir(), 'fagkart-landing-src-'));
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'fagkart-landing-'));
+  const outArg = args.find((a) => a.startsWith('--out='));
+  const out = outArg ? outArg.slice(6) : fs.mkdtempSync(path.join(os.tmpdir(), 'fagkart-landing-'));
+  args = args.filter((a) => a !== outArg);
   const data = JSON.parse(fs.readFileSync(path.join(viewerDir, 'fixtures', 'DEMO-01.json'), 'utf8'));
   data.versjon = versjon;
-  const files = codes.map((c) => { const f = path.join(src, `${c}.json`); fs.writeFileSync(f, JSON.stringify({ ...data, kode: c })); return f; });
+  const files = codes.map((c) => { const f = path.join(src, `${c}.json`); fs.writeFileSync(f, JSON.stringify({ ...data, kode: c, ...(namn[c] ? { namn: namn[c] } : {}) })); return f; });
   const r = spawnSync(process.execPath, ['build.mjs', `--out=${out}`, `--adresse=${ADRESSE}`, ...args, ...files], { cwd: viewerDir, encoding: 'utf8' });
   fs.rmSync(src, { recursive: true, force: true });
   const html = (p) => fs.readFileSync(path.join(out, p), 'utf8');
-  return { out, status: r.status, stderr: r.stderr, html, exists: (p) => fs.existsSync(path.join(out, p)), done: () => fs.rmSync(out, { recursive: true, force: true }) };
+  return { out, status: r.status, stdout: r.stdout, stderr: r.stderr, html, exists: (p) => fs.existsSync(path.join(out, p)), done: () => { if (!outArg) fs.rmSync(out, { recursive: true, force: true }); } };
 }
 const cards = (html) => [...html.matchAll(/<li><h3>([^<]*)<\/h3>/g)].map((m) => m[1]);
 
@@ -30,7 +33,7 @@ test('only the maps of "offentlege" are listed on the front page, with links to 
     assert.equal(b.status, 0, b.stderr);
     const html = b.html('publiser/index.html');
     assert.equal(cards(html).length, 1);
-    assert.match(html, /href="demo-01\/">Opne kartet</);
+    assert.match(html, /href="demo-01\/\?vising=laerar">Opne kartet</);
     assert.match(html, /href="demo-01\/\?vising=elev">Elevvising</);
     assert.ok(!/demo-02/i.test(html), 'the map that is not public is not named or linked');
     assert.ok(!/DEMO-02/.test(b.html('index.html')), 'the flat front page of dist/ lists the same maps');
@@ -38,15 +41,48 @@ test('only the maps of "offentlege" are listed on the front page, with links to 
   } finally { b.done(); }
 });
 
-test('the maps that are not listed are still built into publiser/, with their data and version files', () => {
+test('the maps that are not listed are built into privat/, never into publiser/, and kart.json names only the published ones', () => {
   const b = build(['--offentlege=DEMO-01']);
   try {
-    for (const sti of ['demo-01', 'demo-02']) {
-      for (const f of ['index.html', 'sw.js', `${sti.toUpperCase()}.json`, `${sti.toUpperCase()}.versjon.json`]) assert.ok(b.exists(`publiser/${sti}/${f}`), `${sti}/${f}`);
-    }
+    for (const f of ['index.html', 'sw.js', 'DEMO-01.json', 'DEMO-01.versjon.json']) assert.ok(b.exists(`publiser/demo-01/${f}`), f);
+    for (const f of ['index.html', 'DEMO-02.json', 'DEMO-02.versjon.json']) assert.ok(b.exists(`privat/demo-02/${f}`), f);
+    assert.ok(!b.exists('privat/demo-02/sw.js'), 'no service worker for a private map (shown behind a login)');
+    assert.ok(!b.exists('publiser/demo-02'), 'the map that is not public is not in the folder that is uploaded');
+    assert.ok(!b.exists('privat/demo-01'));
     assert.ok(b.exists('DEMO-02.html'));
     const kart = JSON.parse(b.html('publiser/kart.json'));
-    assert.deepEqual(kart.map((k) => k.kode).sort(), ['DEMO-01', 'DEMO-02'], 'the list of maps for the service of rooms is not the front page');
+    assert.deepEqual(kart.map((k) => k.kode), ['DEMO-01']);
+    assert.match(b.stdout, /privat\/\{demo-02\} \(ikkje til nettsida\)/);
+  } finally { b.done(); }
+});
+
+test('a private map never goes into publiser/: not without "offentlege", not from an earlier build, and not in both lists', () => {
+  const utanListe = build(['--offentlege=', '--private=demo-02']);
+  try {
+    assert.equal(utanListe.status, 0, utanListe.stderr);
+    assert.ok(utanListe.exists('publiser/demo-01') && !utanListe.exists('publiser/demo-02') && utanListe.exists('privat/demo-02'));
+    assert.equal(cards(utanListe.html('publiser/index.html')).length, 1);
+    assert.ok(!/demo-02/i.test(utanListe.html('publiser/kart.json')));
+  } finally { utanListe.done(); }
+  // the folder of a map that was public in an earlier build is removed when it becomes private (same output folder twice)
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'fagkart-landing-'));
+  try {
+    const first = build([`--out=${out}`, '--offentlege=']);
+    assert.ok(first.exists('publiser/demo-02'));
+    const second = build([`--out=${out}`, '--private=DEMO-02']);
+    assert.equal(second.status, 0, second.stderr);
+    assert.ok(!second.exists('publiser/demo-02') && second.exists('privat/demo-02'));
+  } finally { fs.rmSync(out, { recursive: true, force: true }); }
+  const begge = build(['--offentlege=DEMO-01,DEMO-02', '--private=DEMO-02']);
+  try { assert.notEqual(begge.status, 0); assert.match(begge.stderr, /DEMO-02 står både i "offentlege" og i "private"/); } finally { begge.done(); }
+});
+
+test('the build stops and removes publiser/ when a file there names a private map', () => {
+  const b = build(['--offentlege=DEMO-01', '--private=DEMO-02'], { namn: { 'DEMO-01': 'Kart som nemner DEMO-02' } });
+  try {
+    assert.notEqual(b.status, 0);
+    assert.match(b.stderr, /STOPP: private kart i publiser\/, mappa er sletta: .*demo-01/i);
+    assert.ok(!b.exists('publiser'), 'nothing is left to upload');
   } finally { b.done(); }
 });
 
@@ -78,13 +114,14 @@ test('the key in publisering.json: a list is used, and anything else stops the b
     try {
       const html = b.html('publiser/index.html');
       assert.equal(cards(html).length, 1);
-      assert.match(html, /href="demo-02\/"/);
+      assert.match(html, /href="demo-02\/\?vising=laerar"/);
       assert.ok(!/href="demo-01\//.test(html));
       assert.match(html, /href="https:\/\/blogg\.example\.org\/fagkart"/);
     } finally { b.done(); }
     // the file of the repository itself: a list of codes (or no key), all strings
     const real = JSON.parse(fs.readFileSync(path.join(viewerDir, '..', 'publisering.json'), 'utf8'));
     assert.ok(real.offentlege === undefined || (Array.isArray(real.offentlege) && real.offentlege.every((c) => typeof c === 'string')));
+    assert.ok(real.private === undefined || (Array.isArray(real.private) && real.private.every((c) => typeof c === 'string')));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -130,7 +167,7 @@ test('the picture of the front page is built in for S2 only, and the page needs 
     assert.ok(fs.statSync(path.join(out, 'publiser', 's2-oversikt.webp')).size < 60 * 1024, 'a small picture');
     assert.ok(!/(src|href)="https?:\/\/(?!github\.com|creativecommons\.org|lektorodd\.no)/.test(html), 'no external script, style or font');
     assert.ok(!/fonts\.googleapis|<script src=|<link rel="stylesheet"/.test(html));
-    assert.match(html, /@font-face\{font-family:'Space Grotesk'/);
+    assert.match(html, /@font-face\{font-family:'Figtree'/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(out, { recursive: true, force: true }); }
   const b = build(['--offentlege=DEMO-01']);
   try { assert.ok(!/<img /.test(b.html('publiser/index.html')), 'other maps: no S2 picture'); } finally { b.done(); }

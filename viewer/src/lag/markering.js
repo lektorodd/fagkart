@@ -34,6 +34,8 @@
   let dirty = false; // changed since the last save to a file
   let handle = null; // the file handle the overlay came from or was saved to (File System Access API), never stored
   let fileName = null; // the name of the file the overlay came from or was saved to
+  let savedAt = null; // when the overlay was last saved as a file (an ISO stamp; kept in this browser only, never in the file)
+  let downloaded = false; // the last save was a download, so the file is in the downloads folder ("Slutt å markere" says so)
   let canStore = true;
   let big = false, textBefore = null; // "Vis stort", and the text size of the map before it
   let pending = null; // an action waiting for a yes: { kind, text, yes, run }
@@ -53,6 +55,15 @@
   function stampText(s) {
     const d = new Date(s);
     return Number.isNaN(d.getTime()) ? s : `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} kl. ${pad(d.getHours())}.${pad(d.getMinutes())}`;
+  }
+  // A touch screen has no keys: the key numbers and the key tips are left out (the CSS hides the ones in the markup)
+  const coarse = () => { try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } };
+  // "i dag 06.45", "i går 06.45", else "08.11.2026 06.45"
+  function whenText(iso) {
+    const d = new Date(iso), now = new Date(), time = `${pad(d.getHours())}.${pad(d.getMinutes())}`;
+    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(now) - day(d)) / 86400000);
+    return `${diff === 0 ? 'i dag' : diff === 1 ? 'i går' : `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`} ${time}`;
   }
   const on = (ctx) => !!ov && ctx.mode === 'laerar';
   const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -95,7 +106,7 @@
     if (o.kart !== kode) return { error: `Fila er laga for kartet «${String(o.kart)}», ikkje for «${kode}». Ingenting er endra.` };
     const sk = o.skala;
     if (!Array.isArray(sk) || sk.length < MIN_VALUES || sk.length > MAX_VALUES || sk.some((v) => typeof v !== 'string' || !v) || new Set(sk).size !== sk.length) {
-      return { error: `Skalaen i fila må ha ${MIN_VALUES}–${MAX_VALUES} ulike verdiar. Ingenting er endra.` };
+      return { error: `Kategoriane i fila må vere ${MIN_VALUES}–${MAX_VALUES} og ulike. Ingenting er endra.` };
     }
     if (o.type == null && sameList(sk, EV_SCALE)) return { error: 'Dette ser ut som ei eigenvurdering, ikkje ei markering.' };
     const notes = [];
@@ -132,7 +143,7 @@
   // ---------- Storage: the copy in this browser (every access may throw) ----------
   function save() {
     try {
-      if (ov) localStorage.setItem(key, JSON.stringify({ overlegg: snapshot(), aktivt: active, ulagra: dirty, fil: fileName }));
+      if (ov) localStorage.setItem(key, JSON.stringify({ overlegg: snapshot(), aktivt: active, ulagra: dirty, fil: fileName, ...(downloaded ? { nedlasta: true } : {}), ...(savedAt ? { lagra: savedAt } : {}) }));
       else localStorage.removeItem(key);
       canStore = true;
     } catch (e) { canStore = false; }
@@ -148,6 +159,8 @@
       active = typeof w.aktivt === 'string' && ov.omraade.some((s) => s.namn === w.aktivt) ? w.aktivt : null;
       dirty = !!w.ulagra;
       fileName = typeof w.fil === 'string' ? w.fil : null;
+      downloaded = !!fileName && w.nedlasta === true;
+      savedAt = typeof w.lagra === 'string' && !Number.isNaN(new Date(w.lagra).getTime()) ? w.lagra : null;
     } catch (e) { /* not readable: start without */ }
   }
   // A change: stamp, keep, redraw (redraw: false for the note, so the field keeps its focus)
@@ -178,7 +191,7 @@
   }
   function toggleInSet(id) {
     const s = activeSet();
-    if (!s) { msg = { tone: 'err', text: 'Ingen sett er aktivt. Lag eller vel eit sett under «Sett».' }; ctxRef.update(); return; }
+    if (!s) { msg = { tone: 'err', text: 'Ingen gruppe er aktiv. Lag eller vel ei gruppe under «Grupper».' }; ctxRef.update(); return; }
     msg = null;
     const i = s.nodar.indexOf(id);
     if (i >= 0) s.nodar.splice(i, 1); else s.nodar.push(id);
@@ -186,18 +199,18 @@
   }
   function addSet(name) {
     name = name.trim();
-    if (!name) { msg = { tone: 'err', text: 'Gi settet eit namn.' }; ctxRef.update(); return false; }
-    if (ov.omraade.some((s) => s.namn === name)) { msg = { tone: 'err', text: `Det finst alt eit sett som heiter «${name}».` }; ctxRef.update(); return false; }
+    if (!name) { msg = { tone: 'err', text: 'Gi gruppa eit namn.' }; ctxRef.update(); return false; }
+    if (ov.omraade.some((s) => s.namn === name)) { msg = { tone: 'err', text: `Det finst alt ei gruppe som heiter «${name}».` }; ctxRef.update(); return false; }
     ov.omraade.push({ namn: name, nodar: [] });
     active = name;
-    msg = { tone: 'ok', text: `Settet «${name}» er laga og aktivt. Vel ein node og trykk s for å leggje han i settet.` };
+    msg = { tone: 'ok', text: `Gruppa «${name}» er laga og aktiv. ${coarse() ? 'Trykk på eit omgrep og vel «Legg i» for å leggje det i gruppa.' : 'Vel eit omgrep og trykk s for å leggje det i gruppa.'}` };
     changed();
     return true;
   }
   function renameSet(s, name) {
     name = name.trim();
     if (!name || name === s.namn) { ctxRef.update(); return; }
-    if (ov.omraade.some((x) => x.namn === name)) { msg = { tone: 'err', text: `Det finst alt eit sett som heiter «${name}».` }; ctxRef.update(); return; }
+    if (ov.omraade.some((x) => x.namn === name)) { msg = { tone: 'err', text: `Det finst alt ei gruppe som heiter «${name}».` }; ctxRef.update(); return; }
     if (active === s.namn) active = name;
     s.namn = name;
     msg = null;
@@ -206,7 +219,7 @@
   function deleteSet(s) {
     ov.omraade = ov.omraade.filter((x) => x !== s);
     if (active === s.namn) active = null;
-    msg = { tone: 'ok', text: `Settet «${s.namn}» er sletta.` };
+    msg = { tone: 'ok', text: `Gruppa «${s.namn}» er sletta.` };
     changed();
   }
   function setActive(name) {
@@ -215,9 +228,9 @@
     save();
     ctxRef.update();
   }
-  // Ask first when there are changes that are not in a file: { text, yes, run }
-  function guard(text, yes, run) {
-    if (!dirty) { run(); return; }
+  // Ask first when there are changes that are not in a file (or always, with always = true): { text, yes, run }
+  function guard(text, yes, run, always) {
+    if (!dirty && !always) { run(); return; }
     pending = { text, yes, run };
     ctxRef.update();
   }
@@ -228,23 +241,27 @@
     dirty = !!opts.dirty;
     handle = opts.handle || null;
     fileName = opts.fileName || null;
+    downloaded = false;
+    savedAt = null;
     showNew = false;
     msg = opts.msg || null;
     save();
     ctxRef.update();
   }
+  // "A, B eller C"
+  const listText = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} eller ${xs[xs.length - 1]}`);
   function newOverlay() {
     const name = ui.newName.value.trim();
     let next;
     if (draft.skala === 'eiga') {
       const labels = ui.newOwn.value.split(',').map((s) => s.trim()).filter(Boolean);
       const values = labels.map(slug);
-      if (labels.length < MIN_VALUES || labels.length > MAX_VALUES) { msg = { tone: 'err', text: `Ein eigen skala må ha ${MIN_VALUES}–${MAX_VALUES} verdiar, skilde med komma.` }; ctxRef.update(); return; }
-      if (values.some((v) => !v) || new Set(values).size !== values.length) { msg = { tone: 'err', text: 'Verdiane i skalaen må vere ulike og ha minst éin bokstav eller eitt siffer.' }; ctxRef.update(); return; }
+      if (labels.length < MIN_VALUES || labels.length > MAX_VALUES) { msg = { tone: 'err', text: `Eigne kategoriar må vere ${MIN_VALUES}–${MAX_VALUES}, skilde med komma.` }; ctxRef.update(); return; }
+      if (values.some((v) => !v) || new Set(values).size !== values.length) { msg = { tone: 'err', text: 'Kategoriane må vere ulike og ha minst éin bokstav eller eitt siffer.' }; ctxRef.update(); return; }
       next = fresh(null, labels, name || 'Mi markering');
     } else next = fresh(draft.skala, null, name || SCALES[draft.skala].label);
     guard(`Du har ulagra endringar i «${ov ? ov.namn : ''}». Byrje på ei ny markering likevel?`, 'Ja, byrj på ny', () =>
-      start(next, { dirty: true, msg: { tone: 'ok', text: `«${next.namn}» er laga. Vel ein node og trykk 1–${next.skala.length}.` } }));
+      start(next, { dirty: true, msg: { tone: 'ok', text: `«${next.namn}» er laga. Trykk på eit omgrep i kartet og vel ${listText(next.skala.map((v) => next.skala_namn[v] || v.charAt(0).toUpperCase() + v.slice(1)))}.` } }));
   }
   function readText(text, opts) {
     let parsed;
@@ -272,9 +289,11 @@
   }
   const fileText = () => JSON.stringify(snapshot(), null, 2) + '\n';
   const suggestedName = () => fileName || `markering-${kode}-${slug(ov.namn) || 'utan-namn'}.json`;
-  function saved(name, how) {
+  function saved(name, how, isDownload) {
     dirty = false;
     fileName = name;
+    downloaded = !!isDownload;
+    savedAt = new Date().toISOString();
     msg = { tone: 'ok', text: how };
     save();
     ctxRef.update();
@@ -293,7 +312,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    saved(name, `Lasta ned ${name}. Legg fila i mappa der ho skal vere.`);
+    saved(name, `Fila ${name} ligg i Nedlastingar.`, true);
   }
   async function saveFile() {
     msg = null; pending = null;
@@ -307,14 +326,18 @@
     try { h = await window.showSaveFilePicker({ suggestedName: suggestedName(), types: [{ description: 'Markering frå Fagkart', accept: { 'application/json': ['.json'] } }] }); } catch (e) { return; } // cancelled
     try { await writeTo(h); handle = h; saved(h.name, `Lagra i ${h.name}.`); } catch (e) { msg = { tone: 'err', text: `Klarte ikkje skrive til ${h.name}.` }; ctxRef.update(); }
   }
+  // "Slutt å markere" takes the overlay out of this browser, so it always asks first, and says which file has it (or that none has)
   function closeOverlay() {
-    guard(`Du har ulagra endringar i «${ov.namn}». Lukke utan å lagre?`, 'Ja, lukk', () => {
+    const text = dirty ? `Du har ulagra endringar i «${ov.namn}». Markeringa blir fjerna frå denne nettlesaren, og endringane går tapt. Slutte likevel?`
+      : fileName ? `Markeringa blir fjerna frå denne nettlesaren. Du kan hente ho att frå fila ${fileName}${downloaded ? ' (Nedlastingar)' : ''}.`
+        : 'Markeringa blir fjerna frå denne nettlesaren. Ho er ikkje lagra som fil.';
+    guard(text, 'Ja, slutt å markere', () => {
       pending = null;
-      msg = { tone: 'ok', text: `«${ov.namn}» er lukka.` };
-      ov = null; active = null; dirty = false; handle = null; fileName = null;
+      msg = { tone: 'ok', text: `«${ov.namn}» er fjerna frå denne nettlesaren.` };
+      ov = null; active = null; dirty = false; handle = null; fileName = null; downloaded = false; savedAt = null;
       save();
       ctxRef.update();
-    });
+    }, true);
   }
   // "Vis stort": the text of the map follows the size "Stor" of the core (×1.25), the card, the drawer and the badges grow by 25 %
   function setBig(v) {
@@ -338,7 +361,7 @@
   function tallyText(t) {
     const used = ov.skala.filter((v) => t.per[v]);
     if (used.length === 1) return `${t.per[used[0]]} av ${t.total} ${shortName(used[0])}`;
-    return used.map((v) => `${t.per[v]} ${shortName(v)}`).join(' · ');
+    return used.map((v) => `${t.per[v]} ${shortName(v)}`).join(', ');
   }
   // One row per competence goal: the nodes that serve it, how many have each value, and none (red) when no node has one
   function coverage(ctx) {
@@ -361,7 +384,7 @@
     if (isExam()) {
       const e = examLists(ctx);
       out.push('', `Bruke, merkt del 2 men ikkje del 1 (${e.del2.length})`, ...e.del2.map((n) => `- ${ctx.lab(n.namn)}`));
-      out.push('', `I meir enn eitt sett (${e.fleire.length})`, ...e.fleire.map((n) => `- ${ctx.lab(n.namn)}: ${setsOf(n.id).join(', ')}`));
+      out.push('', `I meir enn éi gruppe (${e.fleire.length})`, ...e.fleire.map((n) => `- ${ctx.lab(n.namn)}: ${setsOf(n.id).join(', ')}`));
     }
     return out.join('\n') + '\n';
   }
@@ -412,7 +435,7 @@
   function cardSection(ctx, n) {
     const { h } = ctx, cur = ov.merke[n.id] || null;
     const group = h('div', { class: 'mk-seg', role: 'radiogroup', 'aria-label': ov.namn }, ov.skala.map((v, i) => {
-      const b = h('button', { type: 'button', role: 'radio', class: 'mk-btn', style: `--mk:var(${CSS_VAR[colourOf(v)]})`, 'data-mk': v, 'aria-checked': String(cur === v), title: `Tast ${i + 1}` },
+      const b = h('button', { type: 'button', role: 'radio', class: 'mk-btn', style: `--mk:var(${CSS_VAR[colourOf(v)]})`, 'data-mk': v, 'aria-checked': String(cur === v), ...(coarse() ? {} : { title: `Tast ${i + 1}` }) },
         h('span', { class: 'mk-key', 'aria-hidden': 'true' }, String(i + 1)), valueName(v));
       b.addEventListener('click', () => {
         setMark(n.id, v);
@@ -431,15 +454,17 @@
     return h('div', { class: 'mk-card', 'data-mk-card': '' },
       h('span', { class: 'mk-lbl' }, ov.namn),
       group,
-      h('p', { class: 'mk-sets' }, sets.length ? `I sett: ${sets.join(', ')}` : 'Ikkje i noko sett', setBtn ? ' ' : null, setBtn),
-      h('label', { class: 'mk-notatlbl' }, h('span', null, 'Notat'), note));
+      h('p', { class: 'mk-sets' }, sets.length ? `I gruppe: ${sets.join(', ')}` : 'Ikkje i nokon gruppe', setBtn ? ' ' : null, setBtn),
+      // the note is folded until there is one (the scale stays at the bottom of the card, so it is kept low): a tap, or the key n, opens it
+      h('details', { class: 'mk-notefold', open: noteOf(n.id) ? true : null }, h('summary', null, noteOf(n.id) ? 'Notat' : 'Skriv notat'),
+        h('label', { class: 'mk-notatlbl' }, h('span', { class: 'sr' }, 'Notat'), note)));
   }
   function kmSection(ctx, k) {
     const { h } = ctx, row = coverage(ctx).find((r) => r.km.id === k.id);
     if (!row) return null;
     const t = row.t;
     return h('div', { class: 'mk-km', 'data-mk-km': '' }, h('h3', null, ov.namn),
-      h('p', null, `${t.total} ${t.total === 1 ? 'node tener' : 'nodar tener'} målet. `,
+      h('p', null, `${t.total} ${t.total === 1 ? 'omgrep tener' : 'omgrep tener'} målet. `,
         t.marked ? tallyText(t) : h('span', { class: 'mk-none' }, 'Ingen er merkte.')));
   }
 
@@ -450,8 +475,8 @@
     input.addEventListener('change', () => { const f = input.files && input.files[0]; input.value = ''; if (f) openInput(f); });
     // "Ny markering": a name and a scale
     const newName = h('input', { type: 'text', class: 'mk-input', 'data-mk-nytt-namn': '', 'aria-label': 'Namn på markeringa', placeholder: 'Namn, t.d. «Årsplan 2027–28»' });
-    const newOwn = h('input', { type: 'text', class: 'mk-input', 'data-mk-eiga': '', 'aria-label': 'Verdiar i eigen skala', placeholder: 'Verdiar, skilde med komma (2–6)' });
-    const scaleSeg = h('div', { class: 'seg mk-scaleseg', role: 'radiogroup', 'aria-label': 'Skala' }, [['aarsplan', 'Årsplan'], ['eiga', 'Eigen']].map(([k, label]) => {
+    const newOwn = h('input', { type: 'text', class: 'mk-input', 'data-mk-eiga': '', 'aria-label': 'Eigne kategoriar', placeholder: 'Kategoriar, skilde med komma (2–6)' });
+    const scaleSeg = h('div', { class: 'seg mk-scaleseg', role: 'radiogroup', 'aria-label': 'Kategoriar' }, [['aarsplan', 'Årsplan'], ['eiga', 'Eigne kategoriar']].map(([k, label]) => {
       const b = h('button', { type: 'button', role: 'radio', 'data-mk-skala': k, 'aria-checked': String(draft.skala === k) }, label);
       b.addEventListener('click', () => { draft.skala = k; renderSection(ctxRef); });
       return b;
@@ -464,21 +489,21 @@
     const name = h('input', { type: 'text', class: 'mk-input mk-name', 'data-mk-namn': '', 'aria-label': 'Namn på markeringa' });
     name.addEventListener('change', () => { const v = name.value.trim(); if (v && ov && v !== ov.namn) { ov.namn = v; changed(); } else if (ov) name.value = ov.namn; });
     // Sets
-    const setName = h('input', { type: 'text', class: 'mk-input', 'data-mk-settnamn': '', 'aria-label': 'Namn på nytt sett', placeholder: 'Nytt sett, t.d. «Sett A, hausten 2027»' });
-    const addSetBtn = btn('Lag sett', () => { if (addSet(setName.value)) setName.value = ''; }, 'lag-sett');
+    const setName = h('input', { type: 'text', class: 'mk-input', 'data-mk-settnamn': '', 'aria-label': 'Namn på ny gruppe', placeholder: 'Ny gruppe, t.d. «Periode 2»' });
+    const addSetBtn = btn('Lag gruppe', () => { if (addSet(setName.value)) setName.value = ''; }, 'lag-sett');
     setName.addEventListener('keydown', (e) => { if (e.key === 'Enter' && addSet(setName.value)) setName.value = ''; });
     const bigSw = h('input', { type: 'checkbox', 'data-mk-stort': '' });
     bigSw.addEventListener('change', () => setBig(bigSw.checked));
     ui = {
       input, newName, newOwn, newForm, name, setName, bigSw,
       start: h('div', { class: 'mk-start' },
-        h('p', { class: 'note' }, 'Merk nodane etter ein skala: årsplan (planlagt, undervist, vurdert) eller ein eigen skala med 2–6 verdiar, til dømes «Repetisjon, Nytt stoff» eller «Felles gjennomgang, Gruppearbeid, Sjølvstudium». Alt blir lagra som fil på maskina di. Ingenting går over nettet.'),
-        h('div', { class: 'mk-actions' }, btn('Ny markering', () => { showNew = true; msg = null; pending = null; ctxRef.update(); }, 'ny', 'primary'), btn('Opne fil', openPicked, 'opne'))),
+        h('p', { class: 'note' }, 'Markeringane blir hugsa i denne nettlesaren på denne maskina. Lagre ei fil som tryggingskopi, eller for å opne på ei anna maskin.'),
+        h('div', { class: 'mk-actions' }, btn('Ny markering', () => { showNew = true; msg = null; pending = null; ctxRef.update(); }, 'ny', 'primary'), btn('Hent frå fil', openPicked, 'opne'))),
       open: h('div', { class: 'mk-open' }),
       head: h('div', { class: 'mk-head' }, name),
       file: h('p', { class: 'note mk-file' }),
-      legend: h('ul', { class: 'mk-legend', 'aria-label': 'Skala' }),
-      fileBtns: h('div', { class: 'mk-actions' }, btn('Lagre', saveFile, 'lagre', 'primary'), btn('Lagre som', saveAs, 'lagre-som'), btn('Opne fil', openPicked, 'opne'), btn('Ny', () => { showNew = true; msg = null; pending = null; ctxRef.update(); }, 'ny'), btn('Lukk', closeOverlay, 'lukk')),
+      legend: h('ul', { class: 'mk-legend', 'aria-label': 'Kategoriar' }),
+      fileBtns: h('div', { class: 'mk-actions' }, btn('Lagre kopi (fil)', saveFile, 'lagre', 'primary'), btn('Lagre som', saveAs, 'lagre-som'), btn('Hent frå fil', openPicked, 'opne'), btn('Ny', () => { showNew = true; msg = null; pending = null; ctxRef.update(); }, 'ny'), btn('Slutt å markere', closeOverlay, 'lukk')),
       sets: h('ul', { class: 'mk-setlist', 'data-mk-sett': '' }),
       table: h('div', { class: 'mk-table', 'data-mk-dekning': '' }),
       exam: h('div', { class: 'mk-exam', 'data-mk-eksamen': '' }),
@@ -491,17 +516,17 @@
     ui.open.append(
       ui.head, ui.file, ui.legend, ui.fileBtns,
       h('label', { class: 'mk-big' }, bigSw, ' Vis stort (skjerm i møte)'),
-      sub('Sett', 'data-mk-sub-sett', h('p', { class: 'note' }, 'Eit sett er ei gruppe nodar, til dømes «Sett A, hausten 2027» eller «Periode 2». Det aktive settet har ei ramme rundt nodane sine på kartet.'),
+      sub('Grupper', 'data-mk-sub-sett', h('p', { class: 'note' }, 'Ei gruppe samlar omgrep, til dømes «Periode 2». Den aktive gruppa har ei ramme rundt omgrepa sine på kartet.'),
         ui.sets, h('div', { class: 'mk-row' }, setName, addSetBtn)),
-      sub('Dekning', 'data-mk-sub-dekning', ui.table, ui.exam, h('div', { class: 'mk-actions' }, btn('Kopier som tekst', copyCoverage, 'kopier'))),
+      sub('Oversikt per kompetansemål', 'data-mk-sub-dekning', ui.table, ui.exam, h('div', { class: 'mk-actions' }, btn('Kopier som tekst', copyCoverage, 'kopier'))),
       sub('Hurtigtastar', 'data-mk-sub-tastar',
         h('dl', { class: 'mk-keys' },
-          h('dt', null, h('kbd', null, '1'), '–', h('kbd', null, '6')), h('dd', null, 'set verdi nummer 1–6 i skalaen'),
-          h('dt', null, h('kbd', null, '0')), h('dd', null, 'fjernar markeringa'),
+          h('dt', null, h('kbd', null, '1'), '–', h('kbd', null, '6')), h('dd', null, 'set kategori nummer 1–6'),
+          h('dt', null, h('kbd', null, '0')), h('dd', null, 'fjernar merket'),
           h('dt', null, h('kbd', null, 'n')), h('dd', null, 'opnar notatet'),
-          h('dt', null, h('kbd', null, 's')), h('dd', null, 'legg noden i det aktive settet, eller tek han ut')),
+          h('dt', null, h('kbd', null, 's')), h('dd', null, 'legg omgrepet i den aktive gruppa, eller tek det ut')),
         ui.keys));
-    return h('div', { class: 'mk-sec' }, ui.start, newForm, ui.open, ui.warn, ui.confirm, ui.msg, input);
+    return h('div', { class: 'mk-sec' }, ui.start, newForm, ui.open, ui.confirm, ui.msg, ui.warn, input);
   }
 
   function renderSection(ctx) {
@@ -511,11 +536,16 @@
     ui.newForm.hidden = !showNew;
     ui.open.hidden = !ov || showNew;
     ui.warn.hidden = canStore;
+    ui.keysSub = ui.keysSub || ui.open.querySelector('[data-mk-sub-tastar]');
+    if (ui.keysSub) ui.keysSub.hidden = coarse();
+    // the answer to the last action sits right under the buttons it came from
+    const anchor = showNew ? ui.newForm : ov ? ui.fileBtns : ui.start;
+    if (anchor.nextSibling !== ui.confirm) anchor.after(ui.confirm, ui.msg);
     document.documentElement.toggleAttribute('data-mk-stort', big && on(ctx));
     ui.newForm.querySelectorAll('[data-mk-skala]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mkSkala === draft.skala)));
     ui.newOwn.hidden = draft.skala !== 'eiga';
-    ui.newForm.querySelector('.mk-scaletext').textContent = draft.skala === 'eiga' ? 'Skriv 2–6 verdiar, til dømes «Ja, Nei, Kanskje».'
-      : SCALES[draft.skala].skala.map((v) => SCALES[draft.skala].namn[v]).join(' · ');
+    ui.newForm.querySelector('.mk-scaletext').textContent = draft.skala === 'eiga' ? 'Skriv 2–6 kategoriar, til dømes «Ja, Nei, Kanskje».'
+      : SCALES[draft.skala].skala.map((v) => SCALES[draft.skala].namn[v]).join(', ');
     ui.msg.hidden = !msg;
     ui.msg.textContent = msg ? msg.text : '';
     ui.msg.className = 'ev-msg' + (msg ? ' ' + msg.tone : '');
@@ -532,34 +562,40 @@
     if (!ov) return;
     if (document.activeElement !== ui.name) ui.name.value = ov.namn;
     ui.bigSw.checked = big;
-    const how = handle ? `«Lagre» skriv rett til ${handle.name}.` : typeof window.showSaveFilePicker === 'function' ? '«Lagre» lastar ned fila. «Lagre som» lèt deg velje kvar ho skal liggje, og etter det skriv «Lagre» dit.' : '«Lagre» lastar ned fila.';
-    ui.file.textContent = `${fileName ? `Fil: ${fileName}. ` : 'Ikkje lagra som fil enno. '}${dirty ? 'Ulagra endringar. ' : 'Alt er lagra. '}${how}` +
-      (ov.oppdatert ? ` Sist endra ${stampText(ov.oppdatert)}.` : '');
+    // where the marks are kept: always in this browser; the file is a copy, and says when it was last saved
+    const fileState = savedAt ? `sist lagra som fil: ${whenText(savedAt)}` : fileName ? `henta frå fila ${fileName}` : 'ikkje lagra som fil enno';
+    ui.file.textContent = `Hugsa i nettlesaren, ${fileState}${dirty && (savedAt || fileName) ? ', endringar etter det' : ''}`;
     ui.file.classList.toggle('mk-dirty', dirty);
     const t = tally(scope(ctx));
-    ui.legend.replaceChildren(...ov.skala.map((v, i) => h('li', null, h('kbd', null, String(i + 1)), dot(ctx, v), ` ${valueName(v)} `, h('span', { class: 'ev-n' }, String(t.per[v])))),
-      h('li', { class: 'mk-unmarked' }, h('span', { class: 'mk-dot mk-dot-none', 'aria-hidden': 'true' }), ` Ikkje merkt `, h('span', { class: 'ev-n' }, String(t.total - t.marked))));
+    ui.legend.replaceChildren(...ov.skala.map((v, i) => h('li', null, coarse() ? null : h('kbd', null, String(i + 1)), dot(ctx, v), ` ${valueName(v)} `, h('span', { class: 'ev-n' }, String(t.per[v])))),
+      h('li', { class: 'mk-unmarked' }, h('span', { class: 'mk-dot mk-dot-none', 'aria-hidden': 'true' }), ` Ikkje markert `, h('span', { class: 'ev-n' }, String(t.total - t.marked))));
     // sets: active (aria-pressed), the name (edit it in place), the count, delete
     ui.sets.replaceChildren(...(ov.omraade.length ? ov.omraade.map((s) => {
-      const act = h('button', { type: 'button', class: 'btn small mk-setact', 'aria-pressed': String(active === s.namn), 'data-mk-aktiv': s.namn, title: active === s.namn ? 'Aktivt: trykk for å slå av' : 'Gjer aktivt' }, active === s.namn ? 'Aktivt' : 'Gjer aktivt');
+      const act = h('button', { type: 'button', class: 'btn small mk-setact', 'aria-pressed': String(active === s.namn), 'data-mk-aktiv': s.namn, title: active === s.namn ? 'Aktivt: trykk for å slå av' : 'Vis ramme rundt denne gruppa' }, active === s.namn ? 'Aktivt' : 'Gjer aktivt');
       act.addEventListener('click', () => setActive(s.namn));
-      const nm = h('input', { type: 'text', class: 'mk-input mk-setname', 'aria-label': 'Namn på settet', 'data-mk-settnamn-for': s.namn });
+      const nm = h('input', { type: 'text', class: 'mk-input mk-setname', 'aria-label': 'Namn på gruppa', 'data-mk-settnamn-for': s.namn });
       nm.value = s.namn;
       nm.addEventListener('change', () => renameSet(s, nm.value));
       nm.addEventListener('keydown', (e) => { if (e.key === 'Enter') nm.blur(); });
-      const del = h('button', { type: 'button', class: 'btn small', 'data-mk-slett': s.namn, 'aria-label': `Slett settet ${s.namn}` }, 'Slett');
-      del.addEventListener('click', () => { pending = { text: `Slette settet «${s.namn}» (${s.nodar.length} nodar)? Nodane og markeringane står.`, yes: 'Ja, slett', run: () => deleteSet(s) }; ctxRef.update(); });
-      return h('li', { class: 'mk-set' + (active === s.namn ? ' active' : '') }, act, nm, h('span', { class: 'ev-n mk-setn', title: 'Nodar i settet' }, String(s.nodar.length)), del);
-    }) : [h('li', { class: 'note' }, 'Ingen sett enno.')]));
-    // the coverage table
+      const del = h('button', { type: 'button', class: 'btn small', 'data-mk-slett': s.namn, 'aria-label': `Slett gruppa ${s.namn}` }, 'Slett');
+      del.addEventListener('click', () => { pending = { text: `Slette gruppa «${s.namn}» (${s.nodar.length} omgrep)? Omgrepa og markeringane står.`, yes: 'Ja, slett', run: () => deleteSet(s) }; ctxRef.update(); });
+      return h('li', { class: 'mk-set' + (active === s.namn ? ' active' : '') }, act, nm, h('span', { class: 'ev-n mk-setn', title: 'Omgrep i gruppa' }, String(s.nodar.length)), del);
+    }) : [h('li', { class: 'note' }, 'Ingen grupper enno.')]));
+    // the coverage table: the code of the goal, the first words of its text, and a button that opens the goal
     const rows = coverage(ctx);
+    const words = (text, n = 7) => { const w = text.split(/\s+/).filter(Boolean); return w.length > n ? w.slice(0, n).join(' ') + ' …' : w.join(' '); };
     ui.table.replaceChildren(rows.length ? h('table', null,
-      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Mål'), h('th', { scope: 'col', title: 'Nodar som tener målet' }, 'Nodar'),
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Mål'), h('th', { scope: 'col', title: 'Omgrep som tener målet' }, 'Omgrep'),
         ...ov.skala.map((v) => h('th', { scope: 'col', title: valueName(v) }, dot(ctx, v), shortName(v))), h('th', { scope: 'col' }, 'Merkte'))),
-      h('tbody', null, rows.map(({ km, t }) => h('tr', { 'data-km': km.id },
-        h('th', { scope: 'row', title: ctx.lab(km.tekst || '') }, km.namn), h('td', null, String(t.total)),
-        ...ov.skala.map((v) => h('td', null, t.per[v] ? String(t.per[v]) : '·')),
-        h('td', { class: t.marked ? '' : 'mk-none' }, t.marked ? String(t.marked) : 'ingen'))))) : h('p', { class: 'note' }, 'Kartet har ingen kompetansemål.'));
+      h('tbody', null, rows.map(({ km, t }) => {
+        const open = h('button', { type: 'button', class: 'linkbtn mk-kmbtn', 'data-mk-km-open': km.id, title: ctx.lab(km.tekst || '') },
+          h('b', null, km.namn), ' ', words(ctx.lab(km.tekst || '')));
+        open.addEventListener('click', () => ctx.select(km.id));
+        return h('tr', { 'data-km': km.id },
+          h('th', { scope: 'row' }, open), h('td', null, String(t.total)),
+          ...ov.skala.map((v) => h('td', null, t.per[v] ? String(t.per[v]) : '·')),
+          h('td', { class: t.marked ? '' : 'mk-none' }, t.marked ? String(t.marked) : 'ingen'));
+      }))) : h('p', { class: 'note' }, 'Kartet har ingen kompetansemål.'));
     ui.exam.hidden = !isExam();
     ui.exam.replaceChildren();
     if (isExam()) {
@@ -568,18 +604,31 @@
         nodes.length ? h('ul', { class: 'links' }, nodes.map((n) => h('li', null, ctx.nodeLink(n.id), extra ? h('span', { class: 'note' }, ' ' + extra(n)) : null))) : h('p', { class: 'note' }, 'Ingen.'));
       ui.exam.append(
         list('Bruke, merkt del 2 men ikkje del 1', 'data-mk-del2', e.del2),
-        list('I meir enn eitt sett', 'data-mk-fleire', e.fleire, (n) => setsOf(n.id).join(', ')));
+        list('I meir enn éi gruppe', 'data-mk-fleire', e.fleire, (n) => setsOf(n.id).join(', ')));
     }
-    ui.keys.textContent = ctx.state.sel && ctx.byId.get(ctx.state.sel) && !ctx.isKm(ctx.byId.get(ctx.state.sel)) ? '' : 'Vel ein node i kartet først. Tastane verkar ikkje medan du skriv i eit tekstfelt.';
+    ui.keys.textContent = ctx.state.sel && ctx.byId.get(ctx.state.sel) && !ctx.isKm(ctx.byId.get(ctx.state.sel)) ? '' : 'Vel eit omgrep i kartet først. Tastane verkar ikkje medan du skriv i eit tekstfelt.';
+  }
+
+  // one line in the legend ("?") while the layer is on: a box without a mark is white, not a colour of its own
+  function renderLegendRow(ctx) {
+    const leg = document.getElementById('legend');
+    if (!leg) return;
+    let row = leg.querySelector('[data-mk-leg]');
+    if (!on(ctx)) { if (row) row.remove(); return; }
+    if (!row) {
+      row = ctx.h('div', { class: 'legrow', 'data-mk-leg': '' }, ctx.h('span', { class: 'mk-dot mk-dot-none', 'aria-hidden': 'true' }), 'Kvit = ikkje markert enno');
+      leg.append(row);
+    }
   }
 
   fagkart.registerLayer({
     id: 'markering',
-    label: 'Markering',
+    label: 'Marker undervisning',
+    button: 'Markering', // the button on the rail (wide screen) and in the top bar (narrow screen) that opens this section; with no marking yet it starts "Ny markering"
     modes: ['laerar'],
     priority: 'markering',
     overlay: 'dekning',
-    cardSlot: 'top',
+    cardSlot: 'foot', // the scale stays at the bottom of the card, in reach while the teacher reads
     // for tests and other layers: the overlay as it would be saved (or null), and the coverage table as text
     overlegg: () => (ov ? snapshot() : null),
     dekningTekst: () => (ov ? coverageText(ctxRef) : ''),
@@ -591,6 +640,14 @@
       if (ctx.mode === 'faglogg') return; // host mode: the layer is never on and touches no storage
       load();
       document.addEventListener('keydown', onKey);
+      // the button in the top bar (narrow screen; made by the core, after toolbar) has opened the panel: with no marking, start "Ny markering"
+      // (Årsplan). The rail on a wide screen opens the section as it is, with "Ny markering" and "Hent frå fil" side by side
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('[data-layer-btn="markering"]') || ov || showNew) return;
+        if (document.getElementById('app').dataset.more !== 'open') return;
+        draft.skala = 'aarsplan'; showNew = true; msg = null; pending = null;
+        ctx.update();
+      });
     },
     // fill and border per value, and plain paper with a grey border for a node without a mark, so the marked ones stand out from the
     // colours of the node types. The active set gets a frame (outline) round its nodes. The selection of the core still wins
@@ -618,10 +675,11 @@
       const size = Math.round(13 * (big ? BIG : 1));
       // one badge fits on a box: join ours to the one of the forkunnskap layer ("2 hol")
       const l = ctx.layer('forkunnskap'), other = l && l.clusterStyle ? l.clusterStyle(cid, ctx) : null, b = other && other.badge;
-      if (b) return { badge: { tone: b.tone, size, text: `${b.text} · ${tallyText(t)}` } };
+      if (b) return { badge: { tone: b.tone, size, text: `${b.text}, ${tallyText(t)}` } };
       return { badge: { tone: t.marked === t.total ? 'ok' : 'new', size, text: tallyText(t) } };
     },
     nodeCard: (n, ctx) => (!on(ctx) || ctx.isKm(n) ? null : cardSection(ctx, n)),
+    chip: (ctx) => (on(ctx) ? `Markering: ${ov.namn || 'utan namn'}${dirty ? ' (ulagra)' : ''}` : null),
     kmCard: (k, ctx) => (on(ctx) ? kmSection(ctx, k) : null),
     toolbar: (ctx) => buildSection(ctx),
     status() {
@@ -629,6 +687,6 @@
       const n = Object.keys(ov.merke).length;
       return `${n} merkte${dirty ? ', ulagra' : ''}`;
     },
-    render: (ctx) => renderSection(ctx),
+    render: (ctx) => { renderSection(ctx); renderLegendRow(ctx); },
   });
 })();

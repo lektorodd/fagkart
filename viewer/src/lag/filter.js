@@ -25,6 +25,7 @@
   fagkart.registerLayer({
     id: 'filter',
     label: 'Filter',
+    sec: 'filterSec', // the chips are in the core section Filter
     priority: 'markering',
     prepare(ctx) {
       if (!ctx.state.showFk) f.klynge.delete('forkunnskap'); // its chip is gone with the tema
@@ -39,6 +40,10 @@
       chipGroup(ctx, 'chKjerne', 'kjerne', (ctx.data.kjerneelement || []).map((k) => [k.id, ctx.lab(k.namn)]));
       $('clearFilters').addEventListener('click', () => { for (const s of Object.values(f)) s.clear(); ctx.update({ refit: true }); });
       return null;
+    },
+    chip() {
+      const nf = f.klynge.size + f.type.size + f.kjerne.size;
+      return nf ? `Filter: ${nf} val` : null;
     },
     render(ctx) {
       const clusters = ctx.clusters(), key = clusters.join('|');

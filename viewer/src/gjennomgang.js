@@ -1,44 +1,67 @@
-// The walk-through for students: the first time a student opens a map in the student view, a few areas of the screen are lit up one at a time,
+// The walk-through: the first time a student opens a map in the student view (or a teacher in the teacher view, with steps of its own), a few areas of the screen are lit up one at a time,
 // each with a short text. Skippable, and started again from the help box ("Vis gjennomgangen").
 // A plain script (no modules, no libraries): it only uses what app.js exposes (window.__fk.state) and the ids in template.html.
 (function () {
   'use strict';
-  const KEY = 'fagkart.gjennomgang'; // per page, not per map; the value "ferdig" means done or skipped
+  const KEYS = { elev: 'fagkart.gjennomgang', laerar: 'fagkart.gjennomgang.laerar' }; // per page, not per map; the value "ferdig" means done or skipped
+  // Students who did (or skipped) the walk-through before the line map came, get only the steps marked `nytt`, once
+  const KEY_NYTT = 'fagkart.gjennomgang.linjer';
   const $ = (id) => document.getElementById(id);
-  const STEPS = [
-    { id: '#levelBtns', text: 'Kartet har tre nivå: Tema, Kart og Detalj. Zoom inn og ut, eller trykk her for å byte. Trykk på eit tema for å sjå berre det.' },
+  const STEPS_ELEV = [
+    { id: '#levelBtns', nytt: true, text: 'Kartet kan visast som linjer, eitt tema per line, eller som eit kart du zoomar i (Tema, Kart og Detalj). Trykk på eit tema for å sjå berre det.' },
+    { id: '#linjer', nytt: true, text: 'Kvar stasjon er eit omgrep eller ein metode, i den rekkjefølgja dei byggjer på kvarandre. Trykk på ein for å få forklaring og sjå kva han byggjer på.' },
     { id: '#cy', text: 'Trykk på eit omgrep eller ein metode for å få forklaring og sjå kva det byggjer på.' },
     { id: '#evBtn', text: 'Slå på for å markere kva du kan. Kartet blir farga etter markeringane dine. Dei ligg berre i denne nettlesaren, så lagre ei kopi no og då.' },
-    { id: '#moreBtn', text: 'Her finn du neste steg, løyper å følgje, og «Last ned» så du ikkje mistar markeringane.' },
+    { id: '#rail', text: 'Her finn du markeringane dine, neste steg, løyper og kompetansemåla. «Lagre kopi (fil)» ligg under Vising.' },
+    { id: '#moreBtn', text: 'Her finn du neste steg og løyper å følgje. «Lagre kopi (fil)» ligg under tannhjulet.' },
     { id: '#q', text: 'Skriv eit ord her for å finne eit omgrep eller ein metode.' },
+  ];
+  const STEPS_LAERAR = [
+    { id: '#linjer', text: 'Kvar line er eit tema, og stasjonane er omgrepa og metodane i den rekkjefølgja dei byggjer på kvarandre. Trykk på ein stasjon for å lese om han. «Kart» øvst til høgre gir zoomkartet.' },
+    { id: '#cy', text: 'Trykk på eit tema eller eit omgrep for å lese om det. Du kan òg søke etter eit ord i søkefeltet øvst.' },
+    { id: '[data-layer-btn="markering"]', text: '«Markering» markerer kva du har planlagt, undervist og vurdert. Markeringane ligg i denne nettlesaren.' },
+    { id: '#rail [data-rail-for="markering"]', text: '«Markering» markerer kva du har planlagt, undervist og vurdert. Løyper, filter, mål og liste ligg i same stolpe. Markeringane ligg i denne nettlesaren.' },
+    { id: '#modeSeg', text: '«Elev» viser det elevane ser. Lenkja til elevane får du med «Kopier elevlenkje» under «?».' },
+    { id: '#helpBtn', text: 'Hjelp finn du alltid her: kort om markering, «Kopier elevlenkje» og denne gjennomgangen.' },
   ];
 
   const isHost = () => { try { const q = new URLSearchParams(location.search).get('vising'); return q != null && q.trim().toLowerCase() === 'faglogg'; } catch (e) { return false; } };
-  const isStudent = () => !isHost() && !!(window.__fk && window.__fk.state && window.__fk.state.elev);
-  let doneThisSession = false; // storage blocked: still do not nag again in this visit
-  function isDone() {
-    if (doneThisSession) return true;
-    try { if (localStorage.getItem(KEY) === 'ferdig') return true; } catch (e) { /* storage blocked */ }
-    try { if (sessionStorage.getItem(KEY) === 'ferdig') return true; } catch (e) { /* storage blocked */ }
+  // which walk-through this visit gets: 'elev', 'laerar' or null (host mode)
+  const viewOf = () => (isHost() || !(window.__fk && window.__fk.state) ? null : window.__fk.state.elev ? 'elev' : 'laerar');
+  const doneThisSession = {}; // by key; storage blocked: still do not nag again in this visit
+  function keyDone(k) {
+    if (doneThisSession[k]) return true;
+    try { if (localStorage.getItem(k) === 'ferdig') return true; } catch (e) { /* storage blocked */ }
+    try { if (sessionStorage.getItem(k) === 'ferdig') return true; } catch (e) { /* storage blocked */ }
     return false;
   }
-  function markDone() {
-    doneThisSession = true;
-    try { localStorage.setItem(KEY, 'ferdig'); } catch (e) { try { sessionStorage.setItem(KEY, 'ferdig'); } catch (e2) { /* nothing to do: the flag above holds for this visit */ } }
+  function markKey(k) {
+    doneThisSession[k] = true;
+    try { localStorage.setItem(k, 'ferdig'); } catch (e) { try { sessionStorage.setItem(k, 'ferdig'); } catch (e2) { /* nothing to do: the flag above holds for this visit */ } }
   }
+  // 'heil' (the whole walk-through), 'nytt' (only what is new since the last one) or null (nothing to show)
+  function due(v) {
+    if (!keyDone(KEYS[v])) return 'heil';
+    if (v === 'elev' && !keyDone(KEY_NYTT) && visibleTarget('#linjer')) return 'nytt';
+    return null;
+  }
+  const isDone = (v) => !due(v);
+  function markDone(v) { markKey(KEYS[v]); if (v === 'elev') markKey(KEY_NYTT); }
   // An element that is hidden (the attribute, or display:none somewhere above) has no box
   function visibleTarget(sel) {
     const el = document.querySelector(sel);
-    if (!el || el.hidden) return null;
+    if (!el || el.hidden || getComputedStyle(el).visibility === 'hidden') return null; // the map behind the line map is hidden this way
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 ? el : null;
   }
 
   let ui = null; // { root, steps, i, back, spot, bubble } while the walk-through is open
 
-  function start() {
-    if (ui || !isStudent()) return;
-    const steps = STEPS.filter((s) => visibleTarget(s.id));
+  // onlyNew: the steps marked `nytt` alone (a student who saw the walk-through before the line map came)
+  function start(onlyNew) {
+    const view = viewOf();
+    if (ui || !view) return;
+    const steps = (view === 'elev' ? STEPS_ELEV : STEPS_LAERAR).filter((s) => (onlyNew !== true || s.nytt) && visibleTarget(s.id));
     if (!steps.length) return;
     const back = document.activeElement;
     const root = document.createElement('div');
@@ -50,7 +73,7 @@
       + '<span class="fktour-btns"><button type="button" class="btn" data-t="skip">Hopp over</button><button type="button" class="btn" data-t="prev">Førre</button><button type="button" class="btn primary" data-t="next">Neste</button></span></div>'
       + '</div>';
     document.body.append(root);
-    ui = { root, steps, i: 0, back, spot: root.querySelector('.fktour-spot'), bubble: root.querySelector('.fktour-bubble') };
+    ui = { root, view, steps, i: 0, back, spot: root.querySelector('.fktour-spot'), bubble: root.querySelector('.fktour-bubble') };
     root.addEventListener('click', (e) => {
       const t = e.target.closest('[data-t]');
       if (!t) return;
@@ -123,12 +146,12 @@
 
   function finish() {
     if (!ui) return;
-    const { root, back } = ui;
+    const { root, back, view } = ui;
     ui = null;
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', place);
     root.remove();
-    markDone();
+    markDone(view);
     const to = back && back !== document.body && document.contains(back) ? back : $('helpBtn');
     if (to) to.focus({ preventScroll: true });
   }
@@ -137,12 +160,15 @@
     // The button in the help box: only for students (the help box is the same page in the teacher view)
     const btn = $('tourBtn');
     if (btn) {
-      btn.hidden = !isStudent();
-      btn.addEventListener('click', () => { $('helpBox').hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false'); start(); });
-      $('helpBtn').addEventListener('click', () => { btn.hidden = !isStudent(); });
+      btn.hidden = !viewOf();
+      btn.addEventListener('click', () => { $('helpBox').hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false'); start(false); });
+      $('helpBtn').addEventListener('click', () => { btn.hidden = !viewOf(); });
     }
     window.__tour = { start, finish, get open() { return !!ui; } };
-    if (isStudent() && !isDone()) setTimeout(() => { if (!isDone()) start(); }, 350);
+    // A page that opens at a shared place (?node= or ?loeype=) has its card open: the walk-through waits until the card is closed
+    const shared = /[?&](node|loeype)=/.test(location.search);
+    const begin = () => { const v = viewOf(), d = v && due(v); if (!d) return; if (shared && $('app').dataset.panel === 'open') { setTimeout(begin, 600); return; } start(d === 'nytt'); };
+    if (viewOf() && !isDone(viewOf())) setTimeout(begin, 350);
   }
 
   if (document.documentElement.dataset.ready === '1') init();

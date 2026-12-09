@@ -26,6 +26,8 @@ const requests = [];
 
 async function open(viewport, opts = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 1, colorScheme: opts.dark ? 'dark' : 'light', hasTouch: !!opts.touch, isMobile: !!opts.touch });
+  // the teacher walk-through (oppgåve 20f) would cover the page at the first visit: these screenshots start as if it was done
+  await ctx.addInitScript("try { localStorage.setItem('fagkart.gjennomgang.laerar', 'ferdig'); } catch (e) {}");
   const page = await ctx.newPage();
   page.__touch = !!opts.touch;
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(`[${m.type()} after ${globalThis.__step}] ${m.text()}`); });
@@ -55,15 +57,19 @@ const lvl = (page) => page.evaluate(() => ({ level: window.__fk.KART.level, z: w
 const goBtn = async (page, level) => { await page.click(`#levelBtns button[data-level="${level}"]`); await wait(page, 1000); }; // from the tema view the way back takes a fade and a glide
 // "Fleire val" is closed at the start: open it (and, when asked, the sections that start closed) before touching what is in it
 const openMore = async (page, ...sections) => {
-  if ((await page.evaluate(() => document.getElementById('app').dataset.more)) !== 'open') { await page.click('#moreBtn'); await wait(page, 250); }
+  if ((await page.getAttribute('#moreBtn', 'aria-expanded')) !== 'true') { await page.click('#moreBtn'); await wait(page, 250); }
   for (const t of sections) await page.evaluate((title) => { for (const d of document.querySelectorAll('#side details.sec')) if (d.querySelector('summary').textContent.trim().startsWith(title)) d.open = true; }, t);
   await wait(page, 100);
 };
+// the settings (Vising, file buttons, print) are behind the cog
+const openSet = async (page) => {
+  if ((await page.getAttribute('#setBtn', 'aria-expanded')) !== 'true') { await page.click('#setBtn'); await wait(page, 250); }
+};
 const closeMore = async (page) => {
-  if ((await page.evaluate(() => document.getElementById('app').dataset.more)) === 'open') { await page.click('#moreBtn'); await wait(page, 250); }
+  if ((await page.evaluate(() => document.getElementById('app').dataset.more)) === 'open') { await page.click((await page.getAttribute('#setBtn', 'aria-expanded')) === 'true' ? '#setBtn' : '#moreBtn'); await wait(page, 250); }
 };
 // the switch "Vis forkunnskapar" is in "Fleire val": it is opened first and stays open until the next click on the map or the top bar
-const toggleFk = async (page) => { await openMore(page); await page.locator('.switch:has(#swFk)').click(); };
+const toggleFk = async (page) => { await openSet(page); await page.locator('.switch:has(#swFk)').click(); };
 const setMode = async (page, mode) => { await page.click(`#modeSeg button[data-mode="${mode}"]`); await wait(page, 300); };
 // Pick the tema to drill into: sannsyn when the map has it, otherwise the first one that is not forkunnskap.
 const pickCluster = (page) => page.evaluate(() => {
@@ -317,7 +323,7 @@ const boxPos = (page, cid) => page.evaluate((c) => {
     return { top: [...document.querySelector('.top').children].filter(vis).map((e) => e.id || e.className.split(' ')[0]), more: vis(document.getElementById('side')), panel: vis(document.getElementById('panel')), help: vis(document.getElementById('helpBox')), chip: vis(document.getElementById('focusChip')) };
   });
   if (shownAtStart.more || shownAtStart.panel || shownAtStart.help || shownAtStart.chip) problems.push('[ui] more than the top bar and the map at the start: ' + JSON.stringify(shownAtStart));
-  if (shownAtStart.top.join() !== 'brand,levelBtns,search,modeSeg,moreBtn') problems.push('[ui] the top bar is not the name, the zoom buttons, the search, Lærar | Elev and Fleire val: ' + shownAtStart.top.join());
+  if (shownAtStart.top.join() !== 'brand,levelBtns,search,modeSeg,moreBtn,setBtn') problems.push('[ui] the top bar is not the name, the zoom buttons, the search, Lærar | Elev, Fleire val and the cog: ' + shownAtStart.top.join());
   if (!(await page.$('#helpBtn'))) problems.push('[ui] no ? button for the legend');
   if ((await page.$('#viewTabs')) || (await page.$('#zFit'))) problems.push('[ui] the old view tabs or Tilpass are still there');
   await shot(page, 'tema');
@@ -396,6 +402,25 @@ const boxPos = (page, cid) => page.evaluate((c) => {
   }
   const zk = await Zs(page);
   if (Math.abs((await lvl(page)).z - zk.k) > 0.01) problems.push('[knappar] Kart does not zoom to the Kart anchor');
+  // a flight to nodes (a path, a løype, a competence goal) lands where they can be read: a chosen level 2 node has its name, also from Kart
+  // (oppgåve 20b: not the empty boxes at zoom 0.99, where "Detalj" is lit but the level 2 names are not in yet)
+  const l2 = await page.evaluate(() => {
+    const ns = window.__cy.nodes('[kind="node"][lvl=2]');
+    if (!ns.length) return null;
+    const n = ns[Math.floor(ns.length / 2)], nb = n.incomers('node[kind="node"]').union(n.outgoers('node[kind="node"]')).map((x) => x.id());
+    return { id: n.id(), set: [n.id(), ...nb.slice(0, 4)] };
+  });
+  if (l2) {
+    for (const ids of [[l2.id], l2.set]) {
+      await goBtn(page, 'kart');
+      await page.evaluate((id) => window.__fk.select(id, { center: false }), l2.id);
+      await page.evaluate((list) => window.__fk.frame(list), ids);
+      await wait(page, 900);
+      const r = await page.evaluate((id) => { const n = window.__cy.getElementById(id); return { level: window.__fk.KART.level, z: +window.__cy.zoom().toFixed(3), zoff: n.hasClass('zoff'), lop: +(+n.data('lop')).toFixed(2) }; }, l2.id);
+      if (r.zoff || r.lop < 0.9) problems.push(`[frame] the chosen level 2 node ${l2.id} has no readable name after a flight to ${ids.length} node(s): ${JSON.stringify(r)}`);
+    }
+    await page.keyboard.press('Escape');
+  }
   await goBtn(page, 'tema');
   if (!(await wholeMapInside(page))) problems.push('[knappar] Tema does not show the whole map');
   await shot(page, 'tema-knapp');
@@ -457,7 +482,7 @@ const boxPos = (page, cid) => page.evaluate((c) => {
   await page.keyboard.press('Escape');
   // 1P: holes in the forkunnskap, badges on what is new, and the counts on the tema boxes
   await goBtn(page, 'tema');
-  await openMore(page);
+  await openSet(page);
   await page.click('#fagSeg button[data-fag]:not([data-fag="alle"])');
   await wait(page, 500);
   await shot(page, 'fleire-val');
@@ -500,7 +525,7 @@ const boxPos = (page, cid) => page.evaluate((c) => {
     await page.keyboard.press('Escape');
   }
   await goBtn(page, 'tema');
-  await openMore(page);
+  await openSet(page);
   await page.click('#fagSeg button[data-fag="alle"]');
   await closeMore(page);
   // a competence goal: far out the temaa that cover it are lit, close up the nodes that serve it
@@ -594,7 +619,7 @@ const boxPos = (page, cid) => page.evaluate((c) => {
     }
     // 1P/1T: badges on in-subject nodes stay, the hole counts for forkunnskap are gone
     if (probe.fag) {
-      await openMore(page);
+      await openSet(page);
       await page.click(`#fagSeg button[data-fag="${probe.fag}"]`);
       await wait(page, 500);
       const f = await page.evaluate(() => ({ badges: window.__cy.nodes('.ghost[role^="pill-"]').length, holes: window.__cy.nodes('.hole-nei, .hole-delvis').length, note: document.getElementById('fagNote').textContent }));

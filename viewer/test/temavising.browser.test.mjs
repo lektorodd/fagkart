@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir } from './browser.mjs';
+import { openMap, skip, viewerDir, openSide, closeSide } from './browser.mjs';
 import { mainMap } from './kart.mjs';
 
 const MAP = path.join('..', 'dist', `${mainMap}.json`); // nivaa 1 and 2, forkunnskap, 7 temaa
@@ -126,13 +126,13 @@ test('"Alle tema", Escape (when nothing is chosen) and the level buttons go back
       assert.equal(v.tema, null);
       assert.ok(!v.bar && v.areas > 0 && v.frames === 0, JSON.stringify({ bar: v.bar, areas: v.areas }));
       assert.equal(v.level, level);
-      assert.deepEqual(v.pressed, [level]);
+      assert.deepEqual(v.pressed, [level === 'detalj' ? 'kart' : level]); // Detalj is Kart zoomed in: the Kart button stays pressed
     };
     await back(() => page.click('#temaBack'), 'tema');
     await back(() => page.keyboard.press('Escape'), 'tema');
     await back(() => page.click('#levelBtns button[data-level="tema"]'), 'tema');
     await back(() => page.click('#levelBtns button[data-level="kart"]'), 'kart');
-    await back(() => page.click('#levelBtns button[data-level="detalj"]'), 'detalj');
+    await back(() => page.evaluate(() => window.__fk.goLevel('detalj')), 'detalj');
     // the surface stands on the tema we came from: Kart and Detalj show it, not some other place
     await open(page, cid);
     await page.click('#levelBtns button[data-level="kart"]');
@@ -189,7 +189,7 @@ test('the name of a tema on the surface opens the tema, and so do the temaa in t
   } finally { await close(); }
 });
 
-test('search: a node of the tema is chosen where it is, a node outside it takes you back to the surface', opts, async () => {
+test('search: a node of the tema is chosen where it is, a node outside it opens the tema of that node (as the link in the card does)', opts, async () => {
   const { page, errors, close } = await openMap(MAP);
   try {
     const cid = (await temaer(page)).find((c) => c !== 'forkunnskap');
@@ -211,9 +211,9 @@ test('search: a node of the tema is chosen where it is, a node outside it takes 
     await page.keyboard.press('Enter');
     await wait(page, 1300);
     v = await info(page);
-    assert.equal(v.tema, null, 'a node outside the tema: the surface');
+    assert.notEqual(v.tema, cid, 'a node outside the tema: its own tema opens');
+    assert.ok(v.tema, 'still in the tema view');
     assert.equal(v.sel, names.b);
-    assert.ok(v.areas > 0);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -225,9 +225,9 @@ test('the layers work in the tema view: 1P holes and badges, filter, implied arr
     const cids = await temaer(page), cid = cids.find((c) => c !== 'forkunnskap');
     // the forkunnskap tema: holes of the subject
     await open(page, 'forkunnskap');
-    await page.click('#moreBtn');
+    await openSide(page, 'innstillingar');
     await page.click(`#fagSeg button[data-fag="${fag}"]`);
-    await page.click('#moreBtn');
+    await closeSide(page);
     await wait(page, 300);
     const holes = await page.evaluate(() => ({ nei: window.__cy.nodes('.hole-nei').length, delvis: window.__cy.nodes('.hole-delvis').length, greyMarked: window.__cy.nodes('.grey.hole-nei, .grey.hole-delvis').length }));
     assert.ok(holes.nei + holes.delvis > 0, JSON.stringify(holes));
@@ -238,8 +238,9 @@ test('the layers work in the tema view: 1P holes and badges, filter, implied arr
       return { own: cy.nodes('[kind="node"]').filter((n) => !n.data('grey') && badge(n)).length, grey: cy.nodes('.grey').filter((n) => badge(n) || n.hasClass('hole-nei') || n.hasClass('hole-delvis')).length };
     });
     assert.ok(marks.own > 0 && marks.grey === 0, JSON.stringify(marks));
-    await page.click('#moreBtn');
+    await openSide(page, 'innstillingar');
     await page.click('#fagSeg button[data-fag="alle"]');
+    await openSide(page, 'filterSec');
     // filter: what does not match is faded, the grey ones are not
     await page.evaluate(() => { for (const d of document.querySelectorAll('#side details.sec')) d.open = true; });
     await page.locator('#chType .chip').first().click();
@@ -253,13 +254,14 @@ test('the layers work in the tema view: 1P holes and badges, filter, implied arr
     const total = await page.evaluate(() => window.__cy.edges().length), shown = await count();
     assert.equal(await page.evaluate(() => window.__cy.edges('[?impl]').filter((e) => !e.hasClass('hide')).length), 0);
     assert.equal(await page.evaluate(() => window.__cy.edges('[type!="byggjer_paa"]').filter((e) => !e.hasClass('hide')).length), 0);
+    await openSide(page, 'innstillingar');
     if (total > shown) {
       for (const sw of ['#swImpl', '#swKopl']) await page.locator(`.switch:has(${sw})`).click();
       await wait(page, 200);
       assert.equal(await count(), total);
       for (const sw of ['#swImpl', '#swKopl']) await page.locator(`.switch:has(${sw})`).click();
     }
-    await page.click('#moreBtn');
+    await closeSide(page);
     // the student view keeps the tema; a chosen node shows its arrows and dims the rest
     await page.click('#modeSeg button[data-mode="elev"]');
     const own = (await info(page)).own[0];
@@ -272,10 +274,14 @@ test('the layers work in the tema view: 1P holes and badges, filter, implied arr
     await page.keyboard.press('Escape');
     const goals = await page.evaluate((c) => [...document.querySelectorAll('#temaGoals .kmchip')].map((b) => b.textContent), cid);
     assert.ok(goals.length > 0, 'the goals of the tema are in the bar');
+    assert.match(await page.textContent('#temaGoals .kmmore'), new RegExp(`^${goals.length} mål$`), 'one button in the bar says how many');
+    await page.click('#temaGoals .kmmore'); // the list opens under it
     await page.locator('#temaGoals .kmchip').first().click();
     await wait(page, 300);
     const km = await page.evaluate(() => ({ km: window.__fk.state.km, tema: window.__fk.state.tema, lit: window.__cy.nodes('[kind="node"]').filter((n) => !n.hasClass('dim') && !n.data('grey')).length, pressed: document.querySelector('#temaGoals .kmchip[aria-pressed="true"]') !== null }));
     assert.ok(km.km && km.tema === cid && km.lit > 0 && km.pressed, JSON.stringify(km));
+    assert.equal(await page.getAttribute('#temaGoals .kmmore', 'aria-pressed'), 'true', 'the button names the chosen goal');
+    await page.click('#temaGoals .kmmore');
     await page.locator('#temaGoals .kmchip').first().click(); // pressed again: let go
     await wait(page, 200);
     assert.equal(await page.evaluate(() => window.__fk.state.km), null);
@@ -408,8 +414,8 @@ test('the tema view speaks of omgrep, metodar, temaa and piler, not of nodes, ed
     await open(page, cid);
     await page.click('#helpBtn');
     const text = await page.evaluate(() => {
-      const attrs = [...document.querySelectorAll('#temaBar [title],#temaBar [aria-label],#temaBar,[id=helpBox]')].flatMap((e) => ['title', 'aria-label'].map((a) => e.getAttribute(a)).filter(Boolean));
-      return document.getElementById('temaBar').innerText + '\n' + document.getElementById('hint').textContent + '\n' + attrs.join('\n');
+      const attrs = [...document.querySelectorAll('#temaBar [title],#temaBar [aria-label],#temaBar,[id=helpBox],#temaBack')].flatMap((e) => ['title', 'aria-label'].map((a) => e.getAttribute(a)).filter(Boolean));
+      return document.getElementById('stageBar').innerText + '\n' + document.getElementById('hint').textContent + '\n' + attrs.join('\n');
     });
     assert.match(text, /Alle tema/);
     assert.deepEqual(text.match(/\b(nodar?|nodane|nodes?|kantar?|kantane|klynge|klyngjer|klynga|graf)\b/gi) || [], []);
@@ -459,6 +465,55 @@ test('a level button pressed while a tema is opening cancels the opening', opts,
     assert.equal(v.tema, null);
     assert.equal(v.level, 'kart');
     assert.equal(v.opacity, '');
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+// Oppgåve 20b on S2: the tema view stands still when the card opens and closes, and is readable on a phone
+const S2 = path.join('..', 'dist', 'S2.json');
+const optsS2 = { skip: skip || (fs.existsSync(path.join(viewerDir, S2)) ? false : 'no dist/S2.json') };
+const SHOTS_20B = path.join(viewerDir, 'skjermbilete', '20b');
+
+test('S2, tema view «Funksjonsanalyse»: a click on a node does not change the zoom, and the node stays in view beside the card', optsS2, async () => {
+  const { page, errors, close } = await openMap(S2);
+  try {
+    await open(page, 'funksjonsanalyse');
+    const z0 = await page.evaluate(() => window.__cy.zoom());
+    // the node furthest to the right: the card would cover it
+    const id = await page.evaluate(() => window.__cy.nodes('[kind="node"]').filter((n) => !n.data('grey')).max((n) => n.renderedPosition('x')).ele.id());
+    await click(page, id);
+    await wait(page, 500); await settled(page, 'funksjonsanalyse');
+    assert.equal(await page.evaluate(() => window.__fk.state.sel), id);
+    assert.equal(await page.evaluate(() => window.__cy.zoom()), z0, 'the zoom stands still');
+    const p = await page.evaluate((i) => { const r = window.__cy.getElementById(i).renderedPosition(); return { x: r.x, y: r.y, w: window.__cy.width(), h: window.__cy.height() }; }, id);
+    assert.ok(p.x > 0 && p.x < p.w && p.y > 0 && p.y < p.h, `the node is in view: ${JSON.stringify(p)}`);
+    fs.mkdirSync(SHOTS_20B, { recursive: true });
+    await page.screenshot({ path: path.join(SHOTS_20B, 'S2-temavising-kort-opna.png') });
+    await page.keyboard.press('Escape'); await wait(page, 400);
+    assert.equal(await page.evaluate(() => window.__cy.zoom()), z0, 'nor when the card closes');
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+test('S2, tema view on a phone (390 px): no name is under 12 px, and the frame of the tema is in view', optsS2, async () => {
+  const { page, errors, close } = await openMap(S2, [], { viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    for (const cid of ['funksjonsanalyse', 'integrasjon', 'stokastikk']) {
+      await open(page, cid);
+      const small = await page.evaluate(() => {
+        const z = window.__cy.zoom();
+        return window.__cy.nodes().filter((n) => n.data('label') && n.style('label') && !n.hasClass('zoff') && n.visible() && parseFloat(n.style('font-size')) * z < 11.99)
+          .map((n) => `${n.id()} ${(parseFloat(n.style('font-size')) * z).toFixed(1)}px`);
+      });
+      assert.deepEqual(small, [], cid);
+      // a frame that fits is in the middle; a wider one starts at its left edge (the order of the tema runs from left to right)
+      const f = await page.evaluate((c) => { const bb = window.__cy.getElementById('f:' + c).renderedBoundingBox(); return { x1: bb.x1, mid: (bb.x1 + bb.x2) / 2, fw: bb.w, w: window.__cy.width() }; }, cid);
+      if (f.fw <= f.w - 24) assert.ok(Math.abs(f.mid - f.w / 2) < 2, `${cid}: the frame is centred (${f.mid.toFixed(0)} of ${f.w})`);
+      else assert.ok(f.x1 >= 0 && f.x1 < 30, `${cid}: the frame starts at the left edge (${f.x1.toFixed(0)})`);
+      fs.mkdirSync(SHOTS_20B, { recursive: true });
+      await page.screenshot({ path: path.join(SHOTS_20B, `S2-temavising-mobil-${cid}.png`) });
+      await page.evaluate(() => window.__fk.leaveTema()); await settled(page, null);
+    }
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

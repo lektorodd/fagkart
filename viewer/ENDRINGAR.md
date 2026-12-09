@@ -1,0 +1,19 @@
+# Endringar i visninga
+
+Logg over visninga (`viewer/`), ikkje kartinnhaldet. Nyaste øvst, éi line per PR med dato og versjon. Ikkje vist til elevar.
+Versjonen står i `package.json` og blir bumpa ved opplasting (regel i `PLAN.md` § Versjonering).
+
+- 2026-12-09 · (neste) · Linjekartet: temanamna har same tekstfarge overalt (mørk, kvit i mørk modus) på ein lys tone av temafargen med kant i temafargen, i staden for svart eller kvit tekst etter kor mørk fargen er. Kontrast minst 7:1.
+- 2026-12-09 · (neste) · Lektorodd Fjord i staden for Trio kald: kvit botn, petrol som aksent (primærknappar, aktive faner, fokus, lenkjer), temafargane frå Fjord-paletten (havblå, tare, lyng, molte, tyttebær, petrol, blåbær), skrifta Figtree, Inter og IBM Plex Mono (`metrics.mjs` målt på nytt for Inter), hjørne 8 px, tittelen utan markering, komma i staden for midtprikk i tekst, og framsida med sandfarga toppband og nytt bilete.
+- 2026-12-09 · (neste) · Oppgåve 22: brytaren «Berre kjernen» under Vising skjuler nivå 2 overalt (flata, temavisinga med eige tett oppsett, søk og lister), hugsa per kart og med `?kjerne=1` i lenkja.
+- 2026-12-09 · 1.1.0 · Linjekartet: kvar kule står midt på lina (før 2 px over på PC og 3 px til venstre på mobil), òg vald, nabo, markert og på den stipla forkunnskapslina; «+N» står midt på lina. Ny test måler det.
+- 2026-12-09 · 1.1.0 · Før utrulling: elevar som har sett gjennomgangen før, får dei to stega om Linjer éin gong (`fagkart.gjennomgang.linjer`); «?» står til høgre på linjekartet på smal skjerm; elevstolpen seier «Mine markeringar»; linjekartet tonar ut nedst når det er fleire liner under; «Markering» er knappen for laget i stolpen og i toppfeltet på mobil, der han deler plass med «Kva kan eg?».
+- 2026-12-09 · 1.1.0 · Oppgåve 20f: lærarvisinga får eigen gjennomgang, knappen «Marker undervisning» i toppfeltet, stadfesting under knappane, tydelegare lagringstekstar, måltekst i oversikta per kompetansemål, hjelp for lærar med «Kopier elevlenkje», ingen hurtigtastar på touch, og eitt trykk utanfor «Fleire val» lukkar berre panelet.
+- 2026-11-17 · 1.1.0 · Oppgåve 21: «Les stort» i kortet: fagstoffet over heile vindauget med større tekst og formlar, alt ope, «Eg kan dette» nedst; «Fullskjerm» der nettlesaren tillèt det.
+- 2026-11-17 · 1.1.0 · Oppgåve 21: elevkortet slankare: forklaring og døme først, «Pass på», «Opnar for» og læreplanen lukka, km-kode og nivå berre for lærar, «Nytt for …» berre når eit fag er valt.
+- 2026-11-17 · 1.1.0 · Oppgåve 21: nytt grensesnitt. Linjekart som oversikt (eitt tema per line, standard), verktøystolpe i staden for «Fleire val» på brei skjerm, stad-stolpe med «Alle tema › Tema» og visinga over kartet, merke over kartet for lag som er på, nytt nodekort med «Plass i kartet» (faner for lærar, «Pass på» for elev, «Eg kan dette» fast nedst), kvite nodar med typemerke.
+- 2026-11-08 · 1.0.0 · Oppgåve 20d: ein aktiv sti eller løype har ein chip over kartet med vegen ut (Esc fjernar han når kortet er lukka); ei løype startar på steg 1 med kortet ope; «Vis på kartet» og søket blir ikkje ståande att; «Neste steg» tek det opne temaet først og har «Neste forslag ›».
+- 2026-11-08 · 1.0.0 · Oppgåve 20e: «Fleire val» er delt i grupper: tannhjulet (innstillingar) har Vising, filknappar og utskrift; laga får `group` og `button`; kortare tekstar i laga.
+- 2026-11-08 · 1.0.0 · Oppgåve 20c: Tilbake-knappen går eitt steg om gongen, URL-en (`?tema=`, `?node=`, `?loeype=`) speglar staden, og lærarar kan kopiere ei elevlenkje til staden.
+- 2026-11-08 · 1.0.0 · Oppgåve 20g: universell utforming: skjermlesarmeldingar i staden for live-kort, fokus følgjer val, symbol per nivå i «Kva kan eg?», redusert rørsle, betre kontrast og 44 px trykkflater.
+- 2026-11-08 · 1.0.0 · Oppgåve 20h: visninga har eige versjonsnummer og bygg-ID (`versjon.json`, hjelpeboksen); retting i berre visninga gir stripa «Sida er oppdatert»; «Opne kartet» lenkjer med `?vising=laerar`.

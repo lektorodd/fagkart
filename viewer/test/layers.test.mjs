@@ -98,3 +98,12 @@ test('test layer: under 30 lines, colours the procedures and adds a card section
   assert.deepEqual(card.kids[1].kids.map((li) => li.kids[0]), ['Tal']);
 });
 
+
+test('group: verktoy by default, finn and innstillingar allowed, anything else refused; button must be a label', () => {
+  const reg = createLayerRegistry();
+  assert.equal(reg.register({ id: 'a' }).group, 'verktoy');
+  assert.equal(reg.register({ id: 'b', group: 'finn' }).group, 'finn');
+  assert.equal(reg.register({ id: 'c', group: 'innstillingar', button: 'Knapp' }).button, 'Knapp');
+  assert.throws(() => reg.register({ id: 'd', group: 'anna' }), /unknown group/);
+  assert.throws(() => reg.register({ id: 'e', button: '' }), /button/);
+});

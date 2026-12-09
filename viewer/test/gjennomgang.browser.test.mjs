@@ -28,7 +28,8 @@ const inside = (page) => page.evaluate(() => { const b = document.querySelector(
 test('first time in the student view: starts by itself, steps, "Ferdig" is remembered, and it does not come back after a reload', { skip }, async () => {
   const { page, errors, close } = await tourPage();
   try {
-    assert.equal(await open(page), false, 'not in the teacher view');
+    await page.waitForSelector('.fktour'); // the teacher view has its own walk-through (below); the student's is separate
+    await page.evaluate(() => window.__tour.finish());
     await goto(page, '?vising=elev');
     assert.equal(await open(page), true, 'starts by itself');
     assert.equal(await page.getAttribute('.fktour-bubble', 'role'), 'dialog');
@@ -85,13 +86,9 @@ test('"Hopp over" and Escape end it for good; arrow keys step; "Vis gjennomgange
   } finally { await close(); }
 });
 
-test('not in the teacher view or host mode, and no button in the help box there', { skip }, async () => {
+test('not in host mode, and no button in the help box there; the student view gets its own', { skip }, async () => {
   const { page, errors, close } = await tourPage();
   try {
-    await goto(page, '?vising=laerar');
-    assert.equal(await open(page), false);
-    await page.click('#helpBtn');
-    assert.equal(await page.isHidden('#tourBtn'), true, 'no button for the teacher');
     await goto(page, '?vising=faglogg');
     assert.equal(await open(page), false);
     assert.equal(await stored(page), null);
@@ -176,4 +173,59 @@ test('on a phone (390×844, touch): every step fits on the screen without coveri
     assert.equal(await open(page), false);
     assert.deepEqual(errors, []);
   } finally { if (ctx) await ctx.close(); await first.close(); }
+});
+
+test('teacher view: its own walk-through (4 steps) the first time, remembered apart from the student one, and the button in the help box', { skip }, async () => {
+  const { page, errors, close } = await tourPage();
+  try {
+    await page.waitForSelector('.fktour');
+    assert.equal(await count(page), '1 av 4', 'four steps for the teacher');
+    const texts = [];
+    for (let i = 0; i < 4; i++) { texts.push(await page.textContent('.fktour-text')); if (i < 3) await page.click('[data-t="next"]'); }
+    assert.match(texts[0], /Trykk på eit tema/);
+    assert.match(texts[1], /«Markering» markerer/, 'on a wide screen the step is the button on the rail');
+    assert.match(texts[2], /Kopier elevlenkje/);
+    assert.match(texts[3], /Hjelp/);
+    await page.click('[data-t="next"]');
+    assert.equal(await open(page), false);
+    assert.equal(await page.evaluate(() => localStorage.getItem('fagkart.gjennomgang.laerar')), 'ferdig');
+    assert.equal(await stored(page), null, 'the student one is not done by this');
+    await page.reload();
+    await ready(page);
+    await page.waitForTimeout(700);
+    assert.equal(await open(page), false, 'does not come back');
+    await page.click('#helpBtn');
+    assert.equal(await page.isVisible('#tourBtn'), true, '"Vis gjennomgangen" for the teacher');
+    await page.click('#tourBtn');
+    assert.equal(await open(page), true);
+    await page.waitForTimeout(400);
+    await page.click('[data-t="next"]');
+    await page.waitForTimeout(400);
+    assert.equal(await overlap(page, '#rail [data-rail-for="markering"]'), false);
+    await page.click('[data-t="skip"]');
+    await goto(page, '?vising=elev');
+    assert.equal(await open(page), true, 'the student view still gets its own');
+    assert.match(await page.textContent('.fktour-text'), /Tema, Kart og Detalj/);
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+test('a student who did the walk-through before the line map came: only the new steps (Linjer), once', { skip }, async () => {
+  const { page, errors, close } = await openMap(MAP, [], { gjennomgang: true, linjer: true, init: "try { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem('fagkart.gjennomgang', 'ferdig'); } } catch (e) {}" });
+  try {
+    await goto(page, '?vising=elev');
+    await page.waitForSelector('.fktour');
+    assert.equal(await count(page), '1 av 2', 'two steps, not the whole walk-through');
+    assert.match(await page.textContent('.fktour-text'), /linjer/);
+    await page.click('[data-t="next"]');
+    assert.match(await page.textContent('.fktour-text'), /stasjon/);
+    await page.click('[data-t="next"]');
+    assert.equal(await open(page), false);
+    assert.equal(await page.evaluate(() => localStorage.getItem('fagkart.gjennomgang.linjer')), 'ferdig');
+    await page.reload();
+    await ready(page);
+    await page.waitForTimeout(700);
+    assert.equal(await open(page), false, 'does not come back');
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
 });

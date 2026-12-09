@@ -8,7 +8,8 @@
 //      to the right (below). Each lane is ordered by where the nodes it ties to sit, so the arrows cross as little as possible.
 //   3. The arrows (temaMembers in src/kartkantar.js) are routed by src/route.js: horizontal and vertical runs that keep clear of every box.
 //
-// computeTemaLayouts(data, { aspect, withoutForkunnskap }) -> { problems, tema: { <tema id>: layout } }
+// computeTemaLayouts(data, { aspect, withoutForkunnskap, berreKjerne }) -> { problems, tema: { <tema id>: layout } }
+//   berreKjerne: level 1 nodes only, with the overview arrows (temaMembers in src/kartkantar.js), for the switch "Berre kjernen"
 //   layout = { frame: { x, y, w, h, band }, nodes: { <id>: { x, y, w, h, lines, l, role, cap?, capH?, nameH? } }, bounds, routes: { <arrow id>: [[x, y], ...] } }
 //   x, y are the middle of the box; role is own | before | after; cap = the lines of the tema name under a grey node.
 import ELK from 'elkjs/lib/elk.bundled.js';
@@ -53,7 +54,8 @@ export function greySize(label, temaLabel) {
 export async function computeTemaLayouts(data, opts = {}) {
   const aspect = opts.aspect || 1.75, wide = aspect >= 1;
   const elk = new ELK();
-  const live = data.nodar.filter((n) => !n.utgaatt && n.type !== 'kompetansemaal' && !(opts.withoutForkunnskap && n.forkunnskap));
+  const kjerne = !!opts.berreKjerne && (data.oversiktskantar || []).length > 0;
+  const live = data.nodar.filter((n) => !n.utgaatt && n.type !== 'kompetansemaal' && !(opts.withoutForkunnskap && n.forkunnskap) && (!kjerne || n.nivaa === 1));
   const byId = new Map(live.map((n) => [n.id, n]));
   const flat = !data.nodar.some((n) => n.nivaa === 1) && !(data.oversiktskantar || []).length;
   const lvl = (n) => (flat || n.nivaa === 1 ? 1 : 2);

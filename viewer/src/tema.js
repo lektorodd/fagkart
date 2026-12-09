@@ -3,9 +3,9 @@
 
 // The colour of a tema depends on its id alone, never on the order or on the other temaa of the map, so it is the same
 // in every map and on every visit. The palette (app.js) has TEMA_SLOTS colours; SALT was picked so that the temaa of the
-// maps we have (MAT11-01, MAT12-01, S2, DEMO-01) all get different colours inside each map. Changing SALT recolours everything.
-export const TEMA_SLOTS = 8;
-const SALT = 7282;
+// maps we have (S2, DEMO-01, Geofag 1 and the two private maps) all get different colours inside each map. Changing SALT recolours everything.
+export const TEMA_SLOTS = 14; // Fjord: seven colours, each in a full and a light tone (Geofag 1 has 12 temaa)
+const SALT = 1859092;
 
 export function temaSlot(id) {
   let h = 2166136261; // FNV-1a over "<salt>:<id>", then the murmur3 finaliser so that the low bits are usable
@@ -25,5 +25,12 @@ export function countParts(list) {
   for (const x of list) n[x.type] = (n[x.type] || 0) + 1;
   return COUNT_NAMES.filter(([t]) => n[t]).map(([t, one, many]) => `${n[t]} ${n[t] === 1 ? one : many}`);
 }
-// "4 omgrep · 2 metodar"
-export const countText = (list) => countParts(list).join(' · ');
+// "4 omgrep, 2 metodar"
+export const countText = (list) => countParts(list).join(', ');
+// One short line for a tema: how many omgrep and metodar it has ("14 omgrep og metodar"); forklaringar and representasjonar are
+// not counted, they hang on the omgrep. A tema with none of the two gets the full count instead.
+export function summaryText(list) {
+  const n = list.filter((x) => x.type === 'omgrep' || x.type === 'prosedyre').length;
+  if (!n) return countText(list);
+  return `${n} ${n === 1 ? 'omgrep eller metode' : 'omgrep og metodar'}`;
+}

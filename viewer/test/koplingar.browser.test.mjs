@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir } from './browser.mjs';
+import { openMap, skip, viewerDir, openSide } from './browser.mjs';
 
 const MAP = path.join('..', 'dist', 'S2.json');
 const opts = { skip: skip || (fs.existsSync(path.join(viewerDir, MAP)) ? false : 'no dist/S2.json') };
@@ -31,7 +31,7 @@ test('student view: only byggjer på on the map until the switch is on, and the 
     for (const t of [...OTHER, 'dekkjer']) assert.equal(d[t] || 0, 0, t);
     assert.deepEqual(await legend(page), ['byggjer_paa']);
     // the switch is in "Visning" in the student view too
-    await page.click('#moreBtn');
+    await openSide(page, 'innstillingar');
     await page.evaluate(() => { document.getElementById('visningSec').open = true; });
     assert.equal(await page.isVisible('#swKoplRow'), true);
     await page.click('.switch:has(#swKopl)');
@@ -54,25 +54,21 @@ test('"Lett å blande med" stands in the card without opening a section', opts, 
   const { page, errors, close } = await openMap(MAP, [], { init: STUDENT });
   try {
     await page.evaluate(() => window.__fk.select('S2/gjennomsnitt-standardavvik-data', { center: false }));
-    const card = () => page.evaluate(() => {
-      const c = [...document.querySelectorAll('#panel > .callout')].find((e) => e.querySelector('.t').textContent === 'Lett å blande med');
-      return {
-        callouts: [...document.querySelectorAll('#panel > .callout .t')].map((e) => e.textContent),
-        links: c ? [...c.querySelectorAll('.links li')].length : 0,
-        open: [...document.querySelectorAll('#panel .fold')].filter((f) => f.open).length,
-        other: document.querySelector('#panel .fold[data-fold="koplingar"]')?.textContent || '',
-      };
-    });
+    // the row "Lett å blande med" is in "Plass i kartet" at the top of the card, as buttons; the folds stay closed
+    const card = () => page.evaluate(() => ({
+      conf: document.querySelector('#panel .place .prow-conf') ? [...document.querySelectorAll('#panel .place .prow-conf .pchip[data-goto]')].length : null,
+      open: [...document.querySelectorAll('#panel .fold')].filter((f) => f.open).length,
+      other: document.querySelector('#panel .fold[data-fold="koplingar"]')?.textContent || '',
+    }));
     let c = await card();
-    assert.deepEqual(c.callouts.slice(-2), ['Døme', 'Lett å blande med']);
-    assert.equal(c.links, 3);
+    assert.equal(c.conf, 3);
     assert.equal(c.open, 0);
     assert.doesNotMatch(c.other, /Forvekslast med/);
     // the same in the teacher view
     await page.click('#modeSeg button[data-mode="laerar"]');
     await page.evaluate(() => window.__fk.select('S2/gjennomsnitt-standardavvik-data', { center: false }));
     c = await card();
-    assert.equal(c.links, 3);
+    assert.equal(c.conf, 3);
     // a node without forvekslast med has no box
     const plain = await page.evaluate(() => {
       const d = JSON.parse(document.getElementById('fagkart-data').textContent);
@@ -80,7 +76,7 @@ test('"Lett å blande med" stands in the card without opening a section', opts, 
       return d.nodar.find((n) => !n.utgaatt && n.type !== 'kompetansemaal' && !conf.has(n.id)).id;
     });
     await page.evaluate((id) => window.__fk.select(id, { center: false }), plain);
-    assert.ok(!(await card()).callouts.includes('Lett å blande med'));
+    assert.equal((await card()).conf, null, 'no row without anything to mix up');
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -89,8 +85,9 @@ test('no dekkjer arrow, and a chosen kompetansemål still marks its nodes', opts
   const { page, errors, close } = await openMap(MAP);
   try {
     await page.evaluate(() => window.__fk.goLevel('kart'));
-    await page.click('#moreBtn');
+    await openSide(page, 'innstillingar');
     await page.click('.switch:has(#swKopl)');
+    await openSide(page, 'kmSec');
     const km = await page.evaluate(() => document.querySelector('#kmList .kmitem').dataset.km);
     await page.evaluate(() => document.querySelector('#kmList .kmitem').click());
     await page.waitForTimeout(300);

@@ -31,7 +31,7 @@
   let LAYOUT = LAYOUT_FULL; // the layout of the current state of the switch
 
   // ---------- Labels (Nynorsk) ----------
-  const TYPE_LABEL = { omgrep: 'Omgrep', prosedyre: 'Prosedyre', forklaring: 'Forklaring', representasjon: 'Representasjon', kompetansemaal: 'Kompetansemål' };
+  const TYPE_LABEL = { omgrep: 'Omgrep', prosedyre: 'Metode', forklaring: 'Forklaring', representasjon: 'Representasjon', kompetansemaal: 'Kompetansemål' };
   const VERB_LABEL = { kjenne_til: 'Kjenne til', bruke: 'Bruke', forklare: 'Forklare', vurdere: 'Vurdere' };
   const EDGE_DEFS = [
     ['byggjer_paa', 'Byggjer på'],
@@ -96,6 +96,19 @@
   const hasTema = CLUSTERS.length >= 2;
   const hasKart = !!(LAYOUT_RAW && LAYOUT_RAW.nodes && LAYOUT_RAW.areas && Object.keys(LAYOUT_RAW.nodes).length);
   const hasFk = nodes.some(isFk);
+  // "Berre kjernen": the map has level 2 nodes (nivaa, and not every node is level 1); the switch shows only then. A flat map is all level 1.
+  const hasL2 = (data.oversiktskantar || []).length > 0 && nodes.some((n) => !isKm(n) && n.nivaa !== 1);
+  // The choice is remembered per map; ?kjerne=1 | 0 in the URL wins over it.
+  const KJ_KEY = `fagkart.${KODE}.kjerne`;
+  function loadKjerne() {
+    if (!hasL2) return false;
+    try {
+      const q = new URLSearchParams(location.search).get('kjerne');
+      if (q != null) { const v = q.trim().toLowerCase(); if (['0', 'av', 'nei'].includes(v)) return false; if (['1', 'pa', 'på', 'ja'].includes(v)) return true; }
+    } catch (e) { /* no URL access: use the stored choice */ }
+    try { return localStorage.getItem(KJ_KEY) === 'pa'; } catch (e) { return false; }
+  }
+  function saveKjerne(on) { try { localStorage.setItem(KJ_KEY, on ? 'pa' : 'av'); } catch (e) { /* storage blocked: the choice lasts for this visit */ } }
   // "Vis forkunnskapar": the choice is remembered per viewer; ?forkunnskap=av in the URL wins over it.
   const FK_KEY = 'fagkart.visForkunnskap';
   function loadShowFk() {
@@ -180,16 +193,25 @@
     } catch (e) { /* no URL access: no student link */ }
     return false;
   })();
+  // Lærar or elev: ?vising=elev | laerar in the URL sets the view and remembers it (localStorage), so a later link without the parameter
+  // (?node=…) keeps the student in the student view. The switch "Lærar | Elev" is for this visit only: a teacher who tries "Elev"
+  // gets the teacher view back on the next load. "Lærar" on the switch also forgets a remembered "elev" (a teacher who once opened
+  // the student link). Without a parameter and without a remembered choice: the teacher view.
   function loadElev() {
     if (HOST) return false; // the teacher's text until the host says otherwise (fagkart:vising)
     try {
       const q = new URLSearchParams(location.search).get('vising');
-      if (q != null) { const v = q.trim().toLowerCase(); if (v === 'elev') return true; if (v === 'laerar' || v === 'lærar') return false; }
+      if (q != null) {
+        const v = q.trim().toLowerCase();
+        if (v === 'elev') { saveElev(true); return true; }
+        if (v === 'laerar' || v === 'lærar') { saveElev(false); return false; }
+      }
     } catch (e) { /* no URL access: use the stored choice */ }
     if (ROOM_ASKED) return false; // the link to a room opens the teacher view
     try { return localStorage.getItem(VISING_KEY) === 'elev'; } catch (e) { return false; } // storage blocked: the teacher view
   }
   function saveElev(elev) { try { localStorage.setItem(VISING_KEY, elev ? 'elev' : 'laerar'); } catch (e) { /* storage blocked: the choice lasts for this visit */ } }
+  function forgetElev() { try { if (localStorage.getItem(VISING_KEY) === 'elev') localStorage.removeItem(VISING_KEY); } catch (e) { /* storage blocked: nothing was stored */ } }
   // "Tekststorleik": how big the text of the map is at Kart and Detalj (it moves the zoom anchors), remembered per viewer
   const TEXT_KEY = 'fagkart.tekststorleik';
   const TEXT_SIZES = [['liten', 'Liten', 0.85], ['normal', 'Normal', 1], ['stor', 'Stor', 1.25]];
@@ -207,6 +229,16 @@
   function loadEv() { try { return localStorage.getItem(EV_KEY) === 'pa'; } catch (e) { return false; } }
   function saveEv(on) { try { localStorage.setItem(EV_KEY, on ? 'pa' : 'av'); } catch (e) { /* storage blocked: the choice lasts for this visit */ } }
   function saveTextSize(v) { try { localStorage.setItem(TEXT_KEY, v); } catch (e) { /* storage blocked: the choice lasts for this visit */ } }
+  // The overview of all the temaa: "linjer" (the line map, src/linjekart.js) or "kart" (the zoom surface). Remembered per viewer;
+  // ?oversikt=kart | linjer in the URL wins. Host mode always has the zoom surface (Faglogg draws on it).
+  const OVER_KEY = 'fagkart.oversikt';
+  function loadOver() {
+    if (HOST) return 'kart';
+    try { const q = (new URLSearchParams(location.search).get('oversikt') || '').trim().toLowerCase(); if (q === 'kart' || q === 'linjer') return q; } catch (e) { /* no URL access */ }
+    try { if (localStorage.getItem(OVER_KEY) === 'kart') return 'kart'; } catch (e) { /* storage blocked: default */ }
+    return 'linjer';
+  }
+  function saveOver(v) { try { localStorage.setItem(OVER_KEY, v); } catch (e) { /* storage blocked: the choice lasts for this visit */ } }
 
   // ---------- State ----------
   // The core's view state. Layers keep their own settings; the few fields a layer sets here are marked.
@@ -214,13 +246,16 @@
     level: 'tema', // tema | kart | detalj: set by the zoom (renderLevels), read by layers (ctx.level); always detalj in the tema view
     tema: null, // the tema that is open in the tema view (id), or null on the zoom surface; set by openTema / leaveTema, read by layers (ctx.tema)
     strek: false, // line work: the map drawn without its own colours (grey borders, plain fill, outlined temaa), so the colours of an overlay are the only ones. Host mode, while Faglogg has an overlay on; student view, while "Kva kan eg?" is on (setStrek)
-    elev: loadElev(), // student view; the choice is remembered, ?vising=elev | laerar in the URL wins. In host mode: which text the card shows (set by the host, never stored)
+    elev: loadElev(), // student view; ?vising=elev | laerar in the URL sets it and is remembered, the switch lasts for this visit. In host mode: which text the card shows (set by the host, never stored)
     ev: !HOST && loadEv(), // "Kva kan eg?" is on (student view only): read by the layer eigenvurdering, set by setEv
     showImplicit: false, // set by the layer "implisitte": graph() counts the implied edges while it is on
     showKoplingar: false, // set by the layer "koplingar": the arrows that are not byggjer_paa are drawn while it is on (the legend follows)
     tekst: loadTextSize(), // liten | normal | stor: the text size of the map
     alt: loadShowAll(), // true: all nodes at every zoom; the level (buttons, hint) still follows the zoom
     showFk: loadShowFk(), // false: the forkunnskap nodes, all their edges and their tema are left out everywhere
+    kjerne: loadKjerne(), // "Berre kjernen": the level 2 nodes and their edges are left out everywhere (setKjerne); the tema view takes layout.temaKjerne
+    oversikt: loadOver(), // linjer | kart: the overview while no tema is open (setOversikt)
+    les: false, // "Les stort": the card of the chosen node over the whole window (setLes); never stored
     rom: null, // the room the page is open in ({ id, namn, kart, kategoriar?, merknad? } from the service), or null: set by start(), read by the layer kommentarar
     sel: null,
     km: null,
@@ -236,8 +271,14 @@
   pickLayouts();
   state.strek = !HOST && state.elev && state.ev;
   const mode = () => (HOST ? 'faglogg' : state.elev ? 'elev' : 'laerar'); // which layers are available (registerLayer({ modes }))
+  // The line map stands in for the zoom surface: overview "linjer" and no tema open. LINJER is set in init (computeLinjer), null without lines.
+  let LINJER = null;
+  const linjerOn = () => !!LINJER && state.oversikt === 'linjer' && !state.tema;
+  // The panel of the rail is a column beside the map (wide screen, not host mode): it stays open while you work on the map
+  const docked = () => !HOST && !narrow();
   // What the switch hides: every node with a `forkunnskap` field. Edges follow their nodes.
-  const visNode = (n) => state.showFk || !isFk(n);
+  // "Berre kjernen" hides every node that is not level 1 in the same way.
+  const visNode = (n) => (state.showFk || !isFk(n)) && (!state.kjerne || n.nivaa === 1 || isKm(n));
   const activeClusters = () => (state.showFk ? CLUSTERS : CLUSTERS.filter((c) => c !== 'forkunnskap'));
   const metaPairs = () => [...metaCount].filter(([key]) => state.showFk || !key.split('|').includes('forkunnskap'));
 
@@ -292,19 +333,19 @@
     nyttElev = state.elev;
     const view = endringarView(ENDRINGAR, { elev: state.elev });
     box.textContent = '';
-    box.hidden = !view;
+    $('nyttBox').hidden = !view; // the log sits in a closed <details> ("Kva er nytt"), so the help box starts with the help
     if (!view) return;
     // a name that is in the map is a button that chooses the node; a deleted one (or one that is gone since) is plain text
     const pick = (id) => {
       const n = byId.get(id);
       if (!n) return;
-      if (!visNode(n)) setShowFk(true, false);
+      reveal(n);
       setHelp(false);
       select(id, { center: true });
     };
     const row = (r, live) => h('li', null,
       live && byId.has(r.id) ? h('button', { class: 'linkbtn', type: 'button', onclick: () => pick(r.id) }, rich(r.namn)) : h('span', null, rich(r.namn)),
-      r.felt && r.felt.length ? h('span', { class: 'note' }, ` · ${r.felt.join(', ')}`) : null);
+      r.felt && r.felt.length ? h('span', { class: 'note' }, `, ${r.felt.join(', ')}`) : null);
     // a long list shows its first rows, the rest is one click away
     const SHOWN = 8;
     const list = (title, rows, live) => {
@@ -315,12 +356,12 @@
         fold ? h('details', { class: 'nytt-fleire' }, h('summary', null, `Vis ${rows.length - SHOWN} til`), ul(rows.slice(SHOWN))) : null];
     };
     const body = (v, heading) => {
-      const parts = [h(heading, null, `Kva er nytt i ${v.versjon}`), h('p', { class: 'note' }, v.innspel ? `${v.dato} · etter ${v.innspel} innspel` : v.dato)];
+      const parts = [h(heading, null, `Kva er nytt i ${v.versjon}`), h('p', { class: 'note' }, v.innspel ? `${v.dato}, etter ${v.innspel} innspel` : v.dato)];
       if (v.samandrag) parts.push(h('p', { class: 'nytt-samandrag' }, rich(v.samandrag)));
       if (!v.utrekna) return parts;
       parts.push(...list('Nytt', v.nye, true), ...list('Endra', v.endra, true), ...list('Sletta', v.sletta, false));
       if (!v.nye.length && !v.endra.length && !v.sletta.length) parts.push(h('p', { class: 'note' }, 'Ingen nodar er nye, endra eller sletta.'));
-      if (v.piler.nye || v.piler.fjerna) parts.push(h('p', { class: 'note' }, `${v.piler.nye} nye piler · ${v.piler.fjerna} fjerna`));
+      if (v.piler.nye || v.piler.fjerna) parts.push(h('p', { class: 'note' }, `${v.piler.nye} nye piler, ${v.piler.fjerna} fjerna`));
       return parts;
     };
     box.append(h('div', { class: 'nytt-v' }, body(view.naa, 'h3')));
@@ -329,10 +370,12 @@
         view.eldre.map((v) => h('div', { class: 'nytt-v' }, body(v, 'h4')))));
     }
   }
-  // the help box ("?"): open or closed
-  function setHelp(open) {
+  // the help box ("?"): open or closed. Closed with "Lukk", Escape (the focus goes back to "?"), or a tap outside it
+  function setHelp(open, focusBtn) {
     $('helpBox').hidden = !open;
     $('helpBtn').setAttribute('aria-expanded', String(open));
+    if (!open && focusBtn) $('helpBtn').focus();
+    overlayChanged();
   }
 
   // ---------- Colors ----------
@@ -343,7 +386,8 @@
       ink: t('--lo-ink'), inkStrong: t('--lo-ink-strong'), surface: t('--lo-surface'), white: t('--lo-white'), cream: t('--lo-cream'),
       muted: t('--lo-muted'), borderStrong: t('--lo-border-strong'), red: t('--lo-red'), warn: t('--lo-warn'),
       mint: t('--lo-mint'), mintDeep: t('--lo-mint-deep'), blue: t('--lo-blue'), blueDark: t('--lo-blue-dark'), green: t('--lo-green'), violet: t('--lo-violet'),
-      tavle: t('--lo-tavle'), onAccent: t('--lo-on-accent'), tint: parseFloat(t('--tint')) || 0.14,
+      tavle: t('--lo-tavle'), accent: t('--lo-accent'), blabaer: t('--lo-blabaer'),
+      lys: ['havbla', 'tare', 'lyng', 'molte', 'tyttebaer', 'petrol', 'blabaer'].map((k) => t(`--tema-lys-${k}`)), onAccent: t('--lo-on-accent'), tint: parseFloat(t('--tint')) || 0.14,
     };
   }
   function mix(a, b, w) {
@@ -356,12 +400,12 @@
   function temaColor(cid, c) {
     c = c || tokens();
     if (cid === 'forkunnskap') return c.muted;
-    return [c.blue, c.green, c.violet, c.warn, c.red, c.mintDeep, c.blueDark, mix(c.red, c.violet, 0.5)][temaSlot(cid)];
+    return [c.blue, c.green, c.violet, c.warn, c.red, c.accent, c.blabaer, ...c.lys][temaSlot(cid)]; // Fjord: havblå, tare, lyng, molte, tyttebær, petrol, blåbær, then the same seven in a light tone
   }
 
-  const SANS = '"Source Sans 3", system-ui, sans-serif';
-  const MONO = '"JetBrains Mono", ui-monospace, monospace';
-  const DISPLAY = '"Space Grotesk", "Source Sans 3", sans-serif';
+  const SANS = '"Inter", system-ui, sans-serif';
+  const MONO = '"IBM Plex Mono", ui-monospace, monospace';
+  const DISPLAY = '"Figtree", "Inter", sans-serif';
 
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -375,11 +419,19 @@
     const areaTint = (cid, tt) => mix(areaCol(cid), c.surface, lerp(cid === 'forkunnskap' ? 0.12 : c.tint * 1.5, cid === 'forkunnskap' ? 0.14 : 0.24, tt));
     const areaLine = (cid, tt) => (state.strek ? mix(c.ink, c.surface, 0.42) : mix(areaCol(cid), c.surface, lerp(0.55, 0.95, tt)));
     const typeCol = { omgrep: c.blue, prosedyre: c.green, forklaring: c.violet, representasjon: c.warn };
-    // Line work (state.strek): the type stays in the shape and a grey border, the fill is plain paper, the temaa are outlines and the
-    // arrows grey, so every colour on the page comes from the overlay. The rules below take their colours through these.
+    // The nodes are white cards with a small mark of their type on the top left corner (A1): a circle for omgrep, a square for metode,
+    // a diamond for forklaring, a triangle for representasjon. The mark has a ring in the colour of the paper, so it stands clear of the border.
+    const markSvg = (t, col, ring) => {
+      const shape = { omgrep: '<circle cx="10" cy="10" r="6.6"/>', prosedyre: '<rect x="3.6" y="3.6" width="12.8" height="12.8" rx="1.4"/>',
+        forklaring: '<path d="M10 1.8 L18.2 10 L10 18.2 L1.8 10 Z"/>', representasjon: '<path d="M10 2.2 L18.4 17.2 L1.6 17.2 Z"/>' }[t];
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><g fill="${col}" stroke="${ring}" stroke-width="2.6" stroke-linejoin="round">${shape}</g></svg>`);
+    };
+    const mark = (t, size, ring) => ({ 'background-image': markSvg(t, typeCol[t], ring || c.cream), 'background-width': size, 'background-height': size, 'background-fit': 'none',
+      'background-position-x': -size * 0.42, 'background-position-y': -size * 0.42, 'background-clip': 'none', 'background-image-containment': 'over', 'bounds-expansion': size * 0.5,
+      'background-image-opacity': 1 });
+    // Line work (state.strek): the nodes are white cards anyway (the type is in the mark), the temaa are outlines and the arrows grey,
+    // so every colour on the page comes from the overlay. The coloured arrows take their colour through eCol.
     const strek = state.strek, line = mix(c.ink, c.surface, 0.55);
-    const tBorder = (col, w) => (strek ? line : w == null ? col : mix(col, c.surface, w));
-    const tFill = (col, w) => (strek ? c.surface : mix(col, c.surface, w));
     const eCol = (col) => (strek ? line : col);
     const pill = (bg, fg) => ({ 'background-opacity': 1, 'background-color': bg, color: fg, shape: 'round-rectangle', 'corner-radius': 9,
       'font-family': SANS, 'font-size': 'data(fs)', 'font-weight': 700, 'text-max-width': '400px' });
@@ -387,16 +439,13 @@
       { selector: 'node', style: {
         shape: 'round-rectangle', width: 'data(w)', height: 'data(h)', padding: 0, label: 'data(label)',
         'text-wrap': 'wrap', 'text-max-width': '94px', 'text-valign': 'center', 'text-halign': 'center', 'text-justification': 'center',
-        'font-family': SANS, 'font-size': 14, 'font-weight': 600, 'line-height': 1.15, color: c.ink,
-        'background-color': c.surface, 'border-width': 1.6, 'border-color': c.muted, 'min-zoomed-font-size': 5,
+        'font-family': SANS, 'font-size': 14, 'font-weight': 600, 'line-height': 1.15, color: c.inkStrong,
+        'background-color': c.white, 'border-width': 1.6, 'border-color': mix(c.ink, c.surface, 0.3), 'min-zoomed-font-size': 5,
         'overlay-opacity': 0, 'underlay-opacity': 0, 'underlay-color': c.mint, 'underlay-padding': 7, 'underlay-shape': 'round-rectangle',
       } },
-      ...Object.entries(typeCol).map(([t, col]) => ({ selector: `node[type="${t}"]`, style: { 'border-color': tBorder(col), 'background-color': tFill(col, c.tint) } })),
-      { selector: 'node[type="prosedyre"]', style: { shape: 'cut-rectangle' } },
-      { selector: 'node[type="forklaring"]', style: { shape: 'barrel' } },
-      { selector: 'node[type="representasjon"]', style: { shape: 'round-rectangle', 'corner-radius': 22 } },
-      // forkunnskap: dashed border, plain paper fill
-      { selector: 'node[?fk]', style: { 'border-style': 'dashed', 'border-width': 2, 'background-color': c.white } },
+      ...Object.keys(typeCol).map((t) => ({ selector: `node[kind="node"][type="${t}"]`, style: mark(t, 15) })),
+      // forkunnskap: dashed border, the paper of the page as fill
+      { selector: 'node[?fk]', style: { 'border-style': 'dashed', 'border-width': 1.8, 'background-color': c.cream, 'border-color': mix(c.ink, c.surface, 0.42) } },
       // ghost nodes carry the badges next to a real node or a tema box; they never take events
       { selector: 'node.ghost', style: { events: 'no', 'background-opacity': 0, 'border-width': 0, width: 'data(w)', height: 'data(h)', label: 'data(label)',
         'text-wrap': 'wrap', 'text-valign': 'center', 'text-halign': 'center', 'text-justification': 'center', 'overlay-opacity': 0, 'z-index': 30, 'min-zoomed-font-size': 4 } },
@@ -408,7 +457,7 @@
       { selector: 'edge', style: {
         width: 1.8, 'line-color': c.muted, 'curve-style': 'bezier', 'control-point-step-size': 36, 'target-arrow-shape': 'triangle',
         'target-arrow-color': c.muted, 'arrow-scale': 1, opacity: 0.85 } },
-      { selector: 'edge[type="byggjer_paa"]', style: { width: 2, 'line-color': c.muted, 'target-arrow-color': c.muted } },
+      { selector: 'edge[type="byggjer_paa"]', style: { width: 1.8, 'line-color': mix(c.muted, c.cream, 0.72), 'target-arrow-color': mix(c.muted, c.cream, 0.72) } },
       { selector: 'edge[type="brukar"]', style: { width: 1.7, 'line-color': eCol(c.green), 'target-arrow-color': eCol(c.green), 'target-arrow-shape': 'vee' } },
       { selector: 'edge[type="doeme_paa"]', style: { width: 2, 'line-color': eCol(c.violet), 'target-arrow-color': eCol(c.violet), 'target-arrow-shape': 'circle', 'line-style': 'dotted' } },
       { selector: 'edge[type="representerast_som"]', style: { width: 2, 'line-color': eCol(c.warn), 'target-arrow-color': eCol(c.warn), 'target-arrow-shape': 'diamond' } },
@@ -429,10 +478,10 @@
       { selector: 'node[?kart][cw][ch][cr][bw][lop]', style: {
         width: 'data(cw)', height: 'data(ch)', 'corner-radius': 'data(cr)', 'border-width': 'data(bw)', 'font-size': 'data(fs)',
         'text-opacity': 'data(lop)', opacity: 'data(op)', 'text-max-width': '320px', 'line-height': 1.15, 'min-zoomed-font-size': 4 } },
-      ...Object.entries(typeCol).map(([t, col]) => ({ selector: `node[?kart][lvl=2][type="${t}"]`, style: {
-        'background-color': tFill(col, c.tint * 0.55), 'border-color': tBorder(col, 0.6) } })),
-      { selector: 'node[?kart][lvl=2]', style: { 'font-weight': 500, 'border-style': 'solid', shape: 'round-rectangle', color: c.ink } },
-      { selector: 'node[?kart][lvl=2][?fk]', style: { 'background-color': c.white, 'border-style': 'dashed' } },
+      // level 2: the depth, a step back: the paper of the page, a lighter border, a smaller mark
+      ...Object.keys(typeCol).map((t) => ({ selector: `node[?kart][lvl=2][type="${t}"]`, style: mark(t, 12) })),
+      { selector: 'node[?kart][lvl=2]', style: { 'font-weight': 500, 'border-style': 'solid', shape: 'round-rectangle', color: c.ink, 'background-color': c.surface, 'border-color': mix(c.ink, c.surface, 0.2) } },
+      { selector: 'node[?kart][lvl=2][?fk]', style: { 'background-color': c.cream, 'border-style': 'dashed' } },
       // the tema: a box far out that opens into its area, in one colour all the way
       { selector: 'node[kind="carea"][bgop]', style: {
         shape: 'round-rectangle', 'corner-radius': 'data(cr)', width: 'data(cw)', height: 'data(ch)', padding: 0, events: 'no',
@@ -444,34 +493,33 @@
       { selector: 'node[kind="clabel"]', style: {
         shape: 'rectangle', width: 2, height: 2, 'background-opacity': 0, 'border-width': 0, events: 'no', 'z-index': 60,
         label: 'data(label)', 'text-wrap': 'wrap', 'text-max-width': 'data(tmw)', 'text-valign': 'center', 'text-halign': 'center', 'text-justification': 'center',
-        'font-family': DISPLAY, 'font-size': 'data(fs)', 'font-weight': 600, 'line-height': 1.12, color: c.inkStrong,
+        'font-family': DISPLAY, 'font-size': 'data(fs)', 'font-weight': 700, 'line-height': 1.12, color: c.inkStrong,
         'text-opacity': 'data(lop)', 'overlay-opacity': 0, 'min-zoomed-font-size': 0 } },
       // the counts and the kompetansemål in the box (Tema level only)
       { selector: 'node[kind="ctext"]', style: {
         shape: 'rectangle', width: 2, height: 2, 'background-opacity': 0, 'border-width': 0, events: 'no', 'z-index': 61,
         label: 'data(label)', 'text-wrap': 'wrap', 'text-max-width': 'data(tmw)', 'text-valign': 'center', 'text-halign': 'center', 'text-justification': 'center',
-        'font-family': SANS, 'font-size': 'data(fs)', 'font-weight': 600, 'line-height': 1.15, color: c.inkStrong,
+        'font-family': SANS, 'font-size': 'data(fs)', 'font-weight': 500, 'line-height': 1.15, color: c.muted,
         'text-opacity': 'data(lop)', 'overlay-opacity': 0, 'min-zoomed-font-size': 0 } },
       { selector: 'node[kind="ctext"][role="km"]', style: { 'font-family': MONO, 'font-weight': 500, 'line-height': 1.25, color: c.muted } },
       { selector: 'edge[?kart][op]', style: { opacity: 'data(op)', 'curve-style': 'bezier', 'arrow-scale': 0.9 } },
       // ---- the tema view: bigger boxes, the nodes of other temaa grey and small, a frame in the colour of the tema ----
-      { selector: 'node[?tv][kind="node"]', style: { 'font-size': 'data(fs)', 'text-max-width': '320px', 'line-height': 1.15, 'border-width': 2, 'corner-radius': 11, 'min-zoomed-font-size': 4 } },
-      { selector: 'node[?tv][kind="node"][type="representasjon"]', style: { 'corner-radius': 20 } },
-      ...Object.entries(typeCol).map(([t, col]) => ({ selector: `node[?tv][lvl=2][type="${t}"]`, style: {
-        'background-color': tFill(col, c.tint * 0.55), 'border-color': tBorder(col, 0.6) } })),
-      { selector: 'node[?tv][kind="node"][lvl=2]', style: { 'font-weight': 500, 'border-width': 1.4 } },
-      { selector: 'node[?tv][kind="node"][lvl=2][?fk]', style: { 'background-color': c.white } },
+      { selector: 'node[?tv][kind="node"]', style: { 'font-size': 'data(fs)', 'text-max-width': '320px', 'line-height': 1.15, 'border-width': 1.6, 'corner-radius': 9, 'min-zoomed-font-size': 4 } },
+      ...Object.keys(typeCol).map((t) => ({ selector: `node[?tv][kind="node"][type="${t}"]`, style: mark(t, 17, c.surface) })),
+      ...Object.keys(typeCol).map((t) => ({ selector: `node[?tv][kind="node"][lvl=2][type="${t}"]`, style: mark(t, 13, c.surface) })),
+      { selector: 'node[?tv][kind="node"][lvl=2]', style: { 'font-weight': 500, 'border-width': 1.3, 'background-color': c.surface, 'border-color': mix(c.ink, c.surface, 0.2), color: c.ink } },
+      { selector: 'node[?tv][kind="node"][lvl=2][?fk]', style: { 'background-color': c.cream } },
       { selector: 'node[kind="tframe"]', style: {
         shape: 'round-rectangle', 'corner-radius': 40, width: 'data(w)', height: 'data(h)', padding: 0, events: 'no',
-        'background-color': (e) => areaTint(e.data('cid'), 0), 'background-opacity': strek ? 0 : 1, 'border-width': 1.5, 'border-color': (e) => areaLine(e.data('cid'), 0), 'border-style': 'solid',
+        'background-color': (e) => mix(areaCol(e.data('cid')), c.surface, e.data('cid') === 'forkunnskap' ? 0.05 : 0.07), 'background-opacity': strek ? 0 : 1, 'border-width': 1.6, 'border-color': (e) => areaLine(e.data('cid'), 0), 'border-style': 'solid',
         'z-index': 0, 'z-compound-depth': 'bottom', 'overlay-opacity': 0, 'underlay-opacity': 0 } },
       { selector: 'node[kind="tframe"][?fk]', style: { 'border-style': 'dashed' } },
       // a node of another tema: small and grey, the name of its tema under it (a ghost node, role cap)
       { selector: 'node.grey', style: {
         shape: 'round-rectangle', 'corner-radius': 7, 'font-weight': 600, 'line-height': 1.15, 'text-max-width': '200px', 'text-margin-y': 'data(tmy)',
-        color: c.muted, 'background-color': mix(c.muted, c.surface, 0.09), 'border-color': mix(c.muted, c.surface, 0.5), 'border-width': 1.2, 'border-style': 'solid', opacity: 0.92 } },
+        color: c.ink, 'background-color': c.cream, 'border-color': mix(c.muted, c.surface, 0.7), 'border-width': 1.3, 'border-style': 'dashed', opacity: 0.95, 'background-image': 'none' } },
       { selector: 'node.grey[?fk]', style: { 'border-style': 'dashed' } },
-      { selector: 'node.ghost[role="cap"]', style: { 'font-family': SANS, 'font-size': 10, 'font-weight': 500, 'line-height': 1.15, color: c.muted, 'text-max-width': '200px', 'min-zoomed-font-size': 3 } },
+      { selector: 'node.ghost[role="cap"]', style: { 'font-family': SANS, 'font-size': 'data(cfs)', 'font-weight': 500, 'line-height': 1.15, color: c.muted, 'text-max-width': '200px', 'min-zoomed-font-size': 3 } },
       { selector: 'edge[?tv]', style: { 'curve-style': 'bezier', 'arrow-scale': 1.05, opacity: 0.9 } },
       { selector: 'edge[?tv][?greyedge]', style: { opacity: 0.55, width: 1.5 } },
       // an arrow with a route from the build or the router runs in horizontal and vertical stretches: the ends are a place on the box
@@ -488,7 +536,8 @@
       { selector: '.match', style: { 'underlay-opacity': 0.85 } },
       { selector: '.sel', style: { 'border-width': 4, 'border-color': c.inkStrong, 'underlay-opacity': 0.55, 'z-index': 20 } },
       { selector: 'edge.nbr', style: { opacity: 1, width: 2.6, 'z-index': 15 } },
-      { selector: '.dim', style: { opacity: 0.2 } },
+      { selector: 'edge.nbr[type="byggjer_paa"]', style: { 'line-color': c.blue, 'target-arrow-color': c.blue } },
+      { selector: '.dim', style: { opacity: 0.45 } },
       { selector: '.hide', style: { display: 'none' } },
       // faded and filtered elements keep their zoom-dependent opacity
       { selector: 'node[?kart][opd].dim, edge[?kart][opd].dim', style: { opacity: 'data(opd)' } },
@@ -587,6 +636,20 @@
     Z.t = zt; Object.assign(Z, anchorsFor(zt));
     if (cy) { cy.minZoom(zt * 0.7); cy.maxZoom(Math.max(2.5, Z.d * 1.4)); }
   }
+  // The level a zoom gives with the anchors a (the same thresholds as renderLevels)
+  function levelAt(z, a) {
+    a = a || Z;
+    if (smooth(z, a.t * 1.05, a.k * 0.95) < 0.5) return 'tema';
+    return smooth(z, a.k * 1.03, a.d * 0.97) > 0.5 ? 'detalj' : 'kart';
+  }
+  // A zoom moved from the anchors a0 to the anchors a1 at the same place between them (piecewise linear over Tema, Kart and Detalj).
+  // The thresholds of the levels lie at fixed fractions between two anchors, so the level never changes.
+  function carryZoom(z, a0, a1) {
+    if (z <= a0.t) return z * (a1.t / a0.t);
+    if (z <= a0.k) return a1.t + ((z - a0.t) / (a0.k - a0.t)) * (a1.k - a1.t);
+    if (z <= a0.d) return a1.k + ((z - a0.k) / (a0.d - a0.k)) * (a1.d - a1.k);
+    return z * (a1.d / a0.d);
+  }
 
   function buildKartElements() {
     const els = [];
@@ -601,7 +664,7 @@
       if (!n || !visNode(n)) continue;
       els.push({ group: 'nodes', data: {
         id, kind: 'node', kart: true, lvl: p.l, label: p.lines.join('\n'), type: n.type, fk: isFk(n), grp: groupOf(n), km: n.km || [],
-        w0: p.w, h0: p.h, w: p.w, h: p.h, cw: p.w, ch: p.h, cr: 9, bw: 1.6, fs: p.l === 1 ? 14 : 12, lop: 1, op: 1, opd: 0.2, opf: 0.12 }, position: { x: p.x, y: p.y } });
+        w0: p.w, h0: p.h, w: p.w, h: p.h, cw: p.w, ch: p.h, cr: 9, bw: 1.6, fs: p.l === 1 ? 14 : 12, lop: 1, op: 1, opd: 0.45, opf: 0.12 }, position: { x: p.x, y: p.y } });
     }
     // The arrows of the map (src/kartkantar.js): the overview arrows of level 1, drawn from the prerequisite to what builds on it (in a
     // flat map all the arrows), and all the real arrows between the nodes; the ones an overview arrow already shows only keep that arrow
@@ -612,7 +675,7 @@
       const fk = isFk(byId.get(k.fra)) || isFk(byId.get(k.til));
       const eb = k.type === 'forvekslast_med' ? 0.9 : e.ov ? (cross ? 0.26 : 0.85) : (cross ? 0.12 : 0.75);
       els.push({ group: 'edges', data: { id: e.key, source, target, type: k.type, kart: true, ov: e.ov, keep: e.keep, impl: !!k.implisitt, flow: FLOW_TYPES.has(k.type), fkedge: fk,
-        eb, op: e.ov ? 1 : 0, opd: e.ov ? 0.2 : 0, opn: 1, ...routeData(e.key, k, source, target) } });
+        eb, op: e.ov ? 1 : 0, opd: e.ov ? 0.45 : 0, opn: 1, ...routeData(e.key, k, source, target) } });
     }
     // the arrows between the tema boxes
     for (const [key, n] of metaPairs()) {
@@ -634,19 +697,19 @@
       const a = LAYOUT.areas[cid], list = clusterNodes.get(cid) || [], isF = cid === 'forkunnskap';
       const cw = Math.min(a.w - 28, (nar ? 128 : 230) * sp), pad = Math.min(11 * sp, cw * 0.07), gap = 5 * sp, room = a.h - 16, tw = cw - pad * 2;
       const name = klyngeLabel(cid), mfs = (nar ? 12 : 13) * sp, kfs = (nar ? 10.5 : 11.5) * sp;
-      const kmIds = [...clusterKm.get(cid)].map((id) => byId.get(id)).filter(Boolean).map((k) => k.namn).sort();
-      const kmParts = isF ? ['det faget føreset'] : kmIds.length ? kmIds : ['ingen kompetansemål'];
+      // the name, and under it one line: how many omgrep and metodar (forkunnskap: what it is). The km codes are in «Mål» and the card.
+      const metaLine = isF ? 'det faget føreset' : summaryText(list);
       // what the box holds, from the most to the least; the first that fits the area wins (a small area on a narrow screen holds the name only)
-      const ladder = [{ meta: 3, km: true }, { meta: 3, km: false }, { meta: 2, km: false }, { meta: 0, km: false }];
+      const ladder = [{ meta: 1 }, { meta: 0 }];
       let res = null;
       for (let step = 0; step < ladder.length && !res; step++) {
         const cfg = ladder[step], last = step === ladder.length - 1;
-        // the name as large as fits: three lines at most, no word wider than the box; it may shrink a little before a part is dropped
-        for (let nfs = (nar ? 14 : 17) * sp, minNfs = (last ? 11 : (nar ? 14 : 17) * 0.8) * sp; nfs >= minNfs * 0.999; nfs *= 0.94) {
-          const nm = measure(name, `600 ${nfs}px ${DISPLAY}`, nfs, tw, 1.12);
+        // the name as large as fits: three lines at most, no word wider than the box; it may shrink a little before the line is dropped
+        for (let nfs = (nar ? 15 : 19) * sp, minNfs = (last ? 11 : (nar ? 15 : 19) * 0.8) * sp; nfs >= minNfs * 0.999; nfs *= 0.94) {
+          const nm = measure(name, `700 ${nfs}px ${DISPLAY}`, nfs, tw, 1.12);
           if (nm.lines.length > 3 || nm.w > tw + 1) continue;
-          const mt = cfg.meta && countParts(list).length ? packParts(countParts(list), ' · ', `600 ${mfs}px ${SANS}`, mfs, tw, 1.15, cfg.meta) : { lines: [], h: 0 };
-          const km = cfg.km ? packParts(kmParts, ' · ', `500 ${kfs}px ${MONO}`, kfs, tw, 1.25, 2) : { lines: [], h: 0 };
+          const mt = cfg.meta && metaLine ? packParts([metaLine], ', ', `500 ${mfs}px ${SANS}`, mfs, tw, 1.15, 2) : { lines: [], h: 0 };
+          const km = { lines: [], h: 0 };
           const nameH = nm.lines.length * nfs * 1.12;
           const ch = pad + nameH + (mt.h ? gap + mt.h : 0) + (km.h ? gap + km.h : 0) + pad;
           if (ch > room && !(last && nfs * 0.94 < minNfs)) continue; // too tall: try a smaller name, and at the smallest accept it
@@ -659,8 +722,8 @@
         }
       }
       if (!res) { // not even the name fits: draw it small anyway
-        let nfs = 11 * sp, nm = measure(name, `600 ${nfs}px ${DISPLAY}`, nfs, tw, 1.12);
-        while (nm.w > tw + 1 && nfs > 4 * sp) { nfs *= 0.94; nm = measure(name, `600 ${nfs}px ${DISPLAY}`, nfs, tw, 1.12); } // a long word in a narrow box
+        let nfs = 11 * sp, nm = measure(name, `700 ${nfs}px ${DISPLAY}`, nfs, tw, 1.12);
+        while (nm.w > tw + 1 && nfs > 4 * sp) { nfs *= 0.94; nm = measure(name, `700 ${nfs}px ${DISPLAY}`, nfs, tw, 1.12); } // a long word in a narrow box
         const ch = pad * 2 + nm.lines.length * nfs * 1.12;
         res = { cw, ch, tw, nfs, mfs, kfs, nameLines: nm.lines, metaText: '', kmText: '', nameY: 0, metaY: 0, kmY: 0 };
       }
@@ -773,7 +836,7 @@
     const z1 = smooth(z, Z.t * 1.05, Z.k * 0.95); // 0 = Tema, 1 = the tema boxes have opened
     const z2 = smooth(z, Z.k * 1.03, Z.d * 0.97); // 1 = the level 2 nodes are in
     // what is drawn: the levels of the zoom, a fixed level (the poster), or everything ("Vis alle omgrep og metodar")
-    const all = !forced && state.alt;
+    const all = !forced && state.alt && !state.kjerne;
     const s1 = forced ? forced.s1 : all ? 1 : z1, s2 = forced ? forced.s2 : all ? 1 : z2;
     const level = forced ? (s1 < 0.5 ? 'tema' : s2 > 0.5 ? 'detalj' : 'kart') : z1 < 0.5 ? 'tema' : z2 > 0.5 ? 'detalj' : 'kart';
     const key = [s1.toFixed(3), s2.toFixed(3), all ? level : '', Z.t.toFixed(3), KART.fade.toFixed(3), [...KART.dim].join(','), KART.hot || ''].join('|');
@@ -811,11 +874,11 @@
         const w0 = n.data('w0'), h0 = n.data('h0'), f = fkf(n);
         if (n.data('lvl') === 1) {
           const sc = lerp(0.35, 1, nodeIn);
-          n.data({ cw: w0 * sc, ch: h0 * sc, cr: 9, bw: lerp(2.4, 1.6, nodeIn), lop: smooth(s1, 0.55, 0.95) * f, op: nodeIn * f, opd: 0.2 * nodeIn * f, opf: 0.12 * nodeIn * f });
+          n.data({ cw: w0 * sc, ch: h0 * sc, cr: 9, bw: lerp(2.4, 1.6, nodeIn), lop: smooth(s1, 0.55, 0.95) * f, op: nodeIn * f, opd: 0.45 * nodeIn * f, opf: 0.12 * nodeIn * f });
           n.toggleClass('zoff', nodeIn * f < 0.02);
         } else {
           const sc = lerp(0.55, 1, s2);
-          n.data({ cw: w0 * sc, ch: h0 * sc, cr: 8, bw: 1.1, lop: smooth(s2, 0.5, 1) * f, op: s2 * f, opd: s2 * 0.2 * f, opf: s2 * 0.12 * f });
+          n.data({ cw: w0 * sc, ch: h0 * sc, cr: 8, bw: 1.1, lop: smooth(s2, 0.5, 1) * f, op: s2 * f, opd: s2 * 0.45 * f, opf: s2 * 0.12 * f });
           n.toggleClass('zoff', s2 * f < 0.02);
         }
       });
@@ -859,7 +922,7 @@
       if (p.empty()) return;
       const area = !!g.data('area');
       const op = area ? p.data('top') : p.data('op') * smooth(KART.s1, 0.7, 1);
-      g.data({ op, opd: op * 0.2, opf: op * 0.12 });
+      g.data({ op, opd: op * 0.45, opf: op * 0.12 });
       g.toggleClass('zoff', op < 0.02 || p.hasClass('zoff'));
     });
   }
@@ -871,9 +934,7 @@
   const syncViewport = () => {
     viewportFrame = 0;
     if (!started) return;
-    const layer = $('stageLayer'), c = $('cy'); // the layer sits beside #cy (the tema bar above it comes and goes): keep it over the map
-    if (layer && c && layer.style.top !== `${c.offsetTop}px`) layer.style.top = `${c.offsetTop}px`;
-    LAYERS.call(mode(), 'viewport', api);
+    LAYERS.call(mode(), 'viewport', api); // #stageLayer shares the grid cell of #cy (style.css .stage), so it is always over the map
   };
   const scheduleViewport = () => { if (!viewportFrame) viewportFrame = requestAnimationFrame(syncViewport); };
   // A real node as it is on the screen now (for the hook viewport): the box in pixels of the stage, its opacity, and whether it is dimmed.
@@ -908,6 +969,37 @@
     KART.key = '';
     return v;
   }
+  // The stage changed size (the card, a window): the anchors are taken in again for the new size and the view stays as it is. Only when the
+  // new anchors would put the zoom on another level is it carried over (around the middle of the stage), so the level never changes by itself.
+  function keepAnchors() {
+    const a0 = { t: Z.t, k: Z.k, d: Z.d }, z = cy.zoom(), was = levelAt(z, a0), c = stageCentre();
+    refreshAnchors();
+    if (levelAt(z) !== was) {
+      const z1 = carryZoom(z, a0, Z);
+      cy.viewport({ zoom: z1, pan: { x: cy.width() / 2 - c.x * z1, y: cy.height() / 2 - c.y * z1 } });
+    }
+    renderLevels(0, true);
+  }
+  // "Vis heile kartet" over the map while the view has (almost) nothing of the map in it: swiped away on a phone, or zoomed out of reach
+  function checkLost() {
+    const btn = $('homeBtn');
+    if (!cy || !btn) return;
+    if (linjerOn()) { btn.hidden = true; return; } // the line map is in front: nothing is lost
+    const b = state.tema ? (temaLayout(state.tema) || {}).bounds : LAYOUT && LAYOUT.bounds;
+    if (!b) { btn.hidden = true; return; }
+    const e = cy.extent();
+    const w = Math.max(0, Math.min(e.x2, b.x2) - Math.max(e.x1, b.x1)), h = Math.max(0, Math.min(e.y2, b.y2) - Math.max(e.y1, b.y1));
+    const seen = (w * h) / Math.max(1, e.w * e.h); // the share of the stage that has the map in it
+    const lost = seen < 0.08 && !tween;
+    btn.textContent = state.tema ? 'Vis heile temaet' : 'Vis heile kartet';
+    btn.hidden = !lost;
+  }
+  let lostFrame = 0;
+  const scheduleLost = () => { if (!lostFrame) lostFrame = requestAnimationFrame(() => { lostFrame = 0; checkLost(); }); };
+  function showWhole() {
+    if (state.tema) { const v = temaView(); TV.z = v.zoom; cy.stop(); cy.animate({ zoom: v.zoom, pan: v.pan }, { duration: reduceMotion() ? 0 : 350, easing: 'ease-in-out-sine' }); }
+    else goLevel('tema');
+  }
   function fitKart() {
     if (state.tema) { fitTemaView(); return; }
     const v = refreshAnchors();
@@ -920,8 +1012,9 @@
   // byggjer_paa arrow small and grey outside it with the name of their tema under them, and only the arrows between these. Positions and
   // routes are fixed, from the build (temalayout.mjs); the view replaces the elements of the zoom surface (rebuild) while state.tema is set.
   // The way in is a zoom on the tema and a short fade of the stage; the way out is the same backwards (not with prefers-reduced-motion).
-  const TV = { z: 0, token: 0, fading: false }; // z: the zoom that fits the view; token: a newer opening or leaving cancels an older one; fading: a tema is about to open from the surface
-  const temaLayout = (cid) => (LAYOUT && LAYOUT.tema && LAYOUT.tema[cid]) || null;
+  const TV = { z: 0, token: 0, fading: false };
+  const TEMA_NARROW_MIN = 1; // the lowest zoom of the tema view on a narrow screen: names of 12 (grey neighbours, the captions there) are 12 px // z: the zoom that fits the view; token: a newer opening or leaving cancels an older one; fading: a tema is about to open from the surface
+  const temaLayout = (cid) => (LAYOUT && (state.kjerne && LAYOUT.temaKjerne ? LAYOUT.temaKjerne : LAYOUT.tema) || {})[cid] || null;
   const canTema = (cid) => !!(cy && hasTema && temaLayout(cid));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   function fadeStage(to, ms, token) {
@@ -950,10 +1043,10 @@
       els.push({ group: 'nodes', classes: grey ? 'grey' : '', data: {
         id, kind: 'node', tv: true, grey, lvl: p.l, label: p.lines.join('\n'), type: n.type, fk: isFk(n), grp: groupOf(n), km: n.km || [],
         w0: p.w, h0: p.h, w: p.w, h: p.h, fs: grey ? 12 : p.l === 1 ? 16 : 14, tmy: grey ? -(p.capH + 3) / 2 : 0 }, position: { x: p.x, y: p.y } });
-      if (grey) els.push(ghost(id, 'cap', p.cap.join('\n'), p.w, p.capH, 0, (p.nameH + 3) / 2, { tv: true }));
+      if (grey) els.push(ghost(id, 'cap', p.cap.join('\n'), p.w, p.capH, 0, (p.nameH + 3) / 2, { tv: true, cfs: narrow() ? 12 : 10 })); // 12 on a phone: 12 px at its lowest zoom
     }
     // the arrows (src/kartkantar.js, the same list the build routed): between the nodes of the tema, and byggjer_paa to and from the grey ones
-    for (const e of temaMembers(data, cid, { withoutForkunnskap: !state.showFk }).edges) {
+    for (const e of temaMembers(data, cid, { withoutForkunnskap: !state.showFk, berreKjerne: state.kjerne && !!LAYOUT.temaKjerne }).edges) {
       const k = e.k, { source, target } = arrowEnds(k, false);
       if (!has.has(source) || !has.has(target)) continue;
       els.push({ group: 'edges', data: { id: e.key, source, target, type: k.type, tv: true, impl: !!k.implisitt, flow: FLOW_TYPES.has(k.type), fkedge: false, greyedge: e.grey,
@@ -967,10 +1060,14 @@
     // room at the bottom for the zoom buttons and the "?"
     const b = temaLayout(state.tema).bounds, pad = narrow() ? 12 : 28, top = pad, bottom = pad + (narrow() ? 38 : 30), W = cy.width(), H = cy.height();
     const zFit = Math.min((W - pad * 2) / (b.x2 - b.x1), (H - top - bottom) / (b.y2 - b.y1));
-    const zMin = (narrow() ? 0.5 : 0.55) * textScale(), z = clamp(Math.max(zFit, zMin), 0.1, 1.25 * textScale());
+    // a narrow screen never goes below the zoom where the smallest name (a grey neighbour, 12) is 12 px: the view is panned instead
+    const zMin = narrow() ? TEMA_NARROW_MIN * Math.max(1, textScale()) : 0.55 * textScale();
+    const z = clamp(Math.max(zFit, zMin), 0.1, Math.max(zMin, 1.25 * textScale()));
     const mid = { x: W / 2 - ((b.x1 + b.x2) / 2) * z, y: (top + H - bottom) / 2 - ((b.y1 + b.y2) / 2) * z };
+    // too wide: the frame of the tema in the middle (the grey neighbours at the sides are a pan away); too tall: from the top
+    const f = temaLayout(state.tema).frame;
     return { zoom: z, pan: {
-      x: (b.x2 - b.x1) * z <= W - pad * 2 ? mid.x : pad - b.x1 * z,
+      x: (b.x2 - b.x1) * z <= W - pad * 2 ? mid.x : f.w * z <= W - pad * 2 ? W / 2 - f.x * z : pad - (f.x - f.w / 2) * z,
       y: (b.y2 - b.y1) * z <= H - top - bottom ? mid.y : top - b.y1 * z } };
   }
   function fitTemaView() {
@@ -995,16 +1092,36 @@
   function renderTemaBar() {
     const on = !!state.tema, bar = $('temaBar');
     bar.hidden = !on;
+    $('temaBack').hidden = !on;
+    $('crumbAll').hidden = on;
     $('stage').classList.toggle('intema', on);
-    if (!on) return;
+    syncSurface();
+    if (!on) { $('temaGoals').replaceChildren(); return; }
     const cid = state.tema;
     bar.style.setProperty('--tc', temaColor(cid));
     $('temaName').textContent = klyngeLabel(cid);
-    $('temaCount').textContent = countText(clusterNodes.get(cid).filter(visNode));
+    $('temaCount').textContent = summaryText(clusterNodes.get(cid).filter(visNode));
+    // the goals of the tema: one button ("7 mål", or the chosen goal) that opens a short list, so the bar keeps to one line
     const goals = [...clusterKm.get(cid)].map((id) => byId.get(id)).filter(Boolean).sort((a, b) => a.namn.localeCompare(b.namn));
-    $('temaGoals').replaceChildren(...goals.map((k) => h('button', { class: 'kmchip', type: 'button', 'aria-pressed': String(state.km === k.id), title: `${k.namn}: ${lab(k.tekst)}`,
-      onclick: () => selectKm(k.id, true) }, k.namn)));
+    if (!goals.length) { $('temaGoals').replaceChildren(); return; }
+    const chosen = goals.find((k) => k.id === state.km);
+    const pop = h('div', { class: 'kmpop', id: 'kmPop', role: 'group', 'aria-label': 'Kompetansemål i temaet', hidden: '' },
+      goals.map((k) => h('button', { class: 'kmchip', type: 'button', 'aria-pressed': String(state.km === k.id), title: `${k.namn}: ${lab(k.tekst)}`,
+        onclick: () => { setKmPop(false); selectKm(k.id, true); } }, h('span', { class: 'kmkode' }, k.namn), h('span', { class: 'kmtxt' }, lab(k.tekst)))));
+    const btn = h('button', { class: 'kmmore', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'kmPop', 'aria-pressed': String(!!chosen),
+      title: 'Kompetansemåla i temaet', onclick: () => setKmPop(pop.hidden) }, chosen ? chosen.namn : `${goals.length} mål`);
+    $('temaGoals').replaceChildren(btn, pop);
   }
+  // open or close the list of goals in the bar (Escape and a click outside close it too)
+  function setKmPop(open) {
+    const pop = $('kmPop'), btn = document.querySelector('#temaGoals .kmmore');
+    if (!pop || !btn) return;
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) (pop.querySelector('[aria-pressed="true"]') || pop.querySelector('button')).focus();
+  }
+  document.addEventListener('pointerdown', (e) => { const g = $('temaGoals'); if (g && !g.contains(e.target)) setKmPop(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('kmPop') && !$('kmPop').hidden) { e.stopPropagation(); setKmPop(false); const b = document.querySelector('#temaGoals .kmmore'); if (b) b.focus(); } }, true);
 
   // Swap the surface for the view of a tema (no animation): the choice that does not belong to the tema is let go
   function enterTemaNow(cid, opts) {
@@ -1048,7 +1165,7 @@
     finishTween();
     if (anim) {
       TV.fading = !state.tema; // on the surface until the swap
-      if (!state.tema) { const a = LAYOUT.areas[cid]; cy.resize(); glide(Z.k, { x: a.x, y: a.y }, 230); await sleep(120); }
+      if (!state.tema && !linjerOn()) { const a = LAYOUT.areas[cid]; cy.resize(); glide(Z.k, { x: a.x, y: a.y }, 230); await sleep(120); }
       if (my !== TV.token) return;
       await fadeStage(0, 110, my);
       if (my !== TV.token) return;
@@ -1066,6 +1183,7 @@
     exitTemaNow(cid);
     if (anim) { await fadeStage(1, 130, my); if (my !== TV.token) return; }
     if (opts.then) { opts.then(); return; }
+    if (linjerOn()) { revealStation(cid); return; } // back on the line map, at the line of the tema
     const level = opts.level || 'tema';
     if (level !== 'tema') goLevel(level); else if (anim) goTema(); else fitKart();
   }
@@ -1093,7 +1211,7 @@
     // the view keeps its level: the zoom scales with the anchors, and the middle of the stage stays on the same spot of the same tema
     const vt = kartView(to), z0 = cy.zoom(), v0 = { zoom: z0, pan: { ...cy.pan() }, zt: Z.t };
     const here = stageCentre(), from = nearestArea(here, was);
-    const v1 = { zt: vt.zt, zoom: z0 * (vt.zt / Z.t) };
+    const v1 = { zt: vt.zt, zoom: carryZoom(z0, { t: Z.t, k: Z.k, d: Z.d }, { t: vt.zt, ...anchorsFor(vt.zt) }) };
     const home = from && to.areas[from.cid] ? { a: to.areas[from.cid] } : nearestArea(here, to.areas);
     const centre1 = from && home ? { x: home.a.x + (here.x - from.a.x), y: home.a.y + (here.y - from.a.y) } : here;
     v1.pan = { x: cy.width() / 2 - centre1.x * v1.zoom, y: cy.height() / 2 - centre1.y * v1.zoom };
@@ -1128,7 +1246,7 @@
       apply(1);
       if (!on) cy.remove(fkParts()); // the edges of the nodes go with them
       KART.fade = 1;
-      setAnchors(v1.zt);
+      setAnchors(kartView(LAYOUT).zt); // the stage as it is now (it may have changed size during the glide)
       layoutTema();
       cy.viewport({ zoom: v1.zoom, pan: v1.pan });
       KART.key = '';
@@ -1168,7 +1286,7 @@
   };
   const glide = (zoom, centre, ms) => {
     cy.stop();
-    cy.animate({ zoom, pan: { x: cy.width() / 2 - centre.x * zoom, y: cy.height() / 2 - centre.y * zoom } }, { duration: ms || 350, easing: 'ease-in-out-sine' });
+    cy.animate({ zoom, pan: { x: cy.width() / 2 - centre.x * zoom, y: cy.height() / 2 - centre.y * zoom } }, { duration: reduceMotion() ? 0 : ms || 350, easing: 'ease-in-out-sine' });
   };
   function flyTo(b, minZ, maxZ) {
     requestAnimationFrame(() => {
@@ -1179,7 +1297,7 @@
   function goTema() {
     const v = refreshAnchors();
     cy.stop();
-    cy.animate({ zoom: v.zoom, pan: v.pan }, { duration: 350, easing: 'ease-in-out-sine' });
+    cy.animate({ zoom: v.zoom, pan: v.pan }, { duration: reduceMotion() ? 0 : 350, easing: 'ease-in-out-sine' });
   }
   // The model point in the middle of the stage, and the tema nearest to it
   const stageCentre = () => ({ x: (cy.width() / 2 - cy.pan().x) / cy.zoom(), y: (cy.height() / 2 - cy.pan().y) / cy.zoom() });
@@ -1195,6 +1313,11 @@
   // or on the tema nearest to the middle of the stage when you come from Tema, or else where you are.
   function goLevel(level) {
     if (!cy) return;
+    if (level === 'linjer') { // the line map: from a tema back to all the temaa as lines
+      if (state.tema) { state.oversikt = 'linjer'; saveOver('linjer'); leaveTema(); } else setOversikt('linjer');
+      return;
+    }
+    if (state.oversikt === 'linjer' && LINJER && !HOST) { state.oversikt = 'kart'; saveOver('kart'); syncSurface(); if (!state.tema) { cy.resize(); refreshAnchors(); fitKart(); update(); } }
     if (state.tema) { leaveTema({ level }); return; } // the buttons are the way back from a tema to the surface
     if (TV.fading) { TV.token++; TV.fading = false; resetStage(); } // a tema that is about to open is let go: you asked for a level of the surface
     finishTween();
@@ -1207,6 +1330,7 @@
   }
   function focusKartNode(id) {
     if (state.tema) { revealNode(id); return; }
+    if (linjerOn()) { revealStation(id); return; }
     const p = LAYOUT.nodes[id];
     if (!p) return;
     // a satellite needs the Detalj zoom to show; a core node needs at least Kart
@@ -1317,12 +1441,12 @@
 
   // A badge ("nytt for 1P") sits on the top right corner of its node or tema box. tone: new | rep | part | hole | ok
   function addBadge(parent, role, text, fs) {
-    const area = parent.data('kind') === 'carea', fs0 = fs || 11;
+    const area = parent.data('kind') === 'carea', fs0 = Math.max(fs || 11, state.tema && narrow() ? 12 : 0); // the tema view on a phone: 12 px at its lowest zoom
     fs = fs0 * (area ? 1 / Z.t : 1); // a tema box is drawn as big on the screen at every map size, so its badge is too
     const m = measure(text, `700 ${fs}px ${SANS}`, fs, 4000, 1);
     const w = m.w + 14 * fs / fs0, hh = Math.round(fs * 1.6);
     const pw = area ? parent.data('cw') : parent.data('w0'), ph = area ? parent.data('ch') : parent.data('h0');
-    const g = cy.add(ghost(parent.id(), role, text, w, hh, pw / 2 - w / 2 - 6, -ph / 2 - 1, { fs, fs0, kart: !state.tema, tv: !!state.tema, area, op: 1, opd: 0.2, opf: 0.12 }));
+    const g = cy.add(ghost(parent.id(), role, text, w, hh, pw / 2 - w / 2 - 6, -ph / 2 - 1, { fs, fs0, kart: !state.tema, tv: !!state.tema, area, op: 1, opd: 0.45, opf: 0.12 }));
     g.position({ x: parent.position('x') + g.data('dx'), y: parent.position('y') + g.data('dy') });
   }
   const setData = (el, k, v) => {
@@ -1388,6 +1512,28 @@
     renderLevels(0, true);
   }
 
+  // ---------- Short messages for a screen reader ----------
+  // #srStatus is a visually hidden status line: "Varians opna", "Valet fjerna". The card itself is not a live region (it is rebuilt at every change).
+  let sayLast = '', sayTimer = 0;
+  function say(text) {
+    const el = $('srStatus');
+    if (!el || !text) return;
+    clearTimeout(sayTimer);
+    if (text === sayLast) { el.textContent = ''; sayTimer = setTimeout(() => { el.textContent = text; }, 60); } // the same text again must still be read
+    else el.textContent = text;
+    sayLast = text;
+  }
+  // Focus follows an action that comes from a list, a link or the search (not a tap on the map): to the heading of the card.
+  // cardFrom is where it came from; Escape gives the focus back there.
+  let cardFrom = null;
+  function focusCard(from) {
+    const hd = panel.querySelector('h2');
+    if (!hd || !from || from === document.body) return;
+    if (from.isConnected && !panel.contains(from)) cardFrom = from;
+    hd.tabIndex = -1;
+    hd.focus({ preventScroll: true });
+  }
+
   // ---------- Detail panel ----------
   const panel = $('panel');
   const hiddenForStudent = (n, field) => state.elev && (field === 'tekst_laerar' || (n.berre_laerar || []).includes(field));
@@ -1438,16 +1584,21 @@
     // Element.append() would write a missing part (null) as the text "null"
     const add = (...kids) => panel.append(...kids.filter((k) => k != null && k !== false));
     const open = !!(state.sel || state.km);
+    if (state.les && !state.sel) { state.les = false; delete $('app').dataset.les; overlayChanged(); } // "Les stort" is for the card of a node
+    const les = !!state.les;
     panel.classList.toggle('open', open);
+    panel.classList.toggle('les', les);
+    panel.setAttribute('role', les ? 'dialog' : 'region');
+    if (les) panel.setAttribute('aria-modal', 'true'); else panel.removeAttribute('aria-modal');
     $('app').dataset.panel = open ? 'open' : 'closed';
-    const closeBtn = h('button', { class: 'btn close', onclick: clearFocus, 'aria-label': 'Lukk detaljar' }, 'Lukk');
+    panel.scrollTop = 0; // every card opens at the top
+    const closeBtn = h('button', { class: 'btn close', onclick: clearFocus, 'aria-label': 'Lukk', title: 'Esc lukkar' }, '×');
 
     if (!open) {
       add(
         h('h2', null, 'Detaljar'),
         h('p', { class: 'empty' }, 'Vel eit omgrep eller ein metode i kartet for å sjå forklaring, døme og kva han heng saman med. Du kan òg søkje på namn.'),
         h('p', { class: 'empty' }, 'Vel eit kompetansemål i lista for å sjå kva omgrep og metodar som tener det.'),
-        h('p', { class: 'empty' }, 'Escape fjernar markeringa.'),
       );
       return;
     }
@@ -1471,56 +1622,155 @@
       return;
     }
 
-    // The card of a node, from what you need every time to what you open when you want it: the name and kind, the explanation
-    // (the student's text in student view, the teacher's text otherwise), the example, and then closed sections.
+    // The card of a node (B1 lærar, B2 elev): the name, kind and tema; then where it is in the map (what it builds on, what it opens for,
+    // what it is easily mixed up with) as buttons; then the content. The teacher has tabs (Forklaring with the text for the teacher or the
+    // student, Døme, Misoppfatning, Læreplan); the student reads the explanation, the example and "Pass på" at once. The layers add
+    // sections at the top, at the bottom, and in the foot that stays at the bottom of the card ("Eg kan dette", the scale of Markering).
     const n = byId.get(state.sel);
-    const typ = h('span', { class: 'pill' }, dotFor(n.type), TYPE_LABEL[n.type] || n.type);
     const home = groupOf(n), homeBtn = hasTema && clusterNodes.has(home) && LAYOUT.areas[home]
-      ? h('button', { class: 'pill linkpill', type: 'button', title: 'Opne temaet', onclick: () => openTema(home) }, klyngeLabel(home)) : null;
+      ? h('button', { class: 'pill linkpill', type: 'button', title: 'Opne temaet', onclick: () => { setLes(false); openTema(home); } }, h('span', { class: 'tdot', style: `--tc:${temaColor(home)}`, 'aria-hidden': 'true' }), klyngeLabel(home)) : null;
+    // "Les stort": the card over the whole window, in a calm column with bigger text (the map waits behind it). Back, Escape or the button close it.
+    if (les) {
+      const fs = canFullscreen() ? h('button', { type: 'button', class: 'btn small', 'data-fullskjerm': '', onclick: toggleFullscreen }, fullscreenOn() ? 'Avslutt fullskjerm' : 'Fullskjerm') : null;
+      add(h('div', { class: 'lesbar' }, h('button', { type: 'button', class: 'btn lesback', 'data-les-ut': '', onclick: () => setLes(false), title: 'Esc' }, '‹ Tilbake til kartet'), h('span', { class: 'grow' }), fs));
+    }
+    const lesBtn = !les ? h('button', { type: 'button', class: 'btn small lesbtn', 'data-les': '', onclick: () => setLes(true), title: 'Kortet over heile vindauget, med større tekst' }, 'Les stort') : null;
+    const kmNames = (n.km || []).map((id) => byId.get(id)).filter(Boolean).map((k) => k.namn);
+    const meta = [kmNames.join(' '), n.verbnivaa ? `nivå: ${(VERB_LABEL[n.verbnivaa] || n.verbnivaa).toLowerCase()}` : null].filter(Boolean).join(', ');
     add(
       h('div', { class: 'head' },
-        h('div', { class: 'grow' }, h('h2', null, rich(n.namn)), h('div', { class: 'pills' }, typ, isFk(n) ? h('span', { class: 'pill' }, 'Forkunnskap') : null,
-          n.verbnivaa ? h('span', { class: 'pill' }, 'Nivå: ' + (VERB_LABEL[n.verbnivaa] || n.verbnivaa)) : null, homeBtn)),
-        closeBtn),
+        h('div', { class: 'grow pills' }, h('span', { class: 'pill' }, dotFor(n.type), TYPE_LABEL[n.type] || n.type), homeBtn, isFk(n) ? h('span', { class: 'pill' }, 'Forkunnskap') : null),
+        lesBtn, les ? null : closeBtn),
+      h('h2', null, rich(n.namn)),
+      meta && !state.elev ? h('p', { class: 'cardmeta mono' }, meta) : null, // the codes of the goals and the level are for the teacher
     );
-
     add(...LAYERS.cards(mode(), 'top', n, api));
+    if (!state.elev) add(placeBox(n));
 
     const tag = (field) => (!state.elev && (n.berre_laerar || []).includes(field) ? h('span', { class: 'tag' }, 'berre lærar') : null);
-    const box = (title, text, cls, field) => (text && !hiddenForStudent(n, field)
-      ? h('div', { class: 'callout ' + (cls || '') }, h('span', { class: 't' }, title, tag(field)), h('div', { class: 'body' }, rich(text))) : null);
     const bare = (text, field) => (text && !hiddenForStudent(n, field) ? h('div', { class: 'body' }, rich(text)) : null);
+    const kmList = n.km && n.km.length ? h('ul', { class: 'links' }, n.km.map(kmButton)) : null;
+    const kjerne = n.kjerneelement && n.kjerneelement.length ? h('div', { class: 'pills' }, n.kjerneelement.map((k) => h('span', { class: 'pill' }, lab(kjerneNamn.get(k) || k)))) : null;
+    if (state.elev) {
+      // the student reads first: the explanation and the example come straight after the name, then what it builds on (with the marks
+      // of the student); "Pass på", what it opens for and the curriculum are folded (what the student opens is remembered)
+      if (n.tekst_elev && !hiddenForStudent(n, 'tekst_elev')) add(h('div', { class: 'lead' }, rich(n.tekst_elev)));
+      const ex = bare(n.doeme, 'doeme');
+      if (ex) add(h('section', { class: 'cardsec' }, h('h3', null, 'Døme'), ex));
+      add(placeBox(n, { student: !les }));
+      const mis = bare(n.misoppfatning, 'misoppfatning');
+      if (les) { // the room for it: "Pass på" and the curriculum open, nothing folded but the other ties
+        if (mis) add(h('section', { class: 'passpaa' }, h('span', { class: 'pp-ico', 'aria-hidden': 'true' }, '!'), h('div', null, h('h3', null, 'Pass på'), mis)));
+        if (kmList || kjerne) add(h('section', { class: 'cardsec' }, h('h3', null, 'Læreplanen'), kmList, kjerne));
+        const kf = koplingarFold(n);
+        if (kf) add(h('div', { class: 'folds' }, kf));
+      }
+      const pp = mis && !les ? fold('misoppfatning', [h('span', { class: 'pp-ico', 'aria-hidden': 'true' }, '!'), 'Pass på'], mis) : null;
+      if (pp) pp.classList.add('fold-pp');
+      const basis = relIn('byggjer_paa', n.id);
+      const folds = les ? [] : [pp, fold('opnar', 'Opnar for', basis.length ? h('div', { class: 'pchips' }, basis.map((id) => placeChip(id))) : null, basis.length),
+        fold('km', 'Læreplanen', [kmList, kjerne].filter(Boolean)), koplingarFold(n)].filter(Boolean);
+      if (folds.length) add(h('div', { class: 'folds' }, folds));
+    } else {
+      add(teacherTabs(n, { tag, bare, kmList, kjerne, les }));
+      const kf = koplingarFold(n);
+      if (kf) add(h('div', { class: 'folds' }, kf));
+    }
+    add(...LAYERS.cards(mode(), 'bottom', n, api));
+    if (!state.elev && !HOST) add(copyLinkButton());
+    const foot = LAYERS.cards(mode(), 'foot', n, api);
+    if (foot.length) add(h('div', { class: 'cardfoot' }, foot));
+  }
 
-    // the main text: the student's in student view; for the teacher the teacher's, and the student's text is one section away
-    const teacherMain = !state.elev && n.tekst_laerar && !hiddenForStudent(n, 'tekst_laerar');
-    if (state.elev || !teacherMain) add(box('Forklaring', n.tekst_elev, 'mint', 'tekst_elev'));
-    else add(box('Forklaring til lærar', n.tekst_laerar, '', 'tekst_laerar'));
-    add(box('Døme', n.doeme, '', 'doeme'));
-
-    const L = (ids) => ids.map(nodeLink);
-    // forvekslast med: where the student reads, not as an arrow on the map
-    const conf = [...relOut('forvekslast_med', n.id), ...relIn('forvekslast_med', n.id)];
-    if (conf.length) add(h('div', { class: 'callout conf' }, h('span', { class: 't' }, 'Lett å blande med'), linkList(L(conf))));
+  // A button for another node in the card: chooses that node. In the student view with "Kva kan eg?" on, it carries the mark of the student (✓ ~ ○).
+  function placeChip(id) {
+    const ev = state.elev && state.ev && !HOST ? LAYERS.get('eigenvurdering') : null;
+    const SYM = { heilt: '✓', delvis: '~', ikkje: '○' };
+    const m = byId.get(id), mark = ev && ev.mark ? ev.mark(id) : null;
+    const kids = [dotFor(m.type), h('span', { class: 'pc-name' }, rich(m.namn)), isFk(m) ? h('span', { class: 'pc-note' }, 'forkunnskap') : null,
+      mark ? h('span', { class: 'pc-mark ev-' + mark, title: { heilt: 'Kan eg godt', delvis: 'Kan eg delvis', ikkje: 'Kan eg ikkje enno' }[mark] }, SYM[mark]) : null];
+    if (!visNode(m)) return h('span', { class: 'pchip off' + (isFk(m) ? ' fk' : '') }, kids);
+    return h('button', { type: 'button', class: 'pchip' + (isFk(m) ? ' fk' : ''), 'data-goto': id, onclick: () => select(id, { center: true }) }, kids);
+  }
+  // "Plass i kartet": what the node builds on, what it opens for and what it is mixed up with. A long row shows its first four and "N til".
+  // The student's card has what it builds on and what it is mixed up with here; "Opnar for" is a folded section further down.
+  function placeBox(n, opts) {
+    const student = !!(opts && opts.student);
+    const builds = relOut('byggjer_paa', n.id), basis = student ? [] : relIn('byggjer_paa', n.id);
+    const conf = [...new Set([...relOut('forvekslast_med', n.id), ...relIn('forvekslast_med', n.id)])];
+    const chip = placeChip;
+    const row = (key, label, ids) => {
+      if (!ids.length) return null;
+      const SHOW = 4, wrap = h('div', { class: 'pchips' }, ids.slice(0, SHOW).map(chip));
+      if (ids.length > SHOW + 1) {
+        const more = h('button', { type: 'button', class: 'pmore' }, `${ids.length - SHOW} til`);
+        more.addEventListener('click', () => { more.replaceWith(...ids.slice(SHOW).map(chip)); });
+        wrap.append(more);
+      } else wrap.append(...ids.slice(SHOW).map(chip));
+      return h('div', { class: 'prow prow-' + key }, h('span', { class: 'plbl' }, label, h('span', { class: 'pn' }, String(ids.length))), wrap);
+    };
+    const rows = [row('pre', 'Byggjer på', builds), row('post', 'Opnar for', basis), row('conf', 'Lett å blande med', conf)].filter(Boolean);
+    if (student && !rows.length) return null; // nothing before it: the student's card says nothing rather than "Ingen koplingar"
+    return h('section', { class: 'place' + (student ? ' place-elev' : ''), 'aria-label': 'Plass i kartet' }, rows.length ? rows : h('p', { class: 'note' }, 'Ingen koplingar til andre omgrep og metodar.'));
+  }
+  // the arrows that are not byggjer på or forvekslast med, together in one folded section
+  function koplingarFold(n) {
     const rel = (title, ids) => (ids.length ? [title, ids] : null);
-    const more = [ // the other arrows that are not byggjer på: together in one section
+    const more = [
       rel('Brukar', relOut('brukar', n.id)), rel('Blir brukt av', relIn('brukar', n.id)),
       rel('Er døme på', relOut('doeme_paa', n.id)), rel('Har døme', relIn('doeme_paa', n.id)),
       rel('Representerast som', relOut('representerast_som', n.id)), rel('Er representasjon av', relIn('representerast_som', n.id)),
     ].filter(Boolean);
-    const builds = relOut('byggjer_paa', n.id), basis = relIn('byggjer_paa', n.id);
-    const folds = [
-      !state.elev && teacherMain ? fold('elevtekst', 'Forklaring til eleven', bare(n.tekst_elev, 'tekst_elev')) : null,
-      fold('misoppfatning', 'Vanleg misoppfatning', bare(n.misoppfatning, 'misoppfatning')),
-      fold('km', 'Kompetansemål', n.km && n.km.length ? h('ul', { class: 'links' }, n.km.map(kmButton)) : null, n.km && n.km.length),
-      fold('kjerneelement', 'Kjerneelement', n.kjerneelement && n.kjerneelement.length ? h('div', { class: 'pills' }, n.kjerneelement.map((k) => h('span', { class: 'pill' }, lab(kjerneNamn.get(k) || k)))) : null),
-      fold('byggjer', 'Byggjer på', linkList(L(builds)), builds.length),
-      fold('grunnlag', 'Er grunnlag for', linkList(L(basis)), basis.length),
-      fold('koplingar', 'Andre koplingar', more.map(([t, ids]) => [h('h3', null, t), linkList(L(ids))]).flat(), more.reduce((t, [, ids]) => t + ids.length, 0)),
-    ].filter(Boolean);
-    if (folds.length) add(h('div', { class: 'folds' }, folds));
-    if (!builds.length && !basis.length && !more.length && !conf.length) add(h('p', { class: 'empty', style: 'margin-top:.6rem' }, 'Ingen koplingar til andre omgrep og metodar.'));
-    add(...LAYERS.cards(mode(), 'bottom', n, api));
-    panel.scrollTop = 0;
+    return fold('koplingar', 'Andre koplingar', more.map(([t, ids]) => [h('h3', null, t), linkList(ids.map(nodeLink))]).flat(), more.reduce((t, [, ids]) => t + ids.length, 0));
+  }
+  // The tabs of the teacher's card. The chosen tab, and the text for the teacher or the student, are remembered per viewer.
+  const TAB_KEY = 'fagkart.kortfane', TEXT_FOR_KEY = 'fagkart.korttekst';
+  const loadKey = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  const saveKey = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked: the choice lasts for this visit */ } };
+  let cardTab = loadKey(TAB_KEY, 'forklaring'), textFor = loadKey(TEXT_FOR_KEY, 'laerar');
+  function teacherTabs(n, { tag, bare, kmList, kjerne, les }) {
+    const teacherText = n.tekst_laerar && !hiddenForStudent(n, 'tekst_laerar'), studentText = n.tekst_elev && !hiddenForStudent(n, 'tekst_elev');
+    const forklaring = () => {
+      const both = teacherText && studentText, who = both ? textFor : teacherText ? 'laerar' : 'elev';
+      const seg = both ? h('div', { class: 'seg textfor', role: 'radiogroup', 'aria-label': 'Kven teksten er skriven for' },
+        [['laerar', 'Til læraren'], ['elev', 'Til eleven']].map(([k, label]) => {
+          const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(who === k), 'data-textfor': k }, label);
+          b.addEventListener('click', () => { textFor = k; saveKey(TEXT_FOR_KEY, k); renderPanel(); panel.querySelector(`[data-textfor="${k}"]`)?.focus(); });
+          return b;
+        })) : null;
+      const text = who === 'laerar' ? bare(n.tekst_laerar, 'tekst_laerar') : bare(n.tekst_elev, 'tekst_elev');
+      return text ? [seg, h('div', { class: 'callout ' + (who === 'elev' ? 'mint' : '') }, h('span', { class: 't' }, who === 'laerar' ? 'Forklaring til lærar' : 'Forklaring til eleven', tag(who === 'laerar' ? 'tekst_laerar' : 'tekst_elev')), text)] : null;
+    };
+    const tabs = [
+      ['forklaring', 'Forklaring', forklaring()],
+      ['doeme', 'Døme', n.doeme && !hiddenForStudent(n, 'doeme') ? h('div', { class: 'callout' }, h('span', { class: 't' }, 'Døme', tag('doeme')), bare(n.doeme, 'doeme')) : null],
+      ['misoppfatning', 'Misoppfatning', n.misoppfatning && !hiddenForStudent(n, 'misoppfatning') ? h('div', { class: 'callout warn' }, h('span', { class: 't' }, 'Vanleg misoppfatning', tag('misoppfatning')), bare(n.misoppfatning, 'misoppfatning')) : null],
+      ['laereplan', 'Læreplan', kmList || kjerne || n.verbnivaa ? [
+        kmList ? [h('h3', null, 'Kompetansemål'), kmList] : null,
+        kjerne ? [h('h3', null, 'Kjerneelement'), kjerne] : null,
+        n.verbnivaa ? [h('h3', null, 'Nivå'), h('p', null, VERB_LABEL[n.verbnivaa] || n.verbnivaa)] : null,
+      ].filter(Boolean).flat() : null],
+    ].filter(([, , c]) => c && [].concat(c).filter(Boolean).length);
+    if (!tabs.length) return null;
+    // "Les stort": no tabs, the parts one after the other with their names (Forklaring keeps the choice of text)
+    if (les) return h('div', { class: 'lesdel' }, tabs.map(([k, label, content]) => h('section', { class: 'cardsec', 'data-del': k }, h('h3', null, label), [].concat(content).flat().filter(Boolean))));
+    const cur = tabs.some(([k]) => k === cardTab) ? cardTab : tabs[0][0];
+    const list = h('div', { class: 'cardtabs', role: 'tablist', 'aria-label': 'Innhald i kortet' });
+    const body = h('div', { class: 'tabbody', role: 'tabpanel', id: 'cardTabBody', 'aria-labelledby': 'cardtab-' + cur });
+    for (const [k, label, content] of tabs) {
+      const b = h('button', { type: 'button', role: 'tab', id: 'cardtab-' + k, 'data-tab': k, 'aria-selected': String(k === cur), 'aria-controls': 'cardTabBody', tabindex: k === cur ? '0' : '-1' }, label);
+      b.addEventListener('click', () => { cardTab = k; saveKey(TAB_KEY, k); renderPanel(); panel.querySelector(`[data-tab="${k}"]`)?.focus(); });
+      b.addEventListener('keydown', (e) => {
+        const i = tabs.findIndex(([t]) => t === k), j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+        if (j == null) return;
+        e.preventDefault();
+        const next = tabs[(j + tabs.length) % tabs.length][0];
+        cardTab = next; saveKey(TAB_KEY, next); renderPanel(); panel.querySelector(`[data-tab="${next}"]`)?.focus();
+      });
+      list.append(b);
+      if (k === cur) body.append(...[].concat(content).flat().filter(Boolean));
+    }
+    return h('div', { class: 'cardtabwrap' }, list, body);
   }
 
   // ---------- Sidebar ----------
@@ -1541,7 +1791,7 @@
     const items = nodes.filter((n) => !isKm(n)).sort((a, b) => (order.get(groupOf(a)) ?? 99) - (order.get(groupOf(b)) ?? 99) || lab(a.namn).localeCompare(lab(b.namn), 'nn'));
     for (const n of items) {
       const b = h('button', { type: 'button', 'data-id': n.id }, dotFor(n.type), rich(n.namn), hasTema ? h('span', { class: 'rescl' }, klyngeLabel(groupOf(n))) : null);
-      b.addEventListener('click', () => { closeMore(); select(n.id, { center: true }); });
+      b.addEventListener('click', () => { if (!docked()) closeMore(); select(n.id, { center: true }); });
       all.append(h('li', { 'data-q': norm(lab(n.namn)) + ' ' + norm(n.namn) + ' ' + norm(klyngeLabel(groupOf(n))) }, b));
     }
     all.append(h('li', { class: 'none', hidden: true, 'data-none': '1' }, 'Ingen treff'));
@@ -1555,7 +1805,8 @@
   let legendKey = null;
   function renderLegend() {
     const shown = EDGE_DEFS.filter(([t]) => t === 'byggjer_paa' || (t !== 'dekkjer' && state.showKoplingar));
-    const key = shown.map(([t]) => t).join();
+    const ev = state.elev && state.ev; // "Kva kan eg?" is on: the four states of a marked node
+    const key = shown.map(([t]) => t).join() + (ev ? '|ev' : '');
     if (key === legendKey) return;
     legendKey = key;
     const leg = $('legend');
@@ -1582,12 +1833,27 @@
       }
       leg.append(h('div', { class: 'legrow', 'data-et': t }, svg, label));
     }
+    if (ev) {
+      for (const [k, sym, label] of [['heilt', '✓', 'Kan eg godt'], ['delvis', '~', 'Kan eg delvis'], ['ikkje', '○', 'Kan eg ikkje enno'], ['ingen', '', 'Ikkje markert']]) {
+        leg.append(h('div', { class: 'legrow legev', 'data-ev-state': k }, h('span', { class: 'legsym ev-' + k, 'aria-hidden': 'true' }, sym), label));
+      }
+    }
   }
-  // The controls of a layer go into "Fleire val", before the print button
+  // The controls of a layer go into the side panel in the group of the layer (layer.group: verktoy, finn or innstillingar): tools come
+  // first, then the finders (filter, goals, the list), then the settings, so a new layer places itself. A layer with `button` also
+  // gets a button in the top bar that opens the panel on its section alone.
   function startLayerToolbar(l) {
     const el = l.toolbar ? l.toolbar(api) : null;
     if (!el) return;
-    $('side').insertBefore(h('details', { class: 'sec', open: true, 'data-layer': l.id }, h('summary', null, l.label || l.id), h('div', { class: 'body' }, el)), $('side').querySelector('.morefoot'));
+    const side = $('side'), group = l.group || 'verktoy';
+    const anchor = group === 'verktoy' ? $('filterSec') : group === 'finn' ? $('visningSec') : side.querySelector('.morefoot');
+    side.insertBefore(h('details', { class: 'sec', open: true, 'data-layer': l.id, 'data-group': group },
+      h('summary', null, l.label || l.id, h('span', { class: 'state', 'data-layer-state': '' })), h('div', { class: 'body' }, el)), anchor);
+    if (l.button && group === 'verktoy') {
+      const b = h('button', { class: 'btn', type: 'button', 'data-layer-btn': l.id, 'aria-expanded': 'false', 'aria-controls': 'side' }, l.button);
+      b.addEventListener('click', () => toggleMore({ layer: l.id }));
+      $('layerBtns').append(b);
+    }
   }
   // The list of everything: what does not match the box is hidden, and so is the forkunnskap while "Vis forkunnskapar" is off
   function renderAll() {
@@ -1602,21 +1868,9 @@
     $('stAll').textContent = String(nodes.filter((n) => !isKm(n) && visNode(n)).length);
   }
 
-  // "Fleire val" in the student view: the sections of the student layers come first and open, "Visning" is closed and
-  // "Vis implisitte piler" is hidden. The teacher view has "Visning" first and open. Done once per change of mode.
-  const STUDENT_FIRST = ['eigenvurdering', 'nestesteg', 'stiar'];
+  // The student view has no "Vis implisitte piler"; the rest of the order comes from the groups (startLayerToolbar).
   let sideMode = null;
   function arrangeSide(m) {
-    const side = $('side'), vis = $('visningSec');
-    const secs = STUDENT_FIRST.map((id) => side.querySelector(`[data-layer="${id}"]`)).filter(Boolean);
-    if (m === 'elev') {
-      for (const sec of secs) { side.insertBefore(sec, vis); sec.open = true; }
-      vis.open = false;
-    } else {
-      const foot = side.querySelector('.morefoot');
-      for (const sec of secs) side.insertBefore(sec, foot);
-      vis.open = true;
-    }
     $('swImplRow').hidden = m === 'elev';
   }
   function renderSidebar() {
@@ -1629,8 +1883,16 @@
     $('swFk').checked = state.showFk;
     $('swImpl').checked = state.showImplicit;
     renderLegend();
-    const status = LAYERS.call(m, 'status', api).map((p) => p.value).filter(Boolean);
-    $('stView').textContent = status.filter((v) => v !== 'alle').join(', ');
+    // the status of a layer stands by the summary of its own section; a layer without a section (forkunnskap: its choice is in "Vising")
+    // has its status by "Vising"
+    const viewStatus = [];
+    for (const { layer, value } of LAYERS.call(m, 'status', api)) {
+      const own = $('side').querySelector(`[data-layer="${layer.id}"] > summary > [data-layer-state]`);
+      if (own) own.textContent = value || '';
+      else if (value && value !== 'alle') viewStatus.push(value);
+    }
+    if (state.kjerne) viewStatus.unshift('berre kjernen');
+    $('stView').textContent = viewStatus.join(', ');
     $('stKm').textContent = `${kmNodes.length} mål`;
     document.querySelectorAll('#modeSeg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === mode())));
     $('evBtn').hidden = m !== 'elev';
@@ -1640,27 +1902,195 @@
     document.querySelectorAll('#side [data-layer]').forEach((sec) => { sec.hidden = !on.has(sec.dataset.layer); });
     LAYERS.call(m, 'render', api);
     renderAll();
-    // a dot on the button while a choice in "Fleire val" is not the plain one
-    $('moreDot').hidden = !($('stView').textContent || $('stFilter').textContent.replace('ingen', '') || state.showImplicit || state.showKoplingar || state.alt || (hasFk && !state.showFk));
+    // a dot on "Fleire val" while a filter is on, and on the cog while "Vising" is not the plain one (the marks of a layer do not count)
+    $('moreDot').hidden = !$('stFilter').textContent.replace('ingen', '');
+    $('setDot').hidden = !($('stView').textContent || state.showImplicit || state.showKoplingar || state.alt || state.kjerne || (hasFk && !state.showFk));
+    // the button of a layer shows while the layer is available in this mode
+    document.querySelectorAll('#layerBtns [data-layer-btn]').forEach((b) => { b.hidden = !on.has(b.dataset.layerBtn); });
+    renderRail();
+  }
+
+  // ---------- The line map (Linjer) ----------
+  // Every tema a line, its level 1 nodes stations in learning order (src/linjekart.js lineMap). The order and the ties come from the map;
+  // the colours, badges and fades of the layers are the ones they give the node on the surface (layerSpecs), so a mark looks the same here.
+  // A station is a button: it chooses the node (the card opens), and the stations it is tied to are drawn with lines to it.
+  const LN_PRE = (id) => (FLAT ? kantar.filter((k) => k.type === 'byggjer_paa' && !k.implisitt && k.fra === id) : OVK.filter((k) => k.fra === id)).map((k) => k.til);
+  function computeLinjer() {
+    if (HOST || !LAYOUT || !hasTema) { LINJER = null; return; }
+    const l1 = (id) => LAYOUT.nodes[id] && LAYOUT.nodes[id].l === 1;
+    const lines = activeClusters().map((cid) => ({ cid, ids: clusterNodes.get(cid).filter((n) => visNode(n) && l1(n.id)).map((n) => n.id) })).filter((l) => l.ids.length);
+    if (lines.length < 2) { LINJER = null; return; }
+    const before = new Map();
+    const map = lineMap(lines, (id) => { if (!before.has(id)) before.set(id, new Set(reach(GRAPH, [id]))); return before.get(id); }, LN_PRE, (id) => groupOf(byId.get(id)));
+    const deep = new Map(lines.map(({ cid }) => [cid, clusterNodes.get(cid).filter((n) => visNode(n) && LAYOUT.nodes[n.id] && !l1(n.id)).length]));
+    LINJER = { map, deep, stations: new Set(map.flatMap((l) => l.stations.map((st) => st.id))), key: '' };
+  }
+  const isStation = (id) => !!(LINJER && LINJER.stations.has(id));
+  function buildLinjer() {
+    const root = $('linjer');
+    root.replaceChildren();
+    if (!LINJER) return;
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'ln-links');
+    svg.setAttribute('aria-hidden', 'true');
+    const list = h('ol', { class: 'ln-lines' });
+    for (const line of LINJER.map) {
+      const cid = line.cid, more = LINJER.deep.get(cid) || 0;
+      const kms = [...clusterKm.get(cid)].map((id) => byId.get(id)).filter(Boolean).map((k) => k.namn).sort();
+      const name = h('button', { type: 'button', class: 'ln-name', 'data-tema': cid, title: canTema(cid) ? 'Opne temaet' : null }, klyngeLabel(cid));
+      name.addEventListener('click', () => openTema(cid));
+      const stations = h('ol', { class: 'ln-stations' }, line.stations.map((st) => {
+        const n = byId.get(st.id);
+        const b = h('button', { type: 'button', class: 'ln-st', 'data-id': st.id, 'aria-pressed': 'false' },
+          h('span', { class: 'ln-deps', 'aria-hidden': 'true' }, st.deps.map((g) => h('span', { class: 'ln-dep', style: `--dc:${temaColor(g)}`, title: `Byggjer på ${klyngeLabel(g)}` }))),
+          h('span', { class: 'ln-dot', 'aria-hidden': 'true' }, h('span', { class: 'ln-sym' })),
+          h('span', { class: 'ln-label' }, rich(n.namn)),
+          h('span', { class: 'ln-badge', hidden: true }),
+          st.deps.length ? h('span', { class: 'sr' }, `, byggjer på ${st.deps.map(klyngeLabel).join(' og ')}`) : null);
+        b.addEventListener('click', () => { if (state.sel === st.id) clearFocus(); else select(st.id, { center: false }); });
+        return h('li', null, b);
+      }));
+      const end = h('div', { class: 'ln-end' },
+        more ? h('button', { type: 'button', class: 'ln-more', 'aria-label': `${more} til i ${klyngeLabel(cid)}: opne temaet`, title: 'Meir i djupna: opne temaet' }, `+${more}`) : null,
+        cid === 'forkunnskap' ? h('span', { class: 'ln-km' }, 'det faget føreset') : kms.length ? h('span', { class: 'ln-km mono' }, kms.join(' ')) : null);
+      const mb = end.querySelector('.ln-more');
+      if (mb) mb.addEventListener('click', () => openTema(cid));
+      const col = temaColor(cid);
+      list.append(h('li', { class: 'ln-line' + (cid === 'forkunnskap' ? ' ln-fk' : ''), 'data-cid': cid, style: `--lc:${col};--lb:${mix(col, tokens().surface, 0.3)}` }, name, stations, end));
+    }
+    root.style.setProperty('--nmax', String(Math.max(...LINJER.map.map((l) => l.stations.length))));
+    const deepAny = [...LINJER.deep.values()].some(Boolean), fkLine = LINJER.map.some((l) => l.cid === 'forkunnskap');
+    root.append(svg, list,
+      h('p', { class: 'ln-legend' }, h('span', { class: 'ln-legdot', 'aria-hidden': 'true' }), 'Prikk over ein stasjon: han byggjer på eit anna tema, i fargen til det temaet.',
+        deepAny ? [' ', h('span', { class: 'mono' }, '+N'), ': meir i djupna, i temaet.'] : null, fkLine ? ' Stipla line: forkunnskap.' : null));
+    if (!root.dataset.lnWired) { root.dataset.lnWired = '1'; root.addEventListener('scroll', scheduleLinks, { passive: true, capture: true }); if (window.ResizeObserver) new ResizeObserver(scheduleLinks).observe(root); }
+  }
+  const TONE_OF = { new: 'new', rep: 'ok', ok: 'ok', part: 'part', hole: 'hole' };
+  function renderLinjer(specs) {
+    syncSurface();
+    if (!LINJER) return;
+    const key = [state.showFk, mode(), state.tekst].join('|');
+    if (key !== LINJER.key) { computeLinjer(); if (!LINJER) { $('linjer').replaceChildren(); return; } LINJER.key = key; buildLinjer(); }
+    if (!linjerOn()) return;
+    const sel = state.sel && isStation(state.sel) ? state.sel : null;
+    const nb = sel ? lineNeighbours(LINJER.map, sel, LN_PRE) : null;
+    const q = state.q ? norm(state.q.trim()) : '';
+    document.querySelectorAll('#linjer .ln-st').forEach((b) => {
+      const id = b.dataset.id, n = byId.get(id), s = (specs && specs.get(id)) || { classes: [] };
+      const cls = ['ln-st', ...s.classes.map((c) => 'ly-' + c)];
+      if (s.fade) cls.push('ln-fade');
+      if (id === sel) cls.push('ln-sel');
+      else if (nb && nb.pre.includes(id)) cls.push('ln-pre');
+      else if (nb && nb.post.includes(id)) cls.push('ln-post');
+      const hit = state.km ? (n.km || []).includes(state.km) : q ? nameHit(n, q) : null;
+      if (hit) cls.push('ln-hit');
+      if ((sel && !s.keep && id !== sel && !nb.pre.includes(id) && !nb.post.includes(id)) || hit === false) cls.push('ln-dim');
+      b.className = cls.join(' ');
+      b.setAttribute('aria-pressed', String(id === sel));
+      b.hidden = !!s.hide;
+      // the symbol of a mark ("Kva kan eg?") is already in the dot of the station, so its badge is left out here
+      const bd = b.querySelector('.ln-badge'), badge = s.badge && !s.classes.some((c) => c.startsWith('ev-')) ? s.badge : null;
+      bd.hidden = !badge;
+      if (badge) { bd.textContent = badge.text; bd.className = 'ln-badge ln-b-' + (TONE_OF[badge.tone] || 'new'); }
+    });
+    // a tema the filters fade completely is dimmed as a line; a line that scrolls says so at the edge
+    document.querySelectorAll('#linjer .ln-line').forEach((li) => {
+      const sts = [...li.querySelectorAll('.ln-st')];
+      li.classList.toggle('ln-off', sts.length > 0 && sts.every((b) => b.classList.contains('ln-fade') || b.hidden));
+    });
+    markScroll();
+    scheduleLinks();
+  }
+  // The lines from the chosen station to the stations it builds on (in their colour) and to the ones that build on it (in its own)
+  let linksFrame = 0;
+  function scheduleLinks() { if (!linksFrame) linksFrame = requestAnimationFrame(drawLinks); }
+  // the fade at the right edge of a line that has more stations than it shows, and at the bottom of the line map when there are more lines below
+  function markScroll() {
+    document.querySelectorAll('#linjer .ln-stations').forEach((ol) => ol.classList.toggle('ln-more-r', ol.scrollWidth - ol.clientWidth - ol.scrollLeft > 4));
+    const root = $('linjer');
+    if (root) root.classList.toggle('ln-more-b', root.scrollHeight - root.clientHeight - root.scrollTop > 24);
+  }
+  function drawLinks() {
+    linksFrame = 0;
+    markScroll();
+    const root = $('linjer'), svg = root && root.querySelector('.ln-links');
+    if (!svg) return;
+    svg.replaceChildren();
+    const sel = linjerOn() && state.sel && isStation(state.sel) ? state.sel : null;
+    if (!sel || narrow()) return;
+    const ns = 'http://www.w3.org/2000/svg', r0 = root.getBoundingClientRect();
+    svg.setAttribute('width', root.scrollWidth); svg.setAttribute('height', root.scrollHeight);
+    const at = (id) => {
+      const d = root.querySelector(`.ln-st[data-id="${CSS.escape(id)}"] .ln-dot`);
+      if (!d) return null;
+      const r = d.getBoundingClientRect(), row = d.closest('.ln-stations').getBoundingClientRect();
+      if (r.right < row.left || r.left > row.right) return null; // scrolled out of its line: no line to it
+      return { x: r.left + r.width / 2 - r0.left + root.scrollLeft, y: r.top + r.height / 2 - r0.top + root.scrollTop };
+    };
+    const colOf = (id) => temaColor(groupOf(byId.get(id)));
+    const nb = lineNeighbours(LINJER.map, sel, LN_PRE), b = at(sel);
+    if (!b) return;
+    const curve = (a, c, col, cls) => {
+      const p = document.createElementNS(ns, 'path');
+      // the same line: an arc over the stations; another line: an S between the two rows
+      const d = Math.abs(a.y - c.y) < 4 ? `M${a.x} ${a.y - 10} C${a.x} ${a.y - 46}, ${c.x} ${c.y - 46}, ${c.x} ${c.y - 10}`
+        : `M${a.x} ${a.y} C${a.x} ${(a.y + c.y) / 2}, ${c.x} ${(a.y + c.y) / 2}, ${c.x} ${c.y}`;
+      p.setAttribute('d', d);
+      p.setAttribute('class', cls);
+      p.style.stroke = col;
+      svg.append(p);
+      const end = document.createElementNS(ns, 'circle');
+      const e = Math.abs(a.y - c.y) < 4 ? { x: c.x, y: c.y - 10 } : c;
+      end.setAttribute('cx', e.x); end.setAttribute('cy', e.y); end.setAttribute('r', 4.5);
+      end.style.fill = col;
+      svg.append(end);
+    };
+    for (const id of nb.pre) { const a = at(id); if (a) curve(a, b, colOf(id), 'ln-l-pre'); }
+    for (const id of nb.post) { const c = at(id); if (c) curve(b, c, colOf(sel), 'ln-l-post'); }
+  }
+  // bring a station (or the line of a tema) into view
+  function revealStation(id) {
+    requestAnimationFrame(() => {
+      const el = $('linjer').querySelector(`.ln-st[data-id="${CSS.escape(id)}"]`) || $('linjer').querySelector(`.ln-line[data-cid="${CSS.escape(id)}"]`);
+      if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    });
   }
 
   // ---------- Level buttons and hint ----------
   function renderLevelButtons() {
-    document.querySelectorAll('#levelBtns button').forEach((b) => b.setAttribute('aria-pressed', String(!state.tema && b.dataset.level === KART.level)));
+    const lin = linjerOn();
+    document.querySelectorAll('#levelBtns button').forEach((b) => b.setAttribute('aria-pressed', String(!state.tema && (b.dataset.level === 'linjer' ? lin : !lin && b.dataset.level === (KART.level === 'detalj' ? 'kart' : KART.level)))));  // one "Kart" button: Detalj is the same map zoomed in
+  }
+  // The overview of all the temaa: the line map or the zoom surface (the surface is drawn underneath all the time, so it keeps its size)
+  function syncSurface() {
+    const v = linjerOn() ? 'linjer' : 'kart';
+    if ($('app').dataset.over !== v) $('app').dataset.over = v;
+  }
+  function setOversikt(v) {
+    if (HOST || !LINJER) v = 'kart';
+    if (v === state.oversikt) { syncSurface(); return; }
+    state.oversikt = v;
+    saveOver(v);
+    syncSurface();
+    if (v === 'kart' && cy && !state.tema) { cy.resize(); refreshAnchors(); fitKart(); }
+    update();
+    if (v === 'linjer' && state.sel) revealStation(state.sel);
   }
 
   function renderHint() {
     let t = {
-      tema: 'Klikk eit tema for å sjå berre det, eller zoom inn. Tala på pilene er kor mange «byggjer på»-piler som går mellom temaa.',
-      kart: (state.showFk ? 'Stipla ramme er forkunnskap. ' : '') + 'Pilene går frå det du må kunne til det som byggjer på det. Zoom inn for utdjuping, eller klikk temanamnet for å sjå berre det temaet.',
-      detalj: 'Utdjuping er synleg. Klikk eit omgrep eller ein metode for forklaring og kva han heng saman med.',
+      tema: 'Trykk på eit tema for å sjå berre det, eller zoom inn. Tala på pilene er kor mange «byggjer på»-piler som går mellom temaa.',
+      kart: (state.showFk ? 'Stipla ramme er forkunnskap. ' : '') + 'Pilene går frå det du må kunne til det som byggjer på det. ' + (state.kjerne ? 'Berre kjernen er vist: utdjupinga er skjult (slå av under Vising). Trykk på temanamnet for å sjå berre det temaet.' : 'Zoom inn for utdjuping, eller trykk på temanamnet for å sjå berre det temaet.'),
+      detalj: 'Utdjuping er synleg. Trykk på eit omgrep eller ein metode for forklaring og kva han heng saman med.',
     }[KART.level];
-    if (state.tema) t = 'Omgrepa og metodane i temaet står i ramma. Dei grå boksane høyrer til andre tema og heng saman med dette: klikk ein for å opne temaet hans. Pilene går frå det du må kunne til det som byggjer på det.';
+    if (linjerOn()) t = 'Kvar line er eit tema, og stasjonane er omgrepa og metodane i den rekkjefølgja dei byggjer på kvarandre. Ein prikk over ein stasjon: han byggjer på eit anna tema (fargen viser kva for eit). Trykk på namnet til eit tema for å sjå heile temaet.';
+    if (state.tema) t = 'Omgrepa og metodane i temaet står i ramma. Dei grå boksane høyrer til andre tema og heng saman med dette: trykk på ein for å opne temaet hans. Pilene går frå det du må kunne til det som byggjer på det.';
     if (state.km) {
       const k = byId.get(state.km);
-      t = state.tema || KART.level !== 'tema' ? `${k.namn}: omgrepa og metodane som tener målet er utheva.` : `${k.namn}: temaa som dekkjer målet er utheva. Klikk eit tema for å sjå omgrepa.`;
+      t = state.tema || KART.level !== 'tema' ? `${k.namn}: omgrepa og metodane som tener målet er utheva.` : `${k.namn}: temaa som dekkjer målet er utheva. Trykk på eit tema for å sjå omgrepa.`;
     }
     $('hint').textContent = t;
+    $('helpLaerar').hidden = HOST || state.elev; // the lines for the teacher
     // a competence goal is chosen: say so on the map, with one click to clear it
     const chip = $('focusChip');
     chip.hidden = !state.km;
@@ -1674,13 +2104,13 @@
   function renderResults() {
     resultsEl.replaceChildren();
     const q = norm(state.q.trim());
-    if (!q) { resultsEl.hidden = true; qInput.setAttribute('aria-expanded', 'false'); return; }
+    if (!q) { resultsEl.hidden = true; qInput.setAttribute('aria-expanded', 'false'); qInput.removeAttribute('aria-activedescendant'); $('resCount').textContent = ''; return; }
     resIds = nodes.filter((n) => visNode(n) && nameHit(n, q)).slice(0, 8).map((n) => n.id);
     if (resIdx >= resIds.length) resIdx = resIds.length - 1;
     if (!resIds.length) resultsEl.append(h('li', { class: 'none', role: 'presentation' }, 'Ingen treff'));
     resIds.forEach((id, i) => {
       const n = byId.get(id);
-      const b = h('button', { type: 'button', role: 'option', 'aria-selected': String(i === resIdx) }, dotFor(n.type), rich(n.namn),
+      const b = h('button', { type: 'button', role: 'option', id: 'res-' + i, tabindex: '-1', 'aria-selected': String(i === resIdx) }, dotFor(n.type), rich(n.namn),
         hasTema && !isKm(n) ? h('span', { class: 'rescl' }, klyngeLabel(groupOf(n))) : null);
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => pickResult(id));
@@ -1688,20 +2118,20 @@
     });
     resultsEl.hidden = false;
     qInput.setAttribute('aria-expanded', 'true');
+    if (resIdx >= 0 && resIds.length) qInput.setAttribute('aria-activedescendant', 'res-' + resIdx); else qInput.removeAttribute('aria-activedescendant');
+    $('resCount').textContent = resIds.length ? `${resIds.length} treff` : 'Ingen treff';
   }
   function pickResult(id) {
     state.q = ''; qInput.value = ''; resIdx = -1; renderResults();
     qInput.blur();
-    const n = byId.get(id);
-    if (state.tema && n && !isKm(n) && groupOf(n) !== state.tema) { leaveTema({ then: () => select(id, { center: true }) }); return; } // outside the tema: back to the surface
-    select(id, { center: true });
+    select(id, { center: true, from: qInput }); // in the tema view a node of another tema opens that tema (select), as the link in the card does
   }
   qInput.addEventListener('input', () => { state.q = qInput.value; resIdx = -1; renderResults(); update(); });
   qInput.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { resIdx = Math.min(resIds.length - 1, resIdx + 1); renderResults(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { resIdx = Math.max(0, resIdx - 1); renderResults(); e.preventDefault(); }
     else if (e.key === 'Enter' && resIds.length) { pickResult(resIds[Math.max(0, resIdx)]); e.preventDefault(); }
-    else if (e.key === 'Escape') { state.q = ''; qInput.value = ''; renderResults(); update(); e.stopPropagation(); }
+    else if (e.key === 'Escape' && state.q) { state.q = ''; qInput.value = ''; renderResults(); update(); e.stopPropagation(); } // an empty field lets Escape through
   });
   qInput.addEventListener('focus', renderResults);
   qInput.addEventListener('blur', () => { resultsEl.hidden = true; });
@@ -1709,15 +2139,150 @@
   // ---------- Actions ----------
   // "Fleire val": closed at the start; a click on the button, Escape or a click outside closes it
   const moreOpen = () => $('app').dataset.more === 'open';
-  function setMore(open) {
+  // `which`: 'val' ("Fleire val": tools and finders), 'innstillingar' (the cog, or "Vising" on the rail), { sec: key } (one section alone: a rail
+  // button or a chip; key is the id of a core section or the id of a layer) or { layer: id } (the same for the section of a layer)
+  const showOf = (which) => (which && (which.layer || which.sec) ? 'sec' : which || 'val');
+  const secKey = (el) => el.dataset.layer || el.id;
+  const secOf = (key) => $('side').querySelector(`.sec[data-layer="${key}"]`) || (/^[a-zA-Z][\w-]*$/.test(key) ? $('side').querySelector(`.sec#${key}`) : null);
+  const pickOf = (which) => (which && (which.layer || which.sec)) || null;
+  function setMore(open, which) {
+    const side = $('side'), show = showOf(which), want = pickOf(which);
+    if (open) {
+      side.dataset.show = show;
+      side.querySelectorAll('[data-pick]').forEach((e) => e.removeAttribute('data-pick'));
+      const pick = want ? secOf(want) : null;
+      if (pick) { pick.dataset.pick = ''; pick.open = true; }
+      $('moreTitle').textContent = show === 'innstillingar' ? (narrow() || HOST ? 'Innstillingar' : 'Vising') : pick ? (pick.dataset.title || pick.querySelector('summary').firstChild.textContent || 'Fleire val') : 'Fleire val';
+      side.setAttribute('aria-label', $('moreTitle').textContent);
+      side.scrollTop = 0;
+    }
     $('app').dataset.more = open ? 'open' : 'closed';
-    $('moreBtn').setAttribute('aria-expanded', String(open));
+    $('moreBtn').setAttribute('aria-expanded', String(open && show === 'val'));
+    $('setBtn').setAttribute('aria-expanded', String(open && show === 'innstillingar'));
+    document.querySelectorAll('#layerBtns [data-layer-btn]').forEach((b) => b.setAttribute('aria-expanded', String(open && show === 'sec' && want === b.dataset.layerBtn)));
+    document.querySelectorAll('#rail [data-rail-for]').forEach((b) => b.setAttribute('aria-expanded', String(open && (b.dataset.railFor === 'innstillingar' ? show === 'innstillingar' : show === 'sec' && want === b.dataset.railFor))));
     $('backdrop').hidden = !(open && narrow());
     if (cy) requestAnimationFrame(() => cy.resize());
+    // on a narrow screen "Fleire val" is a sheet over the map: a modal dialog, the focus goes in and stays in until it is closed
+    const modal = open && narrow();
+    if (modal) { side.setAttribute('role', 'dialog'); side.setAttribute('aria-modal', 'true'); if (!side.contains(document.activeElement)) $('moreClose').focus({ preventScroll: true }); }
+    else {
+      side.removeAttribute('role'); side.removeAttribute('aria-modal');
+      if (!open && sheetOpen && side.contains(document.activeElement)) openerOf().focus({ preventScroll: true }); // the button that opened it
+    }
+    sheetOpen = modal;
+    overlayChanged();
+  }
+  let sheetOpen = false;
+  // inside a closed <details> (other than its own summary): Tab skips it, although Chromium still gives it boxes
+  function inClosedDetails(el) {
+    for (let d = el.parentElement && el.parentElement.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) {
+      const sum = d.querySelector(':scope > summary');
+      if (!d.open && !(sum && sum.contains(el))) return true;
+    }
+    return false;
+  }
+  // Tab stays inside the sheet while it is a dialog (the same pattern as the tour in gjennomgang.js)
+  function trapSheet(e) {
+    if (e.key !== 'Tab' || !sheetOpen) return;
+    const els = [...$('side').querySelectorAll('button, input, select, textarea, summary, a[href]')].filter((el) => !el.disabled && !el.hidden && el.getClientRects().length && !inClosedDetails(el));
+    if (!els.length) return;
+    const k = els.indexOf(document.activeElement), last = els.length - 1;
+    if (e.shiftKey && k <= 0) { e.preventDefault(); els[last].focus(); }
+    else if (!e.shiftKey && (k === -1 || k === last)) { e.preventDefault(); els[0].focus(); }
   }
   const closeMore = () => { if (moreOpen()) setMore(false); };
-  function setMode(elev) { state.elev = elev; saveElev(elev); setStrek(elev && state.ev); update(); }
-  function setEv(on) { state.ev = on; saveEv(on); setStrek(state.elev && on); update(); }
+  // a button opens the panel on its group, or closes it when it is open on that one
+  function toggleMore(which) {
+    const want = pickOf(which), picked = $('side').querySelector('[data-pick]');
+    const same = moreOpen() && $('side').dataset.show === showOf(which) && (!want || (picked && secKey(picked) === want));
+    setMore(!same, which);
+  }
+  // the button that opened the panel gets the focus back (a rail button on a wide screen)
+  const openerOf = () => (docked() && document.querySelector('#rail [aria-expanded="true"]'))
+    || ({ innstillingar: $('setBtn'), sec: document.querySelector('#layerBtns [aria-expanded="true"]') }[$('side').dataset.show] || $('moreBtn'));
+
+  // ---------- The rail (wide screen) ----------
+  // One button per section of #side, in its order: the tools of the layers, the finders, then "Vising" (the settings group) at the bottom.
+  // A layer names its button with `rail` (else `button`, else `label`); a core section with data-rail. Built once all sections are in.
+  function buildRail() {
+    const rail = $('rail');
+    rail.replaceChildren();
+    const btn = (key, label) => {
+      const b = h('button', { type: 'button', 'data-rail-for': key, 'aria-expanded': 'false', 'aria-controls': 'side' }, label, h('span', { class: 'dot-on', hidden: true, 'aria-hidden': 'true' }));
+      b.addEventListener('click', () => toggleMore(key === 'innstillingar' ? 'innstillingar' : { sec: key }));
+      return b;
+    };
+    for (const sec of $('side').querySelectorAll(':scope > .sec')) {
+      if (sec.dataset.group === 'innstillingar') continue;
+      const l = sec.dataset.layer ? LAYERS.get(sec.dataset.layer) : null;
+      const label = l ? l.rail || l.button || l.label || l.id : sec.dataset.rail || sec.querySelector('summary').firstChild.textContent;
+      sec.dataset.title = l ? l.label || l.id : sec.querySelector('summary').firstChild.textContent.trim();
+      rail.append(btn(secKey(sec), label));
+    }
+    rail.append(h('span', { class: 'railgap', 'aria-hidden': 'true' }), btn('innstillingar', 'Vising'));
+  }
+  // the buttons follow their sections (a layer that is not in this mode has none), and a dot says a choice is on
+  function renderRail() {
+    document.querySelectorAll('#rail [data-rail-for]').forEach((b) => {
+      const key = b.dataset.railFor;
+      if (key !== 'innstillingar') { const sec = secOf(key); b.hidden = !sec || sec.hidden; }
+      const dot = b.querySelector('.dot-on');
+      if (dot) dot.hidden = key === 'filterSec' ? $('moreDot').hidden : key === 'innstillingar' ? $('setDot').hidden : true;
+    });
+  }
+
+  // ---------- Chips over the map ----------
+  // One chip per layer that says it is on (hook chip: a short text, or nothing); a tap opens the section of the layer (its own, the one named by
+  // `sec`, or "Vising" for a layer that lives there). The chips of the core (a chosen goal, a sti / løype) sit in the same row (#chipRow).
+  let chipKey = null;
+  function renderChips() {
+    const items = LAYERS.call(mode(), 'chip', api).filter((r) => r.value).map(({ layer, value }) => ({ id: layer.id, text: String(value), sec: layer.sec || layer.id }));
+    const key = items.map((i) => i.id + ':' + i.text).join('|');
+    const any = !!key || !$('focusChip').hidden || !$('pathChip').hidden;
+    if (any) $('app').dataset.chips = ''; else delete $('app').dataset.chips;
+    if (key === chipKey) return;
+    chipKey = key;
+    $('layerChips').replaceChildren(...items.map((it) => {
+      const own = secOf(it.sec), which = own && own.dataset.group !== 'innstillingar' ? { sec: secKey(own) } : 'innstillingar';
+      const [lead, ...rest] = it.text.split(': ');
+      const b = h('button', { type: 'button', class: 'lchip', 'data-chip': it.id, title: 'Opne innstillinga' }, rest.length ? [lead + ': ', h('b', null, rest.join(': '))] : h('b', null, lead));
+      b.addEventListener('click', () => setMore(true, which));
+      return b;
+    }));
+  }
+  // the switch: this visit only (see loadElev); "Lærar" forgets a remembered student view
+  function setMode(elev) { state.elev = elev; if (!elev) forgetElev(); setStrek(elev && state.ev); update(); }
+  function setEv(on) { state.ev = on; saveEv(on); setStrek(state.elev && on); update(); say(on ? 'Kva kan eg? er på' : 'Kva kan eg? er av'); }
+  // "Berre kjernen": the level 2 nodes leave every view; the tema view swaps to its own layout. persist false: for this visit only.
+  function setKjerne(on, persist) {
+    if (!hasL2 || on === state.kjerne) { $('swKjerne').checked = state.kjerne; return; }
+    finishTween();
+    state.kjerne = on;
+    if (persist !== false) saveKjerne(on);
+    $('swKjerne').checked = on;
+    syncKjerne();
+    if (on && state.sel && !visNode(byId.get(state.sel))) state.sel = null;
+    if (!cy) { update(); return; }
+    rebuild();
+    if (state.sel && cy.getElementById(state.sel).empty()) state.sel = null;
+    update();
+    if (state.tema) fitTemaView();
+    else if (KART.level === 'detalj') goLevel('kart');
+  }
+  // What follows the switch beside the map: no "Detalj" level and no "Vis alle omgrep og metodar" while only the core shows
+  function syncKjerne() {
+    const btn = document.querySelector('[data-level="detalj"]');
+    if (btn) btn.hidden = state.kjerne;
+    const alt = $('swAlt') && $('swAlt').closest('label');
+    if (alt) alt.hidden = state.kjerne;
+  }
+  // A node that is asked for by name (a link, "Kva er nytt") but hidden by a switch: the switches let it in for this visit
+  function reveal(n) {
+    if (!n || visNode(n)) return;
+    if (isFk(n) && !state.showFk) setShowFk(true, false);
+    if (state.kjerne && n.nivaa !== 1) setKjerne(false, false);
+  }
   function setShowAll(on) {
     state.alt = on;
     saveShowAll(on);
@@ -1784,40 +2349,79 @@
     const node = byId.get(id);
     if (!node || !visNode(node)) return;
     if (isKm(node)) { selectKm(id); return; }
-    if (state.tema && groupOf(node) !== state.tema) { closeMore(); openTema(groupOf(node), { sel: id }); return; } // a node of another tema: that tema opens with it chosen
+    if (state.tema && groupOf(node) !== state.tema) { if (!docked()) closeMore(); openTema(groupOf(node), { sel: id }); return; } // a node of another tema: that tema opens with it chosen
+    if (linjerOn() && !isStation(id) && canTema(groupOf(node))) { if (!docked()) closeMore(); openTema(groupOf(node), { sel: id }); return; } // not on the lines (level 2): its tema opens
+    const from = opts.from || document.activeElement;
+    if (state.q && document.activeElement !== qInput) { state.q = ''; qInput.value = ''; resIdx = -1; renderResults(); } // a search left behind does not dim the map
     LAYERS.call(mode(), 'onSelect', node, api);
     ensureShown(id);
     state.sel = id; state.km = null;
     update();
     if (opts.center) focusKartNode(id);
-    closeMore();
+    else if (linjerOn()) revealStation(id);
+    if (!docked()) closeMore(); // the panel beside the map stays open while you work
+    say(`${lab(node.namn)} opna`);
+    if (opts.center) focusCard(from); // center: a choice from the search, a list or a link; a tap on the map keeps the focus where it is
   }
   function selectKm(id, toggle) {
+    const from = document.activeElement;
     if (toggle && state.km === id && !state.sel) { clearFocus(); return; }
     state.km = id; state.sel = null;
-    closeMore();
+    if (!docked()) closeMore();
+    say(`Kompetansemål ${byId.get(id).namn} opna`);
     // a goal the open tema does not cover is shown on the surface, where the temaa that cover it are lit
     if (state.tema && !clusterKm.get(state.tema).has(id)) { leaveTema({ then: () => selectKm(id) }); return; }
     update();
-    if (state.tema) return; // the nodes of the tema that serve the goal are lit in the view
+    if (from && from.closest && from.closest('button')) focusCard(from);
+    if (state.tema || linjerOn()) return; // the nodes of the tema (or the stations) that serve the goal are lit in the view
     // the nodes that serve the goal: Kart level when they fit that close, else the whole map with the temaa that hold them lit
-    const b = kartBox(Object.keys(LAYOUT.nodes).filter((nid) => inKart(nid) && (byId.get(nid).km || []).includes(id)));
+    const ids = Object.keys(LAYOUT.nodes).filter((nid) => inKart(nid) && (byId.get(nid).km || []).includes(id));
+    const b = kartBox(ids);
     if (!b) return;
-    requestAnimationFrame(() => { cy.resize(); if (fitZoom(b) >= Z.k * 0.85) flyTo(b, Z.k, Z.k * 1.1); else goTema(); });
+    requestAnimationFrame(() => { cy.resize(); if (fitZoom(b) >= Z.k * 0.85) { const [lo, hi] = readable(ids, Z.k); flyTo(b, lo, hi); } else goTema(); });
   }
-  function clearFocus() { state.sel = null; state.km = null; update(); }
+  // "Les stort" on or off (the card of the chosen node over the whole window). An overlay: Back and Escape close it first.
+  function setLes(on) {
+    on = !!on && !!state.sel;
+    if (on === !!state.les) return;
+    state.les = on;
+    if (on) $('app').dataset.les = 'on'; else delete $('app').dataset.les;
+    if (!on && fullscreenOn()) toggleFullscreen();
+    renderPanel();
+    overlayChanged();
+    if (on) { const hd = panel.querySelector('h2'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); } }
+    else { const b = panel.querySelector('[data-les]'); if (b) b.focus({ preventScroll: true }); }
+    say(on ? 'Les stort er opna' : 'Tilbake til kartet');
+  }
+  // Real full screen, where the browser allows it (an iframe without allowfullscreen does not: then the button is not there)
+  const fullscreenOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const canFullscreen = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function toggleFullscreen() {
+    try {
+      if (fullscreenOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const el = document.documentElement; const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) { /* refused: the reading view is there anyway */ }
+  }
+  function clearFocus() { cardFrom = null; const had = state.sel || state.km; state.sel = null; state.km = null; update(); if (had) say('Valet fjerna'); }
 
   // Frame a set of nodes at a readable zoom
   function frame(eles) {
     eles = eles.nodes().not('.hide');
+    if (linjerOn()) { const first = eles.toArray().map((n) => n.id()).find(isStation); if (first) revealStation(first); return; }
     if (!eles.length) return;
     if (state.tema) { // the view is one picture: bring the nodes in at a readable zoom
       const bb = eles.boundingBox(), z = clamp(Math.min((cy.width() - 100) / (bb.x2 - bb.x1), (cy.height() - 100) / (bb.y2 - bb.y1)), cy.zoom() * 0.9, Math.max(cy.zoom(), 1.1));
       glide(z, { x: (bb.x1 + bb.x2) / 2, y: (bb.y1 + bb.y2) / 2 }, 320);
       return;
     }
-    const b = kartBox(eles.map((n) => n.id()));
-    if (b) flyTo(b, Z.k * 0.85, Z.k * 1.1);
+    const ids = eles.map((n) => n.id()), b = kartBox(ids);
+    if (b) { const [lo, hi] = readable(ids, Z.k * 0.85); flyTo(b, lo, hi); }
+  }
+  // The zoom range a flight may land in, so what it flies to can be read: with a level 2 node among the ids at least Detalj (their names are
+  // in from there), else at most where the level 2 boxes start to come in (Z.k * 1.03), so no empty boxes and no lit "Detalj"
+  function readable(ids, lo) {
+    if (!state.alt && ids.some((id) => LAYOUT.nodes[id] && LAYOUT.nodes[id].l === 2)) return [Z.d, Z.d * 1.1];
+    return [lo, Z.k * 1.03];
   }
 
   // A node that is chosen far out comes into view at Kart level; otherwise the map only pans when the node is near the edge
@@ -1828,7 +2432,7 @@
       const p = n.renderedPosition(), w = cy.width(), hh = cy.height(), m = 70;
       const out = p.x < m || p.y < m || p.x > w - m || p.y > hh - m;
       if (!state.tema && cy.zoom() < Z.k * 0.8) focusKartNode(n.id());
-      else if (out) cy.animate({ center: { eles: n } }, { duration: 200 });
+      else if (out) cy.animate({ center: { eles: n } }, { duration: reduceMotion() ? 0 : 200 });
     });
   }
 
@@ -1844,7 +2448,10 @@
     renderLevelButtons();
     renderHint();
     renderTemaBar();
+    renderChips();
+    renderLinjer(specs);
     if (HOST) hostNotify();
+    syncPlace();
     if (opts.refit && KART.level === 'tema' && !state.tema) fitKart(); // a change of the filters keeps your place unless the whole map is in view
     requestAnimationFrame(() => cy.resize());
     scheduleViewport();
@@ -1878,7 +2485,7 @@
       renderLevels(0, true);
     }
     $('posterTitle').textContent = `Fagkart ${lab(data.namn || '')} (${KODE})`.replace('  ', ' ');
-    $('posterNote').textContent = `Versjon ${data.versjon || '?'}. Pila går frå det du må kunne til det som byggjer på det. Raud stipla line: blir ofte forveksla.${hasFk && !state.showFk ? ' Utan forkunnskap.' : ''}`;
+    $('posterNote').textContent = `Versjon ${data.versjon || '?'}. Pila går frå det du må kunne til det som byggjer på det. Raud stipla line: blir ofte forveksla.${hasFk && !state.showFk ? ' Utan forkunnskap.' : ''}${state.kjerne ? ' Berre kjernen.' : ''}`;
     $('posterImg').src = uri;
     $('poster').classList.add('ready');
     return true;
@@ -1887,7 +2494,7 @@
   // ---------- Layer API ----------
   // What a layer gets as ctx in every hook: the map, helpers for the card and a few actions. Layers never see Cytoscape.
   const api = {
-    data, kode: KODE, nodes, byId, kmNodes, fagList, fagLabel, isFk, isKm, groupOf, lab, rich, h, dotFor, klyngeLabel, nodeLink, section, fold, TYPE_LABEL,
+    data, kode: KODE, nodes, byId, kmNodes, fagList, fagLabel, isFk, isKm, groupOf, lab, rich, h, dotFor, klyngeLabel, nodeLink, section, fold, TYPE_LABEL, say,
     clusters: () => activeClusters(), clusterNodes, clusterKm,
     graph, // graph.js over the edges of the map, with the implied edges while they are shown
     alg: { reach, topoOrder, prerequisiteChain, shortestPath, readyToLearn }, // the algorithms of graph.js
@@ -1899,11 +2506,13 @@
     layer: (id) => LAYERS.get(id), // another layer by id (null when it is not registered), for what it exposes beyond the hooks
     leaveRoom, // out of the room (state.rom): forgets it and opens the page again without ?rom=
     // HTML over the map that follows the nodes: the element to put it in, and where a node is on the screen now (hook viewport)
+    get pathChip() { return $('pathChip'); }, // the chip over the map for an active sti / løype (the layer stiar fills it)
     get stageLayer() { return $('stageLayer'); }, // beside #cy, kept over it; its children take pointer events, it does not
     nodeBox,
     update: (opts) => update(opts),
     rebuild: () => rebuild(),
     select: (id, opts) => select(id, opts),
+    copyLinkButton, // "Kopier lenkje hit" (teacher view): a button that copies the link to this place with ?vising=elev
     // ids of the real nodes that are not hidden, and an animated frame around some of them
     shownIds: () => realNodes().not('.hide').map((n) => n.id()),
     frame: (ids) => frame(cy.collection(ids.map((id) => cy.getElementById(id)))),
@@ -1917,6 +2526,7 @@
         ghostSharedList = null;
         cy.style(buildStyle());
         startLayerToolbar(l);
+        buildRail();
         update();
       }
       return l.id;
@@ -1925,14 +2535,21 @@
 
   // ---------- Init ----------
   function init() {
-    $('title').append(h('span', { class: 'mark' }, rich(data.namn || KODE)));
-    const plan = data.laereplan && data.laereplan !== KODE ? ` · ${data.laereplan}` : ''; // S2 · MAT04-02: show the curriculum code too when it is not the map code
+    if (HOST) $('app').dataset.host = '';
+    $('title').append(rich(data.namn || KODE)); // Fjord: the title stands alone, no mark behind it in an app
+    const plan = data.laereplan && data.laereplan !== KODE ? `, ${data.laereplan}` : ''; // S2, MAT04-02: the curriculum code too when it is not the map code (Fjord: no middle dot)
     $('meta').textContent = `${KODE}${plan}, versjon ${data.versjon || '?'}`;
-    $('moreVersjon').textContent = $('helpVersjon').textContent = `${KODE} · versjon ${data.versjon || '?'}`; // the brand meta is hidden on a phone
+    { // the help box: map version and viewer version (the build id as a tooltip); the brand meta is hidden on a phone
+      const full = (document.querySelector('meta[name="fagkart-visning"]') || {}).content || '';
+      const [vis, bygg] = full.split('+');
+      const el = $('helpVersjon');
+      el.textContent = `${KODE}, versjon ${data.versjon || '?'}` + (vis && vis !== '__VISNING__' ? `, visning ${vis}` : '');
+      if (bygg) el.title = `bygg ${bygg}`;
+    }
     document.title = `Fagkart ${lab(data.namn || '')} (${KODE})`.replace('  ', ' ');
     if (!hasKart) { // nothing to draw
       $('cy').append(h('p', { class: 'empty', style: 'padding:1.5rem' }, 'Dette kartet har ingen omgrep å teikne enno.'));
-      for (const id of ['levelBtns', 'modeSeg', 'moreBtn']) $(id).hidden = true;
+      for (const id of ['levelBtns', 'modeSeg', 'moreBtn', 'setBtn', 'skipLink']) $(id).hidden = true;
       document.documentElement.dataset.ready = '1';
       if (HOST) startHost();
       return;
@@ -1944,13 +2561,22 @@
     });
     for (const l of LAYERS.all()) if (l.init) l.init(api);
     window.__cy = cy; // handy for debugging and the screenshot script
-    window.__fk = { layers: LAYERS, state, CLUSTERS, metaCount, setShowFk, setTextSize, setShowAll, setStrek, setEv, select, goLevel, focusArea, areaAt, temaColor, preparePoster, Z, KART, openTema, leaveTema, TV, temaLayout,
+    window.__fk = { layers: LAYERS, state, frame: (ids) => frame(cy.collection(ids.map((id) => cy.getElementById(id)))), CLUSTERS, metaCount, setShowFk, setKjerne, setTextSize, setShowAll, setStrek, setEv, select, setLes, goLevel, focusArea, areaAt, temaColor, preparePoster, Z, KART, openTema, leaveTema, TV, temaLayout,
       get TM() { return TM; }, get LAYOUT() { return LAYOUT; }, get LAYOUT_FULL() { return LAYOUT_FULL; }, get LAYOUT_NOFK() { return LAYOUT_NOFK; } };
     rebuild();
 
     buildSidebar();
+    buildRail();
+    computeLinjer();
+    if (!LINJER) state.oversikt = 'kart';
+    const linBtn = document.querySelector('#levelBtns [data-level="linjer"]');
+    if (linBtn) linBtn.hidden = !LINJER; // host mode and a map without temaa have no line map
+    if (narrow()) qInput.placeholder = 'Søk'; // the search box is short on a phone
+    syncSurface();
 
+    let swallowTap = false;
     cy.on('tap', 'node', (e) => {
+      if (swallowTap) { swallowTap = false; return; }
       const t = e.target;
       if (t.hasClass('ghost')) return;
       const id = t.id();
@@ -1961,6 +2587,7 @@
     // a tap on a tema box (far out) or on the name of a tema (once it has opened) opens the tema view; anywhere else on the background clears the choice
     cy.on('tap', (e) => {
       if (e.target !== cy) return;
+      if (swallowTap) { swallowTap = false; return; }
       const cid = areaAt(e.position) || bandAt(e.position);
       if (cid) openTema(cid); else clearFocus();
     });
@@ -1979,6 +2606,10 @@
     $('swFk').addEventListener('change', (e) => setShowFk(e.target.checked));
     $('swAlt').checked = state.alt;
     $('swAlt').addEventListener('change', (e) => setShowAll(e.target.checked));
+    $('swKjerneRow').hidden = !hasL2;
+    $('swKjerne').checked = state.kjerne;
+    $('swKjerne').addEventListener('change', (e) => setKjerne(e.target.checked));
+    syncKjerne();
     $('modeSeg').hidden = HOST || ELEV_LINK; // the host picks the text field (fagkart:vising); the student link stays the student view
     document.querySelectorAll('#modeSeg button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode === 'elev')));
     $('evBtn').addEventListener('click', () => setEv(!state.ev));
@@ -1990,7 +2621,7 @@
     }
     const zoomBy = (k) => {
       cy.stop();
-      cy.animate({ zoom: { level: clamp(cy.zoom() * k, cy.minZoom(), cy.maxZoom()), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } } }, { duration: 200 });
+      cy.animate({ zoom: { level: clamp(cy.zoom() * k, cy.minZoom(), cy.maxZoom()), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } } }, { duration: reduceMotion() ? 0 : 200 });
     };
     $('zIn').addEventListener('click', () => zoomBy(1.3));
     $('zOut').addEventListener('click', () => zoomBy(1 / 1.3));
@@ -2006,27 +2637,77 @@
     });
     cy.on('zoom', scheduleLevels);
     cy.on('viewport', scheduleViewport); // a pan or a zoom, also while the map glides
-    $('moreBtn').addEventListener('click', () => setMore(!moreOpen()));
-    $('moreClose').addEventListener('click', () => { closeMore(); $('moreBtn').focus(); });
+    cy.on('viewport', scheduleLost);
+    $('homeBtn').addEventListener('click', showWhole);
+    $('moreBtn').addEventListener('click', () => toggleMore('val'));
+    $('setBtn').addEventListener('click', () => toggleMore('innstillingar'));
+    $('side').addEventListener('keydown', trapSheet);
+    // "Les stort" is a dialog over the page: Tab stays inside it
+    panel.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !state.les) return;
+      const els = [...panel.querySelectorAll('button, input, select, textarea, summary, a[href], [tabindex="-1"]')].filter((el) => !el.disabled && el.getClientRects().length && !inClosedDetails(el));
+      if (!els.length) return;
+      const k = els.indexOf(document.activeElement), last = els.length - 1;
+      if (e.shiftKey && k <= 0) { e.preventDefault(); els[last].focus(); }
+      else if (!e.shiftKey && (k === -1 || k === last)) { e.preventDefault(); els[0].focus(); }
+    });
+    // the first link of the page: straight to the list of everything (a text way into the map for a keyboard or a screen reader)
+    $('skipLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      setMore(true, docked() ? { sec: 'allSec' } : 'val');
+      const sec = $('allQ').closest('details');
+      if (sec) sec.open = true;
+      $('allQ').focus({ preventScroll: true });
+    });
+    $('moreClose').addEventListener('click', () => { const o = openerOf(); closeMore(); o.focus(); });
     $('backdrop').addEventListener('click', closeMore);
     // a click outside the drop-down closes it (the search box and the map count as outside)
-    document.addEventListener('pointerdown', (e) => { if (moreOpen() && !narrow() && !e.target.closest('#side, #moreBtn')) closeMore(); });
+    // the drop-down of host mode closes on a press outside it; the panel beside the map stays
+    // (a press on the map that closes it is not also a tap on the map: swallowTap)
+    document.addEventListener('pointerdown', (e) => {
+      if (!moreOpen() || narrow() || !HOST || e.target.closest('#side, #moreBtn, #setBtn, #layerBtns')) return;
+      closeMore();
+      if (e.target.closest('#cy')) { swallowTap = true; setTimeout(() => { swallowTap = false; }, 1500); }
+    });
     // the "?" in the corner of the map: what the arrows mean, and a line about the level you are at
     $('helpBtn').addEventListener('click', () => setHelp($('helpBox').hidden));
-    // "Kva er nytt" in the strip for a newer version (oppdatering.js) reloads the page and leaves this mark: the help box is open on the new page
-    try { if (sessionStorage.getItem('fagkart.nytt') === '1') { sessionStorage.removeItem('fagkart.nytt'); renderNytt(); setHelp(true); $('helpBox').scrollTop = Math.max(0, $('nytt').offsetTop - 8); } } catch (e) { /* storage blocked: the box stays closed */ }
+    $('helpClose').addEventListener('click', () => setHelp(false, true));
+    if (!HOST) { // "Kopier elevlenkje" in the help box of the teacher: the same code as "Kopier lenkje hit", with its own marks for the tests
+      const kb = copyLinkButton('Kopier elevlenkje');
+      kb.querySelector('[data-kopier-lenkje]').setAttribute('data-elevlenkje', '');
+      kb.querySelector('[data-kopier-lenkje]').removeAttribute('data-kopier-lenkje');
+      kb.querySelector('[data-kopi-status]').removeAttribute('data-kopi-status');
+      $('helpElevLenkje').append(kb);
+    }
+    // a tap outside the help box closes it, as for "Fleire val" ("?" itself toggles it)
+    document.addEventListener('pointerdown', (e) => { if (!$('helpBox').hidden && !e.target.closest('#helpBox, #helpBtn')) setHelp(false); });
+    // "Kva er nytt" in the strip for a newer version (oppdatering.js) reloads the page and leaves this mark: the help box is open on the new page, at the log
+    try {
+      if (sessionStorage.getItem('fagkart.nytt') === '1') {
+        sessionStorage.removeItem('fagkart.nytt'); renderNytt(); setHelp(true);
+        $('nyttBox').open = true;
+        $('helpBox').scrollTop = Math.max(0, $('nyttBox').offsetTop - 8);
+      }
+    } catch (e) { /* storage blocked: the box stays closed */ }
     $('focusChipClear').addEventListener('click', clearFocus);
+    for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (state.les) renderPanel(); });
     $('temaBack').addEventListener('click', () => leaveTema());
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || document.activeElement === qInput) return;
-      if (moreOpen()) { closeMore(); $('moreBtn').focus(); return; }
-      if (!$('helpBox').hidden) { $('helpBox').hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false'); return; }
+      if (e.key !== 'Escape') return;
+      if (state.les) { setLes(false); return; } // "Les stort" first: it covers everything
+      if (moreOpen() && (!docked() || $('side').contains(document.activeElement))) { const o = openerOf(); closeMore(); o.focus(); return; } // the panel beside the map is no overlay: Escape closes it from inside it only
+      if (!$('helpBox').hidden) { setHelp(false, true); return; }
+      const SL = LAYERS.get('stiar');
+      if (!state.sel && !state.km && SL && SL.hasPath && SL.hasPath()) { SL.clearPath(api); return; } // no card: Escape takes the sti / løype away first
       if (state.tema && !state.sel && !state.km) { leaveTema(); return; } // nothing chosen: Escape goes back to all the temaa
+      const back = cardFrom, inCard = panel.contains(document.activeElement) || document.activeElement === document.body;
+      cardFrom = null;
       clearFocus();
+      if (back && back.isConnected && inCard) back.focus({ preventScroll: true }); // the focus goes back to where the card was opened from
     });
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const restyle = () => { cy.style(buildStyle()); renderLevels(0, true); renderTemaBar(); };
+    const restyle = () => { cy.style(buildStyle()); renderLevels(0, true); renderTemaBar(); if (LINJER) { LINJER.key = ''; update(); } }; // the line map takes the colours of the theme in again
     if (mq.addEventListener) mq.addEventListener('change', restyle);
     // the box sizes depend on the screen width (the narrow layout), so take them in again when the breakpoint is crossed
     const nq = window.matchMedia('(max-width: 1000px)');
@@ -2042,13 +2723,20 @@
       fitKart();
     });
 
-    let first = true;
+    let first = true, panelWas = $('app').dataset.panel;
     new ResizeObserver(() => {
       if (!$('cy').clientWidth) return;
       cy.resize();
+      const byCard = $('app').dataset.panel !== panelWas; // the card opened or closed (it takes a column or a row of the stage)
+      panelWas = $('app').dataset.panel;
       if (first) { first = false; fitKart(); }
-      else if (state.tema) { if (Math.abs(cy.zoom() - TV.z) < 0.002) { fitTemaView(); if (state.sel) revealNode(state.sel); } } // the view was whole: fit it again
+      else if (state.tema) {
+        if (byCard) { if (state.sel) revealNode(state.sel); } // the view stands still: only the chosen node is brought in beside the card
+        else if (Math.abs(cy.zoom() - TV.z) < 0.002) { fitTemaView(); if (state.sel) revealNode(state.sel); } // a new window size, the view was whole: fit it again
+      }
       else if (KART.level === 'tema' && Math.abs(cy.zoom() - Z.t) < 0.002) fitKart(); // the stage changed size while the whole map was in view: fit it again
+      else if (!tween) keepAnchors(); // the anchors follow the stage, and the view stays where it is
+      checkLost();
     }).observe($('cy'));
 
     if (ROOM.unknown != null) showRoomUnknown(ROOM.unknown);
@@ -2061,12 +2749,123 @@
     else selectFromLink();
   }
 
-  // ?node=<id> in the link (the page of innspel/ links a comment this way): that node is chosen and centred once the page has settled (after the first
-  // fit of the map, which would otherwise move it again). A level 2 node opens its tema, as for the host. An unknown or hidden id does nothing. Never in host mode.
+  // ---------- Place: history and URL ----------
+  // The place is { tema, node, loeype } (node: the chosen node or goal). It is written to the URL as ?tema= ?node= ?loeype= (never marks or other
+  // student data) and to history, so Back closes one step at a time: the card, the løype, the tema, and only then leaves the page.
+  // An entry's state is { fk: 1, place, prev } where prev is the key of the place before it: a change back to prev is history.back().
+  const placeKey = (p) => [p.tema, p.node, p.loeype].map((v) => v || '').join('|');
+  const placeNow = () => { const s = LAYERS.get('stiar'); return { tema: state.tema || null, node: state.sel || state.km || null, loeype: s && s.loeype ? s.loeype() : null }; };
+  function placeUrl(p) {
+    const u = new URL(location.href);
+    for (const [k, v] of [['tema', p.tema], ['node', p.node], ['loeype', p.loeype]]) { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); }
+    return u.href;
+  }
+  function placeFromUrl() {
+    const q = new URLSearchParams(location.search), get = (k) => (q.get(k) || '').trim() || null;
+    return { tema: get('tema'), node: get('node'), loeype: get('loeype') };
+  }
+  let curPlace = null, applyingPlace = false, ignorePops = 0, overlayEntry = false, syncLater = false;
+  const writeEntry = (push, st, p) => { try { history[push ? 'pushState' : 'replaceState']({ fk: 1, ...st }, '', placeUrl(p)); } catch (e) { /* no history access: the page works without */ } };
+  function syncPlace() {
+    if (HOST || !started || applyingPlace || !curPlace) return;
+    // a step back is on its way (history.back() is asynchronous): a new entry now would land under it, so wait for it (popstate)
+    if (ignorePops > 0) { syncLater = true; return; }
+    const p = placeNow(), k = placeKey(p), ck = placeKey(curPlace), st = history.state || {};
+    if (k === ck) return;
+    const prev = st.prev == null ? null : st.prev;
+    const wasOverlay = overlayEntry;
+    overlayEntry = false;
+    curPlace = p;
+    if (wasOverlay) { writeEntry(false, { place: p, prev }, p); return; } // the entry of an open "Fleire val" / help box becomes the entry of the new place
+    if (st.fk && prev === k) { ignorePops++; history.back(); return; } // back to the place before: that is one step back
+    const was = placeKeyOf(ck), sameCard = (was.tema === (p.tema || '') && was.loeype === (p.loeype || ''));
+    // another node in the same card, or the card closed: the same entry
+    if (sameCard && was.node) { writeEntry(false, { place: p, prev }, p); return; }
+    writeEntry(true, { place: p, prev: ck }, p);
+  }
+  const placeKeyOf = (k) => { const [tema, node, loeype] = k.split('|'); return { tema, node, loeype }; };
+  // "Fleire val" and the help box get an entry of their own, so Back closes them before anything else
+  function overlayChanged() {
+    if (HOST || !started || applyingPlace || !curPlace) return;
+    const any = (moreOpen() && !docked()) || !$('helpBox').hidden || !!state.les; // the panel beside the map is a tool, not an overlay: no entry of its own
+    if (any && !overlayEntry) { overlayEntry = true; writeEntry(true, { place: curPlace, prev: placeKey(curPlace), overlay: 1 }, curPlace); }
+    else if (!any && overlayEntry) { overlayEntry = false; if (history.state && history.state.overlay) { ignorePops++; history.back(); } }
+  }
+  // Take the map to a place: tema, then løype, then card. boot: the first load (a node with no tema may be a level 2 node: as for the host)
+  async function applyPlace(p, boot) {
+    applyingPlace = true;
+    try {
+      const L = LAYERS.get('stiar');
+      if (L && L.setLoeype && (L.loeype() || null) !== (p.loeype || null)) L.setLoeype(api, p.loeype);
+      if ((state.tema || null) !== (p.tema || null)) {
+        if (p.tema) await openTema(p.tema, { sel: p.node });
+        else { state.sel = null; state.km = null; await leaveTema(); }
+      }
+      if (p.node) {
+        if (state.sel !== p.node && state.km !== p.node) { if (boot && !p.tema) hostSelect(p.node); else select(p.node, { center: true }); }
+      } else if (state.sel || state.km) clearFocus();
+      if (L && p.loeype && !p.node && L.firstStep) { const id = L.firstStep(api); if (id) select(id, { center: true }); }
+    } finally {
+      applyingPlace = false;
+      curPlace = placeNow();
+      const st = history.state || {};
+      writeEntry(false, { place: curPlace, prev: boot ? null : (st.prev == null ? null : st.prev) }, curPlace);
+    }
+  }
+  function initPlace() {
+    if (HOST) return;
+    curPlace = placeNow();
+    writeEntry(false, { place: curPlace, prev: null }, placeFromUrl()); // an empty history.state at the first load; the URL stays until the place is taken in
+    window.addEventListener('popstate', (e) => {
+      if (ignorePops > 0) { ignorePops--; if (!ignorePops && syncLater) { syncLater = false; syncPlace(); } return; }
+      if (overlayEntry || (moreOpen() && !docked()) || !$('helpBox').hidden || state.les) { // the overlays first: Back closes them
+        overlayEntry = false;
+        if (state.les) setLes(false);
+        if (moreOpen() && !docked()) setMore(false);
+        if (!$('helpBox').hidden) setHelp(false);
+        return;
+      }
+      const target = e.state && e.state.fk ? e.state.place : placeFromUrl();
+      applyPlace(target, false);
+    });
+  }
+
+  // ?tema=, ?loeype= and ?node=<id> in the link (the page of innspel/ links a comment with ?node=): that place is taken once the page has settled
+  // (after the first fit of the map, which would otherwise move it again). A level 2 node opens its tema, as for the host. An unknown or hidden id does nothing.
+  // Never in host mode. Afterwards the URL says where the map really is.
   function selectFromLink() {
-    let id = null;
-    try { const q = new URLSearchParams(location.search).get('node'); id = q != null && q.trim() ? q.trim() : null; } catch (e) { /* no query */ }
-    if (id) requestAnimationFrame(() => requestAnimationFrame(() => hostSelect(id)));
+    initPlace();
+    if (HOST) return;
+    const p = placeFromUrl();
+    const L = LAYERS.get('stiar');
+    if (p.tema && !CLUSTERS.includes(p.tema)) p.tema = null;
+    if (p.loeype && !(L && L.hasLoeype && L.hasLoeype(api, p.loeype))) p.loeype = null;
+    // a level 2 node hidden by "Berre kjernen" from an earlier visit is let in (a comment links it); not when the link itself asks for the core
+    const want = p.node && byId.get(p.node);
+    if (want && state.kjerne && !visNode(want) && !/[?&]kjerne=/.test(location.search)) setKjerne(false, false);
+    if (p.node && !(byId.get(p.node) && visNode(byId.get(p.node)))) p.node = null;
+    const go = () => applyPlace(p, true);
+    requestAnimationFrame(() => requestAnimationFrame(go));
+  }
+
+  // "Kopier lenkje hit": the link to this place with the student view, for the teacher to share. No marks are in it.
+  function copyLinkButton(label) {
+    const note = h('span', { class: 'note', role: 'status', 'data-kopi-status': '' });
+    const btn = h('button', { type: 'button', class: 'btn small', 'data-kopier-lenkje': '' }, label || 'Kopier lenkje hit');
+    btn.addEventListener('click', async () => {
+      const u = new URL(placeUrl(placeNow()));
+      u.searchParams.set('vising', 'elev');
+      u.searchParams.delete('namn');
+      const text = u.href;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const ta = h('input', { type: 'text', readonly: '', value: text, class: 'kopi-felt', 'aria-label': 'Lenkje å kopiere' }); // no clipboard access: a selected field to copy by hand
+        btn.after(ta); ta.focus(); ta.select();
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      }
+      note.textContent = ok ? 'Lenkja er kopiert. Elevane ser ikkje markeringane dine.' : 'Kopier lenkja i feltet.';
+    });
+    return h('div', { class: 'kopi' }, btn, note);
   }
 
   // ?rom= with an id the map has no room for: a line over the map until it is closed
@@ -2128,7 +2927,7 @@
 
   // Start once the layer scripts after this one have run (DOMContentLoaded) and the fonts are loaded
   function start() {
-    const fontLoads = ['600 14px "Source Sans 3"', '400 14px "Source Sans 3"', '600 14px "Space Grotesk"', '700 14px "JetBrains Mono"', '500 12px "JetBrains Mono"']
+    const fontLoads = ['600 14px "Inter"', '400 14px "Inter"', '700 14px "Figtree"', '700 14px "IBM Plex Mono"', '500 12px "IBM Plex Mono"']
       .map((f) => (document.fonts ? document.fonts.load(f) : Promise.resolve()));
     const fonts = Promise.race([Promise.all(fontLoads), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
     // the list of rooms (only when a room is asked for) is fetched while the fonts load; it never holds the page back for more than its timeout
