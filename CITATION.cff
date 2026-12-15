@@ -1,18 +1,17 @@
 cff-version: 1.2.0
 message: "Om du brukar fagkartet i undervising eller skriv om det, siter det slik."
-title: "Fagkart: Matematikk S2"
+title: "Fagkart: Matematikk S2 og Geofag 1"
 type: dataset
-version: "2026.3"
-date-released: 2026-10-29
+version: "S2 2026.3, GEO1 2026.1"
+date-released: 2026-12-15
 authors:
   - family-names: Ottestad
     given-names: "Torodd F."
 license: CC-BY-4.0
 repository-code: "https://github.com/lektorodd/fagkart"
 url: "https://fagkart.lektorodd.no/"
-abstract: "Interaktivt fagkart over læreplanen i matematikk S2: kompetansemål, omgrep, metodar og forkunnskapar, og korleis dei heng saman."
+abstract: "Interaktive fagkart over læreplanane i Matematikk S2 (MAT04-02), Geofag 1 (GFG01-03): kompetansemål, omgrep, metodar og forkunnskapar, og korleis dei heng saman."
 keywords:
   - fagkart
   - læreplan
-  - matematikk
   - concept map
