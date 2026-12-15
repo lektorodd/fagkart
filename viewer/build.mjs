@@ -256,7 +256,7 @@ for (const p of inputs) built.push(await buildOne(p));
 // with a card, the picture of the map named in HERO, the links to the open repository and the blog post, and the way to cite a map. The other maps are built
 // all the same into dist/ and privat/, never into publiser/. Written twice: dist/index.html (flat, for local use, links <KODE>.html) and publiser/index.html (as hosted, links <sti>/).
 fs.copyFileSync(path.join(here, 'src', 'sw.js'), path.join(distDir, 'sw.js'));
-const HERO = { kode: 'S2', file: 's2-oversikt.webp', alt: 'Matematikk S2 som tema: ein boks per tema, som Integrasjon og Funksjonsanalyse, med piler som viser kva som byggjer på kva.' };
+const HERO = { kode: 'S2', file: 's2-oversikt.webp', alt: 'Matematikk S2 i Linjer: kvart tema, som Integrasjon og Funksjonsanalyse, er ei line med omgrepa og metodane som stasjonar i den rekkjefølgja dei byggjer på kvarandre.' };
 const listed = built.filter((b) => b.published);
 for (const c of offentlege || []) if (!built.some((b) => b.code.toLowerCase() === c.toLowerCase())) console.warn(`publisering.json: "${c}" i "offentlege" er ikkje blant karta som blei bygde`);
 function landingPage(hrefOf) {
