@@ -2,7 +2,7 @@
 
 Interaktive fagkart over læreplanar: kompetansemåla, omgrepa, metodane og forklaringane, forkunnskapane faget byggjer på, og korleis alt heng saman. Elevar kan sjå kva dei bør ta att og kva som er neste steg. Lærarar kan bruke karta til å planleggje.
 
-![Oversikt over Matematikk S2: tema som boksar med piler mellom seg](bilete/s2-oversikt.png)
+![Matematikk S2 i Linjer: kvart tema er ei line med omgrepa og metodane som stasjonar](bilete/s2-oversikt.png)
 
 Karta er utkast. Dei er laga med KI-hjelp og kan ha faglege feil. Fann du ein, [opprett eit Issue](https://github.com/lektorodd/fagkart/issues).
 
