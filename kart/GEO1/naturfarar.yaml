@@ -1,0 +1,445 @@
+klynge: naturfarar
+namn: Naturfarar
+nodar:
+
+  - id: fare-og-risiko
+    type: omgrep
+    nivaa: 1
+    namn: Fare, risiko, eksponering og sårbarheit
+    sfaerar: []
+    km: [km10]
+    kjerneelement: [mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Fare er sannsynet for at ei skadeleg hending skjer på ein stad i eit gitt tidsrom. Eksponering er kven og kva som
+      er der hendinga kan kome: folk, hus, vegar og straumliner. Sårbarheit er kor dårleg det som er der, toler
+      hendinga. Risiko er kva hendinga kan føre til av skade og tap, og kor sannsynleg det er, og han avheng av alle dei
+      tre andre. Same fjellparti gir stor risiko over ei bygd og liten risiko over ei tom li.
+    tekst_elev: >-
+      Fare er kor sannsynleg ei skadeleg hending er. Risiko er kva ho kan føre til av skade og tap, og kor sannsynleg det er. Risikoen blir større når fleire
+      er i vegen (eksponering) og når det som er i vegen toler lite (sårbarheit).
+    doeme: >-
+      Faren for steinsprang i ei bratt fjellside kan vere $1/1000$ per år. Er det ingen hus under, er risikoen liten.
+      Same fjellskred over ei bygd gir stor risiko. Folk som er varsla og har kome seg unna, er ikkje sårbare.
+    misoppfatning: >-
+      At fare og risiko er det same. Faren kan vere lik medan risikoen er svært ulik, alt etter kva og kven som er i
+      vegen.
+    djupn:
+      - >-
+        Bruk Loen til å forklare korleis risikoen kan endre seg sjølv om fjellet er det same.
+      - >-
+        Drøft styrkar og svakheiter med ei risikomatrise.
+    byggjer_paa: [varsle-jordskjelv, flaum-gjentaksintervall]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: naturfarar-i-noreg
+    type: forklaring
+    nivaa: 1
+    namn: Naturfarane i Noreg
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km10]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Naturfarane i Noreg kjem mest frå vatn og tyngdekraft. Skred og flaum er dei som oftast gjer skade. I tillegg
+      kjem stormflo, jordskjelv, tsunamiar frå skred i fjordar og under vatn, og oske frå vulkanutbrot på Island.
+      Jordskjelv og vulkanar er sjeldne her, men dei har store følgjer når dei kjem. Blant dei verste naturkatastrofane i Noreg
+      på 1900-talet var flodbølgjer frå fjellskred i Loen (1905 og 1936) og Tafjord (1934).
+    tekst_elev: >-
+      I Noreg er det skred og flaum som oftast gjer skade. I tillegg kjem stormflo, sjeldne jordskjelv, flodbølgjer frå
+      skred og oske frå Island. Fjordane gjer at flodbølgjer frå fjellskred kan nå langt.
+    doeme: >-
+      Ekstremvêret Hans i august 2023 gav flaum og fleire hundre jord- og flaumskred, og naturskadeordninga fekk 2437
+      saker. I Tafjord i 1934 rasa 2–3 millionar $\text{m}^3$ fjell ut i fjorden, og 40 menneske døydde.
+    misoppfatning: >-
+      At tsunamiar berre kjem frå jordskjelv. I Noreg har flodbølgjene kome frå skred. Skred og flaum gjer skade kvart år,
+      og jordskjelv og vulkanutbrot er sjeldne, men ikkje utelukka.
+    djupn:
+      - >-
+        Drøft kva klimaendringane gjer med naturfarane i Noreg. Kva er sikkert, og kva er usikkert?
+    byggjer_paa: [fare-og-risiko]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+    # Jordskjelv og vulkanar er forklarte i andre klynger; ikkje byggjer_paa dit fordi noden berre oppsummerer.
+
+  - id: tryggleiksklassar
+    type: omgrep
+    nivaa: 1
+    namn: Tryggleiksklassar i byggteknisk forskrift
+    sfaerar: []
+    km: [km10]
+    kjerneelement: [mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Byggteknisk forskrift (TEK17) seier kor stort det årlege sannsynet for skred eller flaum kan vere på ei tomt, og
+      kravet blir strengare jo større følgjene er. Kvar type bygg høyrer til ein tryggleiksklasse: S1 til S3 for skred
+      og F1 til F3 for flaum. Ein skule står i S3 og kan ikkje liggje der det går skred oftare enn kvart 5000. år, medan
+      ein garasje i S1 toler eitt skred kvart hundrande år. Det gjer at noko risiko er att (restrisiko). Trygt nok er eit
+      val samfunnet har gjort, ikkje eit naturfakta. For store fjellparti kan overvaking og varsling erstatte kravet om
+      lågt sannsyn.
+    tekst_elev: >-
+      Tryggleiksklassane seier kor stort sannsyn for skred eller flaum ei tomt får ha. Jo fleire som blir råka, jo
+      strengare krav. Difor er kravet strengare for ein skule enn for ein garasje.
+    doeme: >-
+      Garasje (S1): $1/100$ per år. Bustad (S2): $1/1000$. Skule (S3): $1/5000$. For flaum er F1 20-årsflaum, F2
+      200-årsflaum og F3 1000-årsflaum. Sjukehus er F3.
+    misoppfatning: >-
+      At eit bygg i ein tryggleiksklasse er heilt trygt. Ein bustad i S2 kan få skred sjølv om sannsynet er lite.
+    byggjer_paa: [fare-og-risiko, flaum-gjentaksintervall]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: aktsemdkart
+    type: representasjon
+    nivaa: 1
+    namn: Aktsemdkart og faresonekart
+    sfaerar: []
+    km: [km10, km11]
+    kjerneelement: [mennesket, modellering]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Eit aktsemdkart er eit grovt kart som dekkjer heile landet. Det er laga med datamaskin ut frå terrenget, utan
+      feltarbeid, og viser kvar det kan vere fare, men ikkje kor sannsynleg han er. Eit faresonekart viser kvar det
+      årlege sannsynet for skred eller flaum er større enn grensene i tryggleiksklassane, og er resultatet av ei
+      fareutgreiing der fagfolk har vore i terrenget. Ein stad innanfor aktsemdkartet er ikkje sikkert farleg, men
+      nokon må sjå nærare etter før ein byggjer. Ligg tomta utanfor aktsemdkartet for flaum, er ho normalt ikkje flaumutsett (F1 og F2). Men området kan vere
+      ukartlagt, kartet kan mangle for små bekkar og tek ikkje med lokale tilhøve som bruer, og det gjeld ikkje F3.
+    tekst_elev: >-
+      Aktsemdkart viser kvar du bør passe på. Faresonekart viser kvar sannsynet er større enn kravet. Der det ikkje er
+      markert noko, er det normalt ikkje fare, men sjekk at staden er kartlagd. For små bekkar og for sjukehus held ikkje
+      aktsemdkartet.
+    doeme: >-
+      Aktsemdkartet for skred rundt Løvstakken i Bergen viser raudbrune flater for steinsprang under dei bratte sidene og
+      lilla flater for jord- og flaumskred. Kartet viser kvar ein må sjå nærare etter, ikkje kor sannsynleg eit skred er.
+    misoppfatning: >-
+      At aktsemdkartet åleine svarar på om ein stad er trygg. Utanfor er det normalt ikkje fare, men staden kan vere ukartlagd
+      eller ligge ved ein liten bekk. Og at ein stad innanfor er farleg: det tyder berre at nokon må sjå nærare etter.
+    djupn:
+      - >-
+        Kvifor er eit tomt aktsemdkart ikkje det same som at staden er trygg?
+      - >-
+        Drøft kva som kan gjere eit faresonekart feil, og korleis metoden prøver å hindre det.
+    byggjer_paa: [lausmassekartet, tryggleiksklassar, kartlag-vektor-raster]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: redusere-risiko
+    type: forklaring
+    nivaa: 1
+    namn: Fire måtar å redusere risiko på
+    sfaerar: []
+    km: [km10]
+    kjerneelement: [mennesket]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Samfunnet kan redusere risiko på fire måtar, og kvar verkar på ulik del av risikoen. Å unngå (ikkje byggje der
+      faren er for stor, i arealplanen) minkar eksponeringa. Å sikre (vollar, murar, nett, flaumvern, drenering) minkar
+      faren eller sårbarheita. Å varsle og evakuere minkar eksponeringa der og då, men ikkje faren. Å dele tapet
+      (forsikring og naturskadeordninga) minkar ikkje skaden, men følgjene for den enkelte. Samfunnet brukar mykje meir
+      på å rette opp skadar enn på å førebyggje dei.
+    tekst_elev: >-
+      Ein kan unngå faren, sikre mot han, varsle og evakuere, eller dele tapet. Unngå og evakuere minkar kor mange som
+      er i vegen. Sikring minkar faren. Forsikring hjelper den som blir råka.
+    doeme: >-
+      Å sikre alle utsette bygg i Noreg mot flaum, erosjon og skred til same nivå som krava til nye bygg ville koste om
+      lag 85 milliardar kroner. Fjellpartiet Åknes blir overvaka, så folk kan bu i Geiranger og Hellesylt og kome seg
+      unna før eit skred.
+    misoppfatning: >-
+      At varsling og evakuering minkar faren. Fjellet rasar likevel, men færre er i vegen.
+    byggjer_paa: [fare-og-risiko]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: skredtypar
+    type: omgrep
+    nivaa: 1
+    namn: Skredtypar
+    sfaerar: [geosfaeren, kryosfaeren]
+    km: [km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Eit skred er masse som rører seg ned ei skråning fordi tyngdekrafta drar. NVE deler skreda i tre hovudgrupper
+      etter materialet. Frå fjell: steinsprang (éi eller nokre få blokker), steinskred (mange blokker) og fjellskred
+      (over $100\,000\ \text{m}^3$). I lausmassar: jordskred, flaumskred og kvikkleireskred. I snø: laussnøskred,
+      flakskred og sørpeskred. Typane skil seg på storleik, korleis massen rører seg, og kva han er laga av.
+    tekst_elev: >-
+      Skred er masse som glir eller fell ned ei skråning. Tre grupper: skred frå fjell (steinsprang, fjellskred),
+      skred i lausmassar (jordskred, flaumskred, kvikkleireskred) og snøskred (flakskred, sørpeskred).
+    doeme: >-
+      Eit flaumskred går langs eit bekkeløp og legg att ei vifte med vollar der bekken flatar ut. Eit jordskred startar i
+      eitt punkt i ei bratt li og breier seg ut som ein trekant.
+    misoppfatning: >-
+      At skred berre kjem når bakken er gjennomvåt. I Jølster i 2019 gjekk det skred etter eit kraftig regnvêr på jord
+      som ikkje var vassmetta.
+    djupn:
+      - >-
+        Forklar kvifor fjellskred kan overvakast, og korleis det blir gjort.
+      - >-
+        Bruk Veslemannen til å forklare kva eit raudt farenivå tyder.
+    byggjer_paa: [strukturar-i-landskapet, sediment-lausmasse-bergart]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: stabilitet-skraaning
+    type: forklaring
+    nivaa: 1
+    namn: Kvifor glir ei skråning?
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km10]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Tyngdekrafta på ein blokk på ei skråning har ein del som drar langs flata og ein del som presser mot ho.
+      Pressinga gir friksjon. Sikkerheitsfaktoren er forholdet mellom kreftene som held og kreftene som drar, og
+      skråninga glir når han blir under 1. Vatn i porene mellom korna gir poretrykk som ber ein del av vekta, så korna
+      pressast mindre mot kvarandre og friksjonen minkar. Vatnet «smører» ikkje, og det gjer ikkje jorda mykje tyngre.
+      Det gjer at skråningar mellom om lag 20° og 35° er betinga stabile: dei står tørre og kan gli vassmetta. Utløysarar
+      er regn og snøsmelting, frost og tining, erosjon i foten og menneskelege inngrep.
+    tekst_elev: >-
+      Ei skråning glir når kreftene som drar, blir større enn friksjonen. Vatn i bakken pressar korna frå kvarandre og
+      minkar friksjonen. Regn eller snøsmelting kan difor løyse ut eit jordskred.
+    doeme: >-
+      Ein lausmasse med friksjonsvinkel $35^\circ$ står opp til $35^\circ$ når han er tørr. Når han er vassmetta, kan han
+      byrje å gli ved om lag $19^\circ$. Same skråning kan vere trygg i juli og farleg i oktober.
+    misoppfatning: >-
+      At vatnet «smør» glideflata eller gjer jorda mykje tyngre. Vatnet lettar korna frå kvarandre, så dei held
+      dårlegare. Og at ei skråning som har stått i hundre år er trygg: ho kan vere betinga stabil.
+    djupn:
+      - >-
+        Drøft korleis menneske kan gjere skred meir eller mindre sannsynlege.
+    byggjer_paa: [grunnvatn-akvifer, trykk]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: kvikkleireskred
+    type: forklaring
+    nivaa: 1
+    namn: Kvikkleireskred
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Kvikkleire er marin leire der saltet er vaska ut. Ho er fast til ho blir overbelasta, då kollapsar strukturen og
+      leira blir flytande. Eit lite skred i ei bratt skråning kan ta med seg leira bak, bit for bit, og bli eit
+      områdeskred som går i nesten flatt terreng. Utløysarar er erosjon i bekkar og elvar, eller menneske som grev i
+      foten eller fyller på toppen. Sikring: avlaste toppen, motfylle i foten og erosjonssikre bekken eller elva.
+    tekst_elev: >-
+      Kvikkleire er fast til ho blir overbelasta, då blir ho flytande. Eit lite skred kan dra med seg leira bak og bli
+      eit stort skred, òg i nesten flatt terreng. Ofte startar det med erosjon i foten.
+    doeme: >-
+      I Gjerdrum 30. desember 2020 rasa 1,35 millionar $\text{m}^3$ ut, leira rann 2 km, og 11 menneske døydde. Ein bekk hadde
+      grave i foten av ei skråning som alt var lite stabil, og den våte hausten gjorde at ho ikkje heldt.
+    misoppfatning: >-
+      At skred berre kjem i bratt terreng. Eit kvikkleireskred kan gå i nesten flatt terreng, fordi leira bak blir
+      flytande.
+    byggjer_paa: [marin-leire-kvikkleire, stabilitet-skraaning, skredtypar]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: fareutgreiing
+    type: omgrep
+    nivaa: 1
+    namn: Skredfare- og flaumfareutgreiing
+    sfaerar: []
+    km: [km11]
+    kjerneelement: [modellering, mennesket, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ei skredfareutgreiing og ei flaumfareutgreiing er vurderingar av den reelle faren i eit område. Dei skal svare på
+      eitt spørsmål: oppfyller tomta kravet i byggteknisk forskrift for tryggleiksklassen til bygget? Svaret er eit
+      faresonekart, eller ei avklaring for ei enkelt tomt. Bestillaren (den som skal byggje, eller kommunen) avgrensar
+      området og seier kva tryggleiksklasse bygget høyrer til. Kommunen avgjer klassen. Den utførande, ein fagkunnig, samlar grunnlaget, går i
+      felt, vurderer faren og skriv rapporten. Ein annan fagperson les gjennom, og i S3 kvalitetssikrar eit anna firma.
+      Utgreiingane blir meldte inn til NVE.
+    tekst_elev: >-
+      Ei fareutgreiing svarar på om ei tomt oppfyller kravet til tryggleiksklassen. Den som skal byggje bestiller, ein
+      fagkunnig går i felt og rekner, og ein annan les gjennom. Svaret er eit faresonekart.
+    doeme: >-
+      Ein familie har kjøpt ei tomt under ei bratt li, og kommunen seier at ho ligg i eit aktsemdområde for skred.
+      Faren må utgreiast før dei får byggje.
+    misoppfatning: >-
+      At eit faresonekart er nøyaktig fordi linene er skarpe. Bak linene ligg mykje fagleg skjønn, og to fagfolk kan
+      kome til litt ulike soner.
+    djupn:
+      - >-
+        Drøft kvifor sannsynet for skred ikkje kan reknast ut matematisk, og kva ein gjer i staden.
+    byggjer_paa: [aktsemdkart, tryggleiksklassar]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: skredfare-steg
+    type: prosedyre
+    nivaa: 1
+    namn: Skredfare for ei tomt, steg for steg
+    sfaerar: [geosfaeren]
+    km: [km11]
+    kjerneelement: [modellering, feltarbeid]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Etter at grunnlaget er samla og feltarbeidet er gjort, blir kvar skredtype vurdert for seg i fire steg. (1) Er
+      skredtypen aktuell? Hellinga er første filter, til dømes steinsprang over $45^\circ$, jordskred over $20^\circ$
+      og flaumskred over $15^\circ$. (2) Kvar er lausneområdet, og kor sannsynleg er det at noko losnar? (3) Kor
+      langt når skredet, altså utløpet? (4) Faresoner: sannsynet for at noko losnar og for at det når fram blir sett
+      saman, og ein teiknar grensene for $1/100$, $1/1000$ og $1/5000$. Samla fare for ei tomt er summen av sannsyna
+      frå skredtypane, så lenge dei er små. Den skredtypen som bidreg mest, er den dimensjonerande, og han skal stå på
+      kartet. Det nominelle sannsynet kan ikkje reknast ut matematisk, men blir fastsett med teori, data og fagleg
+      skjønn. Dette er kjerne for klassar som tek skredfare som feltoppdrag (km11).
+    tekst_elev: >-
+      Fire steg for kvar skredtype: er han aktuell, kvar losnar det, kor langt når skredet, og kvar går faresonene.
+      Så legg du saman sannsyna frå alle skredtypane for å finne samla fare for tomta.
+    doeme: >-
+      Har ei tomt $1/2000$ for snøskred og $1/2000$ for jordskred, er den samla faren $2/2000 = 1/1000$. Tomta er då
+      akkurat på grensa for ein bustad.
+    misoppfatning: >-
+      At ein skredtype som er godt under grensa åleine, er trygg. Kravet gjeld summen frå alle skredtypane.
+    djupn:
+      - >-
+        Bruk alfa-beta-modellen på eit høgdeprofil og forklar kva svaret seier og ikkje seier.
+    byggjer_paa: [fareutgreiing, skredtypar, stabilitet-skraaning]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: flaumfare-steg
+    type: prosedyre
+    nivaa: 1
+    namn: Flaumfare for ei tomt, steg for steg
+    sfaerar: [hydrosfaeren]
+    km: [km11]
+    kjerneelement: [modellering, feltarbeid]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      NVE sin enkle prosedyre har tre trinn. (1) Er flaumfaren kartlagd før? Flaumsonekart eldre enn 15 år bør
+      sjekkast på nytt. (2) Ligg tomta innanfor aktsemdkartet for flaum? Ligg ho utanfor, er ho normalt ikkje
+      flaumutsett, men kartet kan berre brukast slik for F1 og F2, ikkje F3. (3) Ligg tomta utanfor sona der elva kan
+      grave? Kan ein ikkje utelukke fare, må ein fagkunnig gjere ei full utgreiing. Der skil ein flaumberekning (kor
+      mykje vatn kjem ved ein flaum med gitt gjentaksintervall) frå hydraulisk berekning (kor høgt står vatnet langs
+      elva). Til slutt legg ein eit sikkerheitspåslag på vassføringa, frå 5 til 60 prosent etter kor god modellen og
+      dataa er, og reknar vasstanden på nytt. Resultatet er eit flaumsonekart. Dette er kjerne for klassar som tek
+      flaumfare som feltoppdrag (km11).
+    tekst_elev: >-
+      Først sjekkar du om flaumfaren er kartlagd, om tomta ligg i aktsemdkartet og om elva kan grave. Ei full utgreiing
+      reknar først ut kor mykje vatn som kjem, så kor høgt det står. Eit sikkerheitspåslag tek omsyn til usikkerheit.
+    doeme: >-
+      Ein 200-årsflaum er rekna til $970\ \text{m}^3/\text{s}$. Modellen og dataa gir 15 % påslag, så ein køyrer modellen
+      med om lag $1115\ \text{m}^3/\text{s}$. Skilnaden i vasstand mellom køyringane er påslaget i meter, oftast
+      10–100 cm.
+    misoppfatning: >-
+      At ei tomt som ligg 1 m utanfor flaumsona på kartet er trygg. Kartet er mindre nøyaktig enn terrenget, og ein må
+      samanlikne flaumvasstanden med høgda på tomta.
+    djupn:
+      - >-
+        Drøft kvifor ein flaummodell kan gi for låg vasstand i ein bratt vestlandsbekk.
+    byggjer_paa: [fareutgreiing, flaum-gjentaksintervall, aktsemdkart]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: risiko-tradisjonar
+    type: forklaring
+    nivaa: 2
+    namn: Er risiko eit tal? Risikomatrisa og usemja
+    sfaerar: []
+    km: [km10, km11]
+    kjerneelement: [modellering, mennesket]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      I ingeniørfag er risiko ofte sannsyn gonga med konsekvens. Risikoforskarar som Terje Aven meiner det ikkje er nok:
+      eitt tal skjuler kor ille det kan gå, og kor godt me veit det me reknar med. Dei vil at ei risikovurdering skal seie
+      kva som kan skje, kor sannsynleg det er, og kor sterk kunnskapen er. Ei risikomatrise med sannsyn langs den eine
+      aksen og konsekvens langs den andre kan rangere feil og kan gi to svært ulike risikoar same farge. Dei to
+      tradisjonane er ikkje samde, og begge blir brukte i Noreg.
+    tekst_elev: >-
+      Risiko kan reknast som sannsyn gonga med konsekvens, men eitt tal seier ikkje alt. Nokre forskarar vil òg vite kor
+      sikre me er. Risikomatriser kan gi ulike risikoar same farge.
+    doeme: >-
+      Eit skred som tek eit uthus kvart tiande år, og eitt som tek ei bygd kvart 10 000. år, kan få same poeng i
+      matrisa. Folk og styresmakter ser likevel ikkje på dei som like.
+    misoppfatning: >-
+      At risiko berre er eit tal som kan reknast ut og samanliknast direkte.
+    byggjer_paa: [fare-og-risiko]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: utlop-alfa-beta
+    type: prosedyre
+    nivaa: 2
+    namn: Utløp for steinsprang med alfa-beta-modellen
+    sfaerar: [geosfaeren]
+    km: [km11]
+    kjerneelement: [modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Alfa-beta-modellen er ein empirisk modell laga ut frå 122 steinsprang i Noreg. $\beta$ er vinkelen frå toppen av
+      lausneområdet til punktet der terrenget flatar ut til $23^\circ$, og $\alpha$ er vinkelen frå toppen til der
+      skredet stoppar: $\alpha = 0{,}77\,\beta + 3{,}9^\circ$. Spreiinga er $2{,}16^\circ$, og ein trekkjer frå
+      eitt eller to standardavvik for å vere på den sikre sida. Modellen veit ingenting om bergart, ur, skog eller
+      sikring, og seier ikkje kor ofte ein blokk kjem så langt. Han gir eit utløp, ikkje eit faresonekart.
+    tekst_elev: >-
+      Alfa-beta-modellen finn kor langt steinsprang kan nå frå forma på fjellsida. Du måler vinkelen $\beta$ og reknar ut
+      $\alpha$. Modellen seier kor langt, ikkje kor ofte.
+    doeme: >-
+      Under Løvstakken i Bergen er $\beta = 32^\circ$, og dermed $\alpha = 29^\circ$. Skredet stoppar etter modellen om
+      lag 990 m frå toppen av Løvstakken, 140 m forbi $\beta$-punktet.
+    misoppfatning: >-
+      At eit modellresultat er eit fasitsvar. Rettleiaren seier at ingen program gir eit fasitsvar, og geologen avgjer.
+    byggjer_paa: [skredfare-steg, lage-profil]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: naturfarar-klima
+    type: forklaring
+    nivaa: 2
+    namn: Naturfarar i eit varmare klima
+    sfaerar: [atmosfaeren, geosfaeren, hydrosfaeren, kryosfaeren]
+    km: [km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Klimaendringane gjer ikkje alle naturfarar større. NVE ventar fleire jordskred og flaumskred (kraftigare styrtregn),
+      fleire våte snøskred og sørpeskred, men færre tørre snøskred. Regnflaum blir fleire og større, særleg i små, bratte
+      felt og ved kysten, medan snøsmelteflaum blir mindre i store innlandsvassdrag. Stormflo når lenger inn når havet
+      stig. Store fjellskred blir ikkje venta å auke mykje. Klimaet lagar ikkje kvikkleire, men fleire flaumar kan gi meir
+      erosjon i foten og gjere skred meir sannsynlege. Usikkerheita aukar for kvart ledd frå utslepp til skred. For
+      jordskred er kunnskapen ikkje god nok til at klimaendringar kan leggjast inn i faresonekarta, men flaum får
+      klimapåslag.
+    tekst_elev: >-
+      Eit varmare klima gir fleire jordskred og regnflaumar, men færre tørre snøskred. Det kjem an på kva som løyser
+      faren ut. Tala er usikre, men tendensen er klar.
+    doeme: >-
+      Tørre snøskred blir færre fordi det kjem mindre snø i låglandet. Jordskred blir fleire fordi styrtregnet blir
+      kraftigare og hyppigare.
+    misoppfatning: >-
+      At klimaendringar gjer alle naturfarar større. Nokre, til dømes tørre snøskred, blir færre.
+    byggjer_paa: [fare-og-risiko, skredtypar]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { openMap, skip, viewerDir } from './browser.mjs';
+import { openMap, skip, viewerDir, pickMode, modeShown } from './browser.mjs';
 
 const DEMO = path.join('fixtures', 'DEMO-01.json');
 const S2 = path.join('..', 'dist', 'S2.json');
@@ -71,11 +71,11 @@ test('the student view has the same lists but no names of fields', { skip }, asy
 test('the teacher view comes back with the field names when the view is switched', { skip }, async () => {
   const { page, errors, close } = await openMap(DEMO);
   try {
-    await page.click('#modeSeg button[data-mode="elev"]');
+    await pickMode(page, 'elev');
     await open(page);
     assert.equal((await page.$$('#nytt > .nytt-v .nytt-liste .note')).length, 0);
     await page.click('#helpBtn');
-    await page.click('#modeSeg button[data-mode="laerar"]');
+    await pickMode(page, 'laerar');
     await open(page);
     assert.ok((await page.$$('#nytt > .nytt-v .nytt-liste .note')).length > 0);
     assert.deepEqual(errors, []);

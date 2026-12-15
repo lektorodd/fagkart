@@ -36,7 +36,7 @@ test('a tap on the map keeps the focus where it is; the map and the skip link ha
   const { page, errors, close } = await openMap(MAP);
   try {
     assert.equal(await page.getAttribute('#cy', 'role'), 'img');
-    assert.match(await page.getAttribute('#cy', 'aria-label'), /Fleire val/);
+    assert.match(await page.getAttribute('#cy', 'aria-label'), /«Finn»/);
     assert.equal(await page.getAttribute('#moreBtn', 'aria-haspopup'), null);
     assert.equal(await page.evaluate(() => document.body.querySelector('a, button, input').id), 'skipLink', 'the skip link is first');
     await page.evaluate((id) => window.__fk.select(id, { center: false }), VARIANS);
@@ -47,7 +47,7 @@ test('a tap on the map keeps the focus where it is; the map and the skip link ha
     await page.waitForTimeout(150);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'allQ');
     assert.equal(await sideOpen(page), true, 'the skip link opens the list of everything (the rail button on a wide screen)');
-    assert.equal(await page.getAttribute('#rail [data-rail-for="allSec"]', 'aria-expanded'), 'true');
+    assert.equal(await page.getAttribute('#rail [data-rail-for="finn"]', 'aria-expanded'), 'true');
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -117,7 +117,7 @@ test('prefers-reduced-motion: the level buttons, + and − change the zoom at on
     void animated;
     await page.evaluate(() => window.__fk.goLevel('detalj'));
     await page.waitForTimeout(100);
-    await page.click('#levelBtns [data-level="tema"]');
+    await page.click('#levelBtns [data-level="kart"]');
     await page.waitForTimeout(100);
     await page.fill('#q', 'varians');
     await page.keyboard.press('Enter');
@@ -180,7 +180,7 @@ test('ariaSnapshot of the top bar, the rail and the card (wide screen)', { skip 
     assert.doesNotMatch(top, /haspopup/);
     const rail = await page.locator('#rail').ariaSnapshot();
     assert.match(rail, /button "Vising"/);
-    assert.match(rail, /button "Filter"/);
+    assert.match(rail, /button "Finn"/);
     const card = await page.locator('#panel').ariaSnapshot();
     assert.match(card, /heading ".+" \[level=2\]/);
     assert.match(card, /button "Lukk"/);
@@ -192,8 +192,8 @@ test('ariaSnapshot of the top bar and the card (phone)', { skip }, async () => {
   try {
     await page.evaluate((id) => window.__fk.select(id, { center: true }), VARIANS);
     const top = await page.locator('header.top').first().ariaSnapshot();
-    assert.match(top, /combobox "Søk i omgrep og metodar"/);
-    assert.match(top, /button "Fleire val"/);
+    assert.match(top, /button "Søk"/);
+    assert.match(top, /button "Meny"/);
     assert.doesNotMatch(top, /haspopup/);
     const card = await page.locator('#panel').ariaSnapshot();
     assert.match(card, /heading ".+" \[level=2\]/);

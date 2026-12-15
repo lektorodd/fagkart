@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { computeLayout, computeLayouts, nodeSize, PORTRAIT_ASPECT } from '../layout.mjs';
+import { computeLayout, computeLayouts, nodeSize, PORTRAIT_ASPECT, klyngeOrders, maxOrders, MAX_ORDERS } from '../layout.mjs';
 import { textWidth, wrap } from '../metrics.mjs';
 import { realMaps } from './kart.mjs';
 
@@ -243,4 +243,40 @@ test('a map without nivaa is laid out flat: every node level 1, positioned by it
     const p = L.nodes[n.id], a = L.areas[n.forkunnskap ? 'forkunnskap' : n.klynge];
     assert.ok(a && inside(rect(p), a), n.id);
   }
+});
+
+// Many tema on one level (no byggjer_paa between them) used to list all n! orders before keeping 600: 13 tema hung the build.
+test('klyngeOrders: the same orders as a full listing, and a level of 13 klynger gives at most the cap without listing 13!', () => {
+  const full = (xs) => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => full([...xs.slice(0, i), ...xs.slice(i + 1)]).map((r) => [x, ...r])));
+  const levels = [['f'], ['a', 'b', 'c'], ['d', 'e']];
+  let want = [[]];
+  for (const lv of levels) want = want.flatMap((o) => full(lv).map((p) => [...o, ...p])).slice(0, 5);
+  assert.deepEqual(klyngeOrders(levels, 5), want);
+  assert.equal(klyngeOrders(levels).length, 12);
+  const big = Array.from({ length: 13 }, (_, i) => 'k' + String(i).padStart(2, '0'));
+  const t = Date.now();
+  const orders = klyngeOrders([big], MAX_ORDERS);
+  assert.ok(Date.now() - t < 1000, 'lazy: no full listing');
+  assert.equal(orders.length, MAX_ORDERS);
+  assert.deepEqual(orders[0], big);
+  assert.ok(maxOrders(14) < MAX_ORDERS && maxOrders(14) >= 24);
+  assert.equal(maxOrders(5), MAX_ORDERS);
+});
+
+test('a map with 14 klynger and no byggjer_paa between them is laid out in reasonable time, with nothing overlapping', async () => {
+  const nodar = [], kantar = [], klyngjer = [];
+  for (let k = 0; k < 14; k++) {
+    const c = 'tema-' + k;
+    klyngjer.push({ id: c, namn: 'Tema ' + k });
+    for (let i = 0; i < 3; i++) nodar.push({ id: `T/${c}-${i}`, type: 'omgrep', namn: `omgrep ${k} ${i}`, klynge: c, nivaa: 1 });
+    nodar.push({ id: `T/${c}-s`, type: 'omgrep', namn: `satellitt ${k}`, klynge: c, nivaa: 2 });
+    kantar.push({ fra: `T/${c}-1`, til: `T/${c}-0`, type: 'byggjer_paa' }, { fra: `T/${c}-2`, til: `T/${c}-1`, type: 'byggjer_paa' }, { fra: `T/${c}-s`, til: `T/${c}-2`, type: 'byggjer_paa' });
+  }
+  const data = { format: 'fagkart/1', laereplan: 'T-01', namn: 'Mange tema', klyngjer, nodar, kantar, oversiktskantar: kantar.filter((e) => !e.fra.endsWith('-s')) };
+  const t = Date.now();
+  const lay = await computeLayout(data);
+  assert.ok(Date.now() - t < 30000, `took ${Date.now() - t} ms`);
+  const rs = Object.values(lay.nodes).map(rect);
+  assert.equal(rs.length, nodar.length);
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) assert.ok(!hit(rs[i], rs[j]), 'nodes overlap');
 });

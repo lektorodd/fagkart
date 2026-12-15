@@ -1,0 +1,166 @@
+klynge: elvar
+namn: Elvar og kyst
+nodar:
+
+  - id: elvetransport
+    type: omgrep
+    nivaa: 1
+    namn: Tre måtar elva fraktar materiale på
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ei elv fraktar materiale på tre måtar: botntransport (sand, grus og stein rullar, glid og hoppar),
+      suspensjon (fin sand, silt og leire blir haldne svevande av turbulens) og løyst stoff (ioner frå
+      forvitringa). Måten eit korn blir frakta på, kjem an på straumen og ikkje berre på kornet.
+    tekst_elev: >-
+      Ei elv fraktar materiale langs botnen, svevande i vatnet og løyst som ioner. Same sandkorn kan rulle
+      ved lite vatn og sveve i ein flaum.
+    doeme: >-
+      Ei grumsete elv fraktar leire og silt i suspensjon, men du ser ikkje at noko flyttar seg på
+      botnen. Ioner frå forvitringa synest ikkje.
+    misoppfatning: >-
+      At eit korn av ein viss storleik alltid blir frakta på same måte. Det kjem an på straumen: sand kan
+      rulle ved låg vassføring og sveve i ein flaum.
+    djupn:
+      - >-
+        Ei elv er grumsete, men du ser ikkje at noko flyttar seg på botnen. Forklar.
+      - >-
+        Nigardsbreen leverer meir sediment enn før, men elva lenger nede får ikkje meir. Korleis kan det ha seg?
+    byggjer_paa: [forvitring-og-erosjon]
+    representerast_som: [hjulstrom]
+
+  - id: hjulstrom
+    type: representasjon
+    nivaa: 1
+    namn: Hjulström-diagrammet
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km06]
+    kjerneelement: [modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Hjulström-diagrammet viser kor fort vatnet må renne for å rive laus, frakte og leggje att korn av ulik
+      storleik. Sand er lettast å rive laus. Leire og silt held saman og krev stor fart for å rive dei laus, men
+      blir frakta langt når dei først er i vatnet. Farten for å rive laus og for å leggje att er ikkje den
+      same. Grensene er band, ikkje liner, og diagrammet gir tendensar, ikkje eksakte tal.
+    tekst_elev: >-
+      Diagrammet viser kor fort vatnet må gå for å rive laus, frakte og leggje att korn. Sand er lettast å
+      rive laus, leire er vanskeleg. Bruk det til tendensar, ikkje eksakte tal.
+    doeme: >-
+      Ein grusstein kan bli riven laus i ein flaum og bli liggjande straks vatnet roar seg. Eit leirkorn kan
+      sveve i fleire døgn.
+    misoppfatning: >-
+      At farten åleine avgjer om eit korn flyttar seg. Djupne, ruheit, pakking og turbulens betyr òg mykje.
+      Leire som har lege lenge, er mykje vanskelegare å rive laus enn nyavsett slam.
+    byggjer_paa: [elvetransport, kornstorleik]
+
+  - id: meander
+    type: forklaring
+    nivaa: 1
+    namn: Meander
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Der dalen er flat og elva renn sakte over laust materiale, lagar ho svingar, meandrar. I yttersvingen er
+      straumen sterkast og et seg inn i kanten. I innersvingen blir sand og grus lagde att som ei banke. Svingen
+      flyttar seg sidelengs og nedover dalen. Skjer elva gjennom halsen, blir den gamle svingen liggjande som
+      ein kroksjø. At straumen er sterkast i yttersvingen, forklarer kvifor ein sving flyttar seg, ikkje kvifor
+      elva lagar svingar. Flettande elvar har mange greiner mellom banker.
+    tekst_elev: >-
+      I ein sving går straumen hardast mot yttersida og et ho bort. På innersida blir sand lagd att. Slik
+      flyttar svingen seg, og til slutt kan elva ta ein snarveg og etterlate ein kroksjø.
+    doeme: >-
+      Framfor brear, der det er mykje laust materiale og store skilnader i vassføring, finn du ofte flettande
+      elvar med mange banker i staden for meandrar.
+    misoppfatning: >-
+      At straumen i yttersvingen forklarer kvifor elva lagar svingar. Det forklarer berre at svingen flyttar
+      seg. Mønsteret kjem av straumen, bankane og elvekantane saman.
+    byggjer_paa: [elvetransport]
+
+  - id: delta-og-terrasse
+    type: forklaring
+    nivaa: 1
+    namn: Delta og terrasse
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km06, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Der elva møter vatn, stoppar straumen, og elva legg att først dei største korna og lenger ute dei
+      finaste. Eit delta har flate toppsjikt av grus og sand, skrå frontsjikt som rullar ned framfor deltaet
+      og fine botnsjikt av leire og silt. Grensa mellom toppsjikt og frontsjikt ligg i havnivå. Når landet
+      stig, blir deltaflata ein terrasse, og elva skjer seg ned gjennom han og byggjer eit nytt delta lenger ut.
+    tekst_elev: >-
+      Elva legg att sand og grus der ho møter havet og lagar eit delta med flate lag øvst og skrå lag
+      framfor. Stig landet, blir deltaet ein terrasse høgt over havet.
+    doeme: >-
+      Terrassen på Austreim i Etne vart avsett i fjorden for om lag 12 000 år sidan og ligg no 70–80 moh.
+      Eidfjordterrassen vart laga då havet stod om lag 110 m høgare enn i dag.
+    misoppfatning: >-
+      At ein terrasse alltid viser landheving. Kor mykje sediment elva fekk, betyr òg noko, så ein terrasse
+      må tolkast saman med dateringar og tilførsel av sediment.
+    djupn:
+      - >-
+        Ein ven seier at leira søkk fordi elva møter saltvatnet. Kva vil du svare?
+      - >-
+        Du står på ein flat terrasse 75 moh. inne i ein fjord. Fortel historia hans.
+    byggjer_paa: [elvetransport, relativt-havnivaa, marin-grense]
+
+  # --- nivå 2: utdjuping ---
+
+  - id: bolgjer-og-kyst
+    type: forklaring
+    nivaa: 1
+    namn: Bølgjer og kyst (refraksjon)
+    sfaerar: [hydrosfaeren, atmosfaeren, geosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Bølgjene blir laga av vinden. På grunt vatn går dei saktare, og er det grunt utanfor eit nes, bøyer kammane
+      seg inn mot neset. Det er refraksjon. Krafta samlar seg mot nesa, som blir slitne, og spreier seg i
+      vikene, der sand og stein samlar seg. Kjem bølgjene skrått inn, flyttar korna seg i sikksakk langs stranda,
+      og ein straum langs land fraktar mykje meir.
+    tekst_elev: >-
+      Bølgjer bøyer seg inn mot nes fordi dei bremsar på grunt vatn. Krafta samlar seg på nesa, og sand og
+      stein blir lagde att i vikene.
+    doeme: >-
+      På Herdla bygde havet opp Vestrefjæra, den lengste rullesteinstranda i Hordaland, av stein og grus
+      som kom frå eit delta frå istida. Dei rundaste steinane landar først, og stein og grus blir sorterte i belte.
+    misoppfatning: >-
+      At sand og stein flyttar seg rett opp og ned stranda. Skrå bølgjer flyttar korna i sikksakk langs
+      stranda.
+    djupn:
+      - >-
+        Kvifor er det rullestein og ikkje sand på mange strender på Vestlandet?
+    byggjer_paa: [elvetransport, delta-og-terrasse]
+
+  - id: menneske-elvar-kyst
+    type: forklaring
+    nivaa: 1
+    namn: Menneske, elvar og kyst
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km06, km10]
+    kjerneelement: [mennesket]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Menneske endrar elvar og kyst. Flate delta er lette å byggje på og er stort sett bygde ut. Kraftverk og
+      demningar endrar kvar sedimentet går: noko blir halde att, noko blir leidd andre vegar, og noko blir
+      sleppt ut i store mengder på ein gong. Utfylling av delta og viker fjernar naturleg landskap og leveområde.
+    tekst_elev: >-
+      Menneske har bygd på delta, fylt ut viker og demt opp elvar. Det endrar kvar sedimentet går, og tek bort
+      naturleg landskap.
+    doeme: >-
+      I siste halvdel av 1900-talet forsvann dei store, naturlege deltaa på Vestlandet, til dømes ved Etneelva,
+      Odda og Eidfjord. Ut av Engavatnet minka transporten frå 2 021 til 206 tonn i året etter at kraftverket
+      vart bygd.
+    misoppfatning: >-
+      At ein demning berre stoppar sediment. Han endrar kvar det går, og eit sediment som blir sleppt
+      ut ein gong i året, kan auke transporten nedstrøms.
+    djupn:
+      - >-
+        Ein kommune vil fylle ut eit delta til næringsområde. Kva vil du peike på?
+    byggjer_paa: [delta-og-terrasse, elvetransport]

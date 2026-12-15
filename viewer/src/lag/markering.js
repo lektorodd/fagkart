@@ -640,10 +640,13 @@
       if (ctx.mode === 'faglogg') return; // host mode: the layer is never on and touches no storage
       load();
       document.addEventListener('keydown', onKey);
-      // the button in the top bar (narrow screen; made by the core, after toolbar) has opened the panel: with no marking, start "Ny markering"
-      // (Årsplan). The rail on a wide screen opens the section as it is, with "Ny markering" and "Hent frå fil" side by side
+      // the button in the top bar (host mode; made by the core, after toolbar) has opened the panel, or the heading of the section in "Meny"
+      // (a phone) opens it: with no marking, start "Ny markering" (Årsplan). The rail on a wide screen opens the section as it is, with
+      // "Ny markering" and "Hent frå fil" side by side
       document.addEventListener('click', (e) => {
-        if (!e.target.closest || !e.target.closest('[data-layer-btn="markering"]') || ov || showNew) return;
+        if (!e.target.closest || ov || showNew) return;
+        const sum = e.target.closest('#side[data-show="alle"] > [data-layer="markering"] > summary');
+        if (!e.target.closest('[data-layer-btn="markering"]') && !(sum && !sum.parentElement.open)) return;
         if (document.getElementById('app').dataset.more !== 'open') return;
         draft.skala = 'aarsplan'; showNew = true; msg = null; pending = null;
         ctx.update();

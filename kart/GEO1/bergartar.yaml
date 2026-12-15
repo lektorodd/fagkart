@@ -1,0 +1,377 @@
+klynge: bergartar
+namn: Mineral og bergartar
+nodar:
+
+  # --- km03: mineral, bergartsgrupper og bergartssyklusen (kap. 5) ---
+
+  - id: mineral-og-bergart
+    type: omgrep
+    nivaa: 1
+    namn: "Mineral og bergart"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Eit mineral er eit naturleg, fast stoff som er danna ved geologiske prosessar, med ei typisk
+      kjemisk samansetjing og nesten alltid eit fast, gjentakande atommønster (ein krystall). Ein
+      bergart er eit materiale bygd av mineral, av og til berre av eitt, av og til delvis av glas.
+      Mineralet er byggjeklossen, bergarten er det som er bygd. Same mineral kan finnast i mange
+      bergartar, så mineralet åleine fortel ikkje korleis bergarten vart til. Dei tre krava er
+      naturleg, fast og geologisk opphav. Det gamle kravet om «uorganisk» står ikkje i definisjonen
+      lenger.
+    tekst_elev: >-
+      Eit mineral er eit naturleg, fast stoff laga ved geologiske prosessar, med atoma i eit fast mønster.
+      Ein bergart er bygd av mineral. Mineralet er byggjeklossen, bergarten det som er bygd.
+    doeme: >-
+      Gneisen i Ulriken er ein bergart. Han er bygd av tre mineral: kvarts, feltspat og glimmer. Is i ein bre er
+      eit mineral, men vatn i ei elv er det ikkje, for det er ikkje fast. Ei perle er ikkje eit mineral,
+      fordi ho er danna inne i ein organisme.
+    misoppfatning: >-
+      At «mineral» og «bergart» er to ord for det same, eller at marmor er eit mineral fordi han
+      nesten berre er kalsitt. Marmor er ein bergart som tilfeldigvis er nesten eitt mineral.
+    byggjer_paa: [atom-og-grunnstoff]
+
+  - id: bergartsgruppene
+    type: omgrep
+    nivaa: 1
+    namn: "Dei tre bergartsgruppene"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Bergartane blir delte i tre grupper etter korleis dei vart til. Magmatiske bergartar har størkna frå
+      magma. Sedimentære bergartar er laga av sediment frå nedbrotne bergartar som er avsette og så
+      pressa og limte saman. Metamorfe bergartar er omdanna frå andre bergartar av trykk, temperatur og vatn, medan bergarten er fast. Inndelinga seier noko om dannelsen, ikkje om minerala.
+    tekst_elev: >-
+      Magmatiske bergartar har størkna frå magma. Sedimentære er laga av avsette sediment som er pressa og limte saman. Metamorfe er omdanna av trykk, temperatur og vatn, utan at dei smelta.
+    doeme: >-
+      Gabbroen på Gullfjellet er magmatisk, sandsteinen på Bjorøy er sedimentær, og gneisen i Ulriken er
+      metamorf. Kvarts finst i alle tre gruppene, så mineralet åleine seier ikkje kva gruppe bergarten høyrer til.
+    misoppfatning: >-
+      At ein bergart høyrer til éi gruppe for alltid. Ein granitt kan bli omdanna til gneis, og gneisen
+      kan forvitre til sand som blir sandstein.
+    byggjer_paa: [mineral-og-bergart]
+    representerast_som: [bergartssyklusen]
+
+  - id: bergartssyklusen
+    type: representasjon
+    nivaa: 1
+    namn: "Bergartssyklusen som nettverk"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Bergartssyklusen viser korleis materiale kan flytte seg mellom tilstandane magma, magmatisk,
+      sedimentær og metamorf bergart og lausmasse. Han er eit nettverk, ikkje ein ring: materialet
+      treng ikkje gå heile runden eller i ei bestemd rekkjefølgje. Det finst snarvegar (magmatisk til
+      metamorf utan forvitring, metamorf omdanna på nytt, sedimentær til ny sedimentær) og lagring i
+      over ein milliard år, som Ulriksgneisen. Prosessane går på svært ulike tidsskalaer, frå
+      sekund (steinsprang) til hundrevis av millionar år (fjellkjeder). Syklusen har to motorar:
+      den indre varmen, som driv platetektonikken, og sola, som driv vêret og vasskretsløpet.
+    tekst_elev: >-
+      Bergartssyklusen er eit nettverk av tilstandar og prosessar, ikkje ein ring. Ein bergart kan ta
+      mange vegar, hoppe over steg og liggje lenge på same stad. Varmen i jorda og sola driv han.
+    doeme: >-
+      Ei veg gjennom nettverket: granitt forvitrar, kornet blir transportert og avsett som sand, sanden
+      herdar til sandstein, og sandsteinen blir omdanna til kvartsitt. Ein snarveg: putelavaen på
+      Gullfjellet vart omdanna til grønstein utan å bli forvitra først.
+    misoppfatning: >-
+      At bergartssyklusen er ein sirkel der magmatisk blir sedimentær, så metamorf, så magma igjen. Ein bergart
+      kan hoppe over steg, gå tilbake og bli omdanna fleire gonger.
+    djupn:
+      - >-
+        Kvifor er bergartssyklusen ikkje ein sirkel?
+      - >-
+        Korleis kan eit olivinkorn frå mantelen hamne som talk i ein kyrkjemur i Bergen?
+    byggjer_paa: [bergartsgruppene]
+
+  - id: silikattetraederet
+    type: omgrep
+    nivaa: 1
+    namn: "Silikattetraederet"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Nesten heile jordskorpa er bygd av berre åtte grunnstoff, og oksygen og silisium er dei vanlegaste.
+      Dei vanlegaste mineral er difor silikat, bygde av tetraedre med eitt silisiumatom omgitt av fire
+      oksygenatom. Tetraedra kan dele oksygen på ulike måtar, og det gir familiane: enkle tetraeder (olivin), enkeltkjeder
+      (pyroksen), dobbelkjeder (amfibol), sjikt (glimmer) og rammeverk (kvarts og feltspat).
+      Koplinga gir ulik kløyv: glimmer kløyver i tynne flak fordi sjikta er svakt bundne til kvarandre.
+      Kløyva kjem likevel av dette mineralet og ikkje av familien åleine: kvarts og feltspat har begge
+      rammeverk, men kvarts har inga kløyv og feltspat har to.
+    tekst_elev: >-
+      Silikattetraederet er eit silisiumatom med fire oksygenatom rundt seg. Tetraedra kan dele oksygen
+      og bli til enkle tetraeder, kjeder, sjikt eller rammeverk. Dei fleste mineral i skorpa er bygde slik.
+    doeme: >-
+      Glimmer har tetraeder i flate sjikt som er svakt bundne til kvarandre, så han kløyver i tynne
+      flak du kan flise av med neglen. Kvarts har tetraedra bundne saman i alle retningar og bryt som
+      glas, med buktete flater.
+    misoppfatning: >-
+      At alle mineral med rammeverk oppfører seg likt. Kvarts og feltspat har begge rammeverk, men
+      kvarts har ingen kløyv og feltspat har to.
+    djupn:
+      - >-
+        Forklar kvifor glimmer kløyver i flak og kvarts ikkje kløyver i det heile.
+    byggjer_paa: [mineral-og-bergart, atom-og-grunnstoff]
+
+  # --- km03: magmatiske bergartar (kap. 6) ---
+
+  - id: djup-gang-dagbergart
+    type: omgrep
+    nivaa: 1
+    namn: "Djupbergart, gangbergart og dagbergart"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Same magma kan gi ulike bergartar alt etter kvar ho størknar. Djupbergartar (granitt, dioritt,
+      gabbro) størknar djupt nede, kjølnar svært sakte, og krystallane rekk å bli store: bergarten er
+      grovkorna. Gangbergartar (til dømes diabas) størknar i sprekker og kjølnar raskare, med
+      mindre korn. Dagbergartar (ryolitt, andesitt, basalt) størknar på overflata eller like under, på timar
+      eller dagar, og er finkorna. Kjøler lavaen svært raskt, kan det bli glas. Porfyrisk struktur,
+      store krystallar i finkorna grunnmasse, fortel om to steg: sakte vekst i djupet og så rask
+      oppstiging og størkning.
+    tekst_elev: >-
+      Kor fort magmaen kjølnar, styrer kornstorleiken. Djupt nede kjølnar ho sakte, og bergarten blir
+      grovkorna (djupbergart). I ein gang blir han finare, og på overflata finkorna (dagbergart).
+    doeme: >-
+      Larvikitt og rombeporfyr har nesten same samansetjing. Larvikitt størkna djupt nede og er grovkorna med
+      store krystallar. Rombeporfyr størkna på overflata og har store feltspatkrystallar i ein
+      finkorna grunnmasse. Basalt, diabas og gabbro har òg same samansetjing, men ulik kornstorleik.
+    misoppfatning: >-
+      At ein finkorna bergart og ein grovkorna bergart må ha ulik samansetjing. Skilnaden kan kome
+      berre av kor fort magmaen kjølna.
+    djupn:
+      - >-
+        Rombeporfyr og larvikitt har nesten same samansetjing. Forklar kvifor dei ser så ulike ut.
+    byggjer_paa: [bergartsgruppene]
+
+  - id: felsisk-mafisk
+    type: omgrep
+    nivaa: 1
+    namn: "Felsisk og mafisk"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Magmatiske bergartar blir delte etter silisiuminnhald og mineral i felsisk (over om lag 63 % $\text{SiO}_2$,
+      rik på kvarts og feltspat, lys, til dømes granitt), intermediær (dioritt), mafisk (lite silisium,
+      mykje magnesium og jern, rik på pyroksen og plagioklas, mørk, til dømes gabbro og basalt) og
+      ultramafisk (under om lag 45 % $\text{SiO}_2$, nesten berre olivin og pyroksen, til dømes peridotitt
+      frå mantelen). Fargen er eit godt første teikn, men kornstorleik og forvitring kan lure deg.
+      Samansetjinga heng saman med oppførsel: felsisk magma er kaldare og seig, mafisk er varmare og
+      renn lett.
+    tekst_elev: >-
+      Felsiske bergartar har mykje silisium, mykje kvarts og feltspat, og er lyse (granitt). Mafiske har lite
+      silisium, mykje jern og magnesium, og er mørke (basalt, gabbro).
+    doeme: >-
+      Granitten ved Amalie Skram vgs er felsisk og lys, med kvarts og feltspat. Gabbroen på Gullfjellet er mafisk og
+      mørk, med pyroksen og plagioklas. Peridotitt frå mantelen er ultramafisk og nesten berre olivin og pyroksen.
+    misoppfatning: >-
+      At fargen åleine avgjer samansetjinga. Ein lys eller mørk feltspat, forvitring og kornstorleik kan
+      gjere at bergarten ser annleis ut enn han er.
+    byggjer_paa: [silikattetraederet, bergartsgruppene]
+
+  - id: namngi-magmatisk-bergart
+    type: prosedyre
+    nivaa: 1
+    namn: "Namngi ein magmatisk bergart"
+    sfaerar: [geosfaeren]
+    km: [km03, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      To spørsmål avgjer namnet: kva er bergarten laga av, og kvar størkna han? Først vurderer ein farge
+      og mineral (kvarts og feltspat, plagioklas og pyroksen, olivin) og plasserer prøva som felsisk,
+      intermediær, mafisk eller ultramafisk. Så vurderer ein kornstorleiken: grovkorna tyder djupbergart,
+      finkorna dagbergart, og store krystallar i finkorna grunnmasse tyder porfyrisk bergart. Kombinasjonen
+      gir namnet. Fargen er berre eit hint, og ein skriv ned observasjonane før ein set namn.
+    tekst_elev: >-
+      Spør to ting. Kva er bergarten laga av (lys eller mørk, kva korn)? Og kor store er korna
+      (grove eller fine)? Lys og grovkorna er truleg granitt. Mørk og finkorna er truleg basalt.
+    doeme: >-
+      Prøva er lys og grovkorna, med synlege korn av kvarts og feltspat. Då er ho felsisk og størkna djupt nede.
+      Ho er truleg granitt. Er ho mørk og finkorna, er ho mafisk og størkna på overflata. Då er ho truleg basalt.
+    misoppfatning: >-
+      At ein berre treng å sjå på fargen. Ein mørk bergart kan vere gabbro eller basalt, og berre
+      kornstorleiken viser kor han størkna.
+    brukar: [felsisk-mafisk, djup-gang-dagbergart]
+
+  # --- km03: metamorfe bergartar (kap. 8) ---
+
+  - id: metamorfose
+    type: omgrep
+    nivaa: 1
+    namn: "Metamorfose"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Metamorfose er omdanning av ein bergart i fast tilstand: minerala blir til nye mineral, eller dei
+      gamle veks og ordnar seg på ny måte, fordi dei ikkje er stabile under dei nye forholda.
+      Temperatur, trykk, vatn og tid styrer omdanninga. Temperatur og trykk seier kva mineral som er
+      stabile, men reaksjonen må òg kunne gå, og då er vatn ofte avgjerande: på Holsnøy vart ein tørr
+      bergart ikkje omdanna før vatn kom inn langs sprekker. Smeltar bergarten, er det ein
+      magmatisk prosess. Migmatitt er grensa, med lyse band som var smelte og mørke band som var fast.
+    tekst_elev: >-
+      Metamorfose er omdanning av ein bergart medan han er fast. Varme, trykk og vatn gir nye mineral.
+      Smeltar bergarten, er det ikkje lenger metamorfose.
+    doeme: >-
+      Gneisen i Ulriken har vore så djupt og så varm at minerala vaks på nytt og ordna seg i band.
+      På Holsnøy vart ein tørr bergart berre omdanna der vatn kom inn langs sprekker.
+    misoppfatning: >-
+      At metamorfose er at bergarten smeltar litt. Ein metamorf bergart er omdanna i fast tilstand. Smeltar
+      han, er det ein magmatisk prosess.
+    djupn:
+      - >-
+        Forklar kva som skjer med ein leirstein frå skifer til migmatitt. Kva er det som endrar seg?
+      - >-
+        Du finn ein granat i ein glimmerskifer. Kva kan du seie om temperaturen bergarten har vore utsett for?
+    byggjer_paa: [bergartsgruppene, trykk]
+    forvekslast_med: [delvis-smelting]
+
+  - id: foliasjon
+    type: omgrep
+    nivaa: 1
+    namn: "Foliasjon"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Foliasjon er at flate eller avlange mineral ligg parallelt, så bergarten får lagdeling eller
+      stripe. Han blir til når bergarten blir pressa hardare frå éi retning enn frå dei andre medan
+      han blir omdanna, og nye flate mineral, særleg glimmer, veks med flata vinkelrett på det største presset. Med aukande metamorfose frå leirstein: skifer, fyllitt, glimmerskifer, gneis og til sist migmatitt.
+      Foliasjon må ikkje blandast med lagdelinga i ein sedimentær bergart: lagdelinga viser avsetjing, foliasjonen
+      viser press. Dei kan liggje parallelt, men foliasjonen går ofte på tvers av gamle lag. Marmor og kvartsitt
+      har sjeldan foliasjon.
+    tekst_elev: >-
+      Foliasjon er at flate mineral ligg parallelt, så bergarten får stripar eller kløyver i plater. Han
+      blir til når bergarten blir pressa meir frå éi retning enn frå andre.
+    doeme: >-
+      Ein leirstein blir først skifer, så fyllitt og glimmerskifer, og ved høg temperatur gneis med
+      lyse og mørke band. Glimmerkorna veks og blir synlege på vegen. Marmor har ofte ingen foliasjon, for
+      kalsittkorna er ikkje flate.
+    misoppfatning: >-
+      At banda i ein gneis er det same som lagdelinga i ein sedimentær bergart. Foliasjon viser korleis bergarten vart
+      pressa, ikkje korleis sedimentet vart avsett.
+    byggjer_paa: [metamorfose]
+    forvekslast_med: [sedimentaere-strukturar]
+
+  - id: protolitt
+    type: omgrep
+    nivaa: 1
+    namn: "Protolitt"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Protolitten er bergarten ein metamorf bergart var før omdanninga. Kjenner ein protolitten, kan ein
+      lese kva som har skjedd: marmor har kalkstein som protolitt, kvartsitt sandstein, og glimmerskifer
+      leirstein. Leirstein er ein god protolitt å følgje fordi han endrar seg tydeleg med aukande temperatur.
+      Same protolitt gir ulike bergartar under ulike forhold, og ulike protolittar kan gi lik bergart:
+      gneis kan kome frå granitt eller frå sediment.
+    tekst_elev: >-
+      Protolitten er bergarten før omdanninga. Marmor var kalkstein, kvartsitt var sandstein, og
+      glimmerskifer var leirstein.
+    doeme: >-
+      Marmoren på Marmorøyen i Bergen er omdanna kalkstein. Brusar prøva i saltsyre, er det truleg
+      framleis kalsitt, som i kalkstein. Ein granitt som blir pressa og omdanna, kan bli gneis med same mineral som før, men med band.
+    misoppfatning: >-
+      At ein metamorf bergart har same protolitt overalt. Gneis kan vere omdanna granitt eller omdanna
+      sediment, og berre mineral og struktur kan seie kva.
+    djupn:
+      - >-
+        Ein medelev seier at gneisen i Ulriken vart laga då den kaledonske fjellkjeda vart bygd. Kva er rett og kva er feil?
+    byggjer_paa: [metamorfose, mineral-og-bergart]
+
+  - id: regional-og-kontaktmetamorfose
+    type: omgrep
+    nivaa: 1
+    namn: "Regionalmetamorfose og kontaktmetamorfose"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Regionalmetamorfose omdannar store område, over hundrevis av kilometer, når ei fjellkjede blir bygd
+      og skorpa blir pressa saman, fortjukka og varma opp. Bergartane får ofte foliasjon. Kontaktmetamorfose
+      skjer når magma trengjer inn i kaldare bergartar og varmar opp sona rundt, frå nokre meter til nokre
+      kilometer brei. Bergartane blir sjeldan pressa frå éi retning, så dei får sjeldan foliasjon
+      (hornfels, marmor). Varmt vatn frå magmaen kan i tillegg lage skarn i kalkstein. Same
+      djupn gir ulik metamorfose avhengig av miljøet: ved ei inntrenging er det varmt og grunt, i ein
+      kollisjon aukar trykk og temperatur saman, og i ei subduksjonssone aukar trykket mykje meir enn temperaturen.
+    tekst_elev: >-
+      Regionalmetamorfose omdannar store område når ei fjellkjede blir bygd, og gir ofte foliasjon.
+      Kontaktmetamorfose skjer berre nær ei magmainntrenging, som varmar opp bergartane rundt.
+    doeme: >-
+      Dei fleste metamorfe bergartane i Bergen er regionalmetamorfe, laga då den kaledonske
+      fjellkjeda vart bygd. I Oslofeltet trengde granitt og syenitt inn i leirskifer og kalkstein, og
+      leirskiferen vart til hornfels og kalksteinen til marmor.
+    misoppfatning: >-
+      At metamorfosen berre aukar med djupna. Same djupn kan gi ulike bergartar, for temperatur og
+      trykk avheng av om det er ei inntrenging, ein kollisjon eller ei subduksjonssone.
+    djupn:
+      - >-
+        Bergarten på Holsnøy låg lenge under forhold der han burde ha vorte eklogitt. Kvifor vart han det berre nokre stader?
+    byggjer_paa: [metamorfose, plategrenser]
+
+  # --- km03: sedimentære bergartar (kap. 17) ---
+
+  - id: kjenne-att-mineral
+    type: prosedyre
+    nivaa: 2
+    namn: "Kjenne att mineral i felt"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [feltarbeid]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Geologar bestemmer dei vanlegaste minerala med enkle testar i denne rekkjefølgja: farge (lite til å
+      stole på), glans, kløyv eller brot, hardleik (Mohs-skalaen, ripetest), strek, magnetisme og syretest
+      (kalsitt brusar i fortynna saltsyre). Ingen test er nok åleine. Kunsten er nokre få observasjonar som til saman
+      utelukkar dei andre minerala, og eit godt svar seier kva ein observerte og kva det utelukkar.
+    tekst_elev: >-
+      Test glans, kløyv, hardleik, strek og syre, og grunngi kva observasjonane utelukkar. Fargen åleine er
+      eit dårleg kjenneteikn.
+    doeme: >-
+      Eit lyst, glasaktig mineral ripar glas og har ingen kløyv, berre buktete brotflater. Feltspat har to
+      kløyvretningar, så det må vere kvarts. Eit mineral som brusar i syre og har tre kløyvretningar som
+      ikkje står vinkelrett, er kalsitt.
+    misoppfatning: >-
+      At eit godt svar er å skildre alle eigenskapane. Eit godt svar seier kva som avgjer, og kva ein
+      observasjon utelukkar.
+    byggjer_paa: [mineral-og-bergart, silikattetraederet]
+
+  - id: metamorf-grad-facies
+    type: omgrep
+    nivaa: 2
+    namn: "Metamorf grad og facies"
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Metamorf grad seier kor sterkt ein bergart er omdanna. Indeksmineral, som kloritt, biotitt,
+      granat, staurolitt, kyanitt og sillimanitt (frå låg til høg grad), viser omtrent kor varm bergarten
+      har vore. Ein metamorf facies er ei gruppe mineral som blir til innanfor same område av trykk og
+      temperatur: grønskifer, amfibolitt, granulitt, blåskifer og eklogitt. Faciesen kan lesast som
+      geologisk miljø, ikkje berre djupn: blåskifer tyder høgt trykk og låg temperatur, som i ei subduksjonssone, medan eklogitt tyder svært høgt trykk, både i subduksjonssoner og der kontinentkanten blir dregen ned i ein kollisjon.
+    tekst_elev: >-
+      Indeksmineral som granat viser kor varm bergarten vart. Ein facies er ei mineralgruppe som blir
+      til ved same trykk og temperatur. Han fortel kva miljø bergarten har vore i.
+    doeme: >-
+      Finn du granat i ein glimmerskifer, har bergarten vore varmare enn der berre kloritt veks. Eklogitt,
+      ein tung bergart av raud granat og grøn pyroksen, fortel om svært høgt trykk.
+    misoppfatning: >-
+      At sterkare omdanning alltid tyder større djupn. Ein facies seier òg kva miljø bergarten har vore i, til dømes subduksjonssone, kollisjon eller nær ei inntrenging.
+    byggjer_paa: [regional-og-kontaktmetamorfose, protolitt]

@@ -1,0 +1,143 @@
+# Forkunnskapar for Geofag 1, frå boksane «Dette bør du kunne frå før» i kap. 1-17.
+# Naturfag Vg1 er ikkje kontrollert mot kjelder/: verdiane er skjønn.
+klynge: forkunnskap
+namn: Forkunnskapar
+nodar:
+
+  - id: fotosyntese-karbon
+    type: omgrep
+    nivaa: 1
+    namn: Karbonkretsløpet og fotosyntese
+    sfaerar: [biosfaeren, atmosfaeren, hydrosfaeren, geosfaeren]
+    forkunnskap: {naturfag: ja}  # TODO: sjekk mot naturfag Vg1
+    tekst_laerar: >-
+      Karbon går mellom luft, hav, planter og bergartar i eit kretsløp. Planter tek opp $\mathrm{CO_2}$ i fotosyntesen og bind karbon i organisk stoff,
+      og forbrenning og nedbryting set det fri att.
+    tekst_elev: >-
+      Karbon flyttar seg mellom luft, hav, planter og bergartar. Planter tek opp $\mathrm{CO_2}$ frå lufta og bind karbon.
+    doeme: >-
+      Ein gran tek opp $\mathrm{CO_2}$ om sommaren og bind karbonet i trevirke. Når treet rotnar, går mykje av karbonet tilbake til lufta.
+    misoppfatning: >-
+      At karbon berre finst i lufta som gass, og at planter ikkje slepp ut $\mathrm{CO_2}$.
+
+  - id: drivhuseffekt
+    type: omgrep
+    nivaa: 1
+    namn: Drivhuseffekten
+    sfaerar: [atmosfaeren]
+    forkunnskap: {naturfag: ja}  # TODO: sjekk mot naturfag Vg1
+    tekst_laerar: >-
+      Visse gassar i atmosfæren, mellom dei $\mathrm{CO_2}$, held på varme som jorda sender ut. Utan drivhuseffekten ville jorda vore mykje kaldare.
+    tekst_elev: >-
+      $\mathrm{CO_2}$ i lufta held på varme. Meir $\mathrm{CO_2}$ gir ein varmare planet.
+    doeme: >-
+      Auka $\mathrm{CO_2}$ i lufta fører til at meir av varmen frå jorda blir halden tilbake.
+    misoppfatning: >-
+      At drivhuseffekten i seg sjølv er skadeleg. Utan han ville jorda vore for kald, og problemet er at effekten blir forsterka.
+
+  - id: vatn-fasar
+    type: omgrep
+    nivaa: 1
+    namn: Vatn som is, væske og damp
+    sfaerar: [hydrosfaeren, kryosfaeren, atmosfaeren]
+    forkunnskap: {naturfag: ja}  # TODO: sjekk mot naturfag Vg1
+    tekst_laerar: >-
+      Vatn finst som is, væske og damp og går mellom hav, luft og land gjennom fordamping, kondensasjon, nedbør og smelting.
+    tekst_elev: >-
+      Vatn kan vere is, væske og damp, og det går mellom hav, luft og land.
+    doeme: >-
+      Havvatn fordampar, blir til sky og kjem ned som regn eller snø. Snøen kan bli til is i ein bre.
+    misoppfatning: >-
+      At vatnet blir borte når det fordampar. Det går over i lufta og kjem tilbake som nedbør.
+
+  - id: varme-og-straumar
+    type: omgrep
+    nivaa: 1
+    namn: Varmt stoff stig, kaldt søkk
+    sfaerar: []
+    forkunnskap: {naturfag: delvis}  # TODO: sjekk mot naturfag Vg1
+    tekst_laerar: >-
+      Varmt stoff utvidar seg og blir lettare, kaldt stoff trekkjer seg saman og blir tyngre. Det gir straumar der det varme stig og det kalde søkk.
+    tekst_elev: >-
+      Varmt stoff utvidar seg og blir lettare, så det stig. Kaldt stoff blir tyngre og søkk.
+    doeme: >-
+      Varm luft over ein radiator stig, og kald luft strøymer inn nede. Det same skjer i ein kjele med vatn.
+    misoppfatning: >-
+      At varme av seg sjølv går opp. Det er det varme, lette stoffet som stig.
+
+  - id: tettleik
+    type: omgrep
+    nivaa: 1
+    namn: Tettleik
+    sfaerar: []
+    forkunnskap: {naturfag: ja}  # TODO: sjekk mot naturfag Vg1. Står ikkje i nokon forkunnskapsboks (som ved trykk); kva kapittel som føreset han, må sjekkast.
+    tekst_laerar: >-
+      Tettleik er masse per volum, $\rho = m/V$. Stoff med lågare tettleik flyt oppå stoff med høgare tettleik.
+    tekst_elev: >-
+      Tettleik er kor mykje masse det er per volum: $\rho = m/V$. Det som er lettare enn væska, flyt.
+    doeme: >-
+      Ein kropp på $200$ g og $100\,\mathrm{cm^3}$ har tettleik $2\,\mathrm{g/cm^3}$ og søkk i vatn.
+    misoppfatning: >-
+      At tunge ting alltid søkk. Det er tettleiken som avgjer, ikkje massen åleine.
+
+  - id: atom-og-grunnstoff
+    type: omgrep
+    nivaa: 1
+    namn: Atom, grunnstoff og kjemiske bindingar
+    sfaerar: []
+    forkunnskap: {naturfag: delvis}  # TODO: sjekk mot naturfag Vg1
+    tekst_laerar: >-
+      Alt stoff er bygd av atom. Eit grunnstoff har berre éin type atom. Atom blir bundne saman i kjemiske bindingar og gir sambindingar, til dømes vatn og $\mathrm{CO_2}$.
+    tekst_elev: >-
+      Stoff er bygd av atom. Eit grunnstoff har éin type atom. Atoma heng saman med kjemiske bindingar.
+    doeme: >-
+      Vatn er $\mathrm{H_2O}$: to hydrogenatom og eitt oksygenatom. Oksygen og hydrogen er grunnstoff.
+    misoppfatning: >-
+      At eit atom og eit molekyl er det same, eller at eit mineral og eit grunnstoff er det same.
+
+  - id: koordinatar
+    type: omgrep
+    nivaa: 1
+    namn: Koordinatar og målestokk
+    sfaerar: []
+    forkunnskap: {naturfag: delvis}  # TODO: boksen i kap. 2 seier «Frå matematikk». Verdien gjeld matematikk i grunnskulen, ikkje naturfag. Forkunnskapsfaget må avklarast.
+    tekst_laerar: >-
+      Ein posisjon kan skrivast som to tal i eit koordinatsystem, og ein målestokk gir tilhøvet mellom lengd på kartet og lengd i terrenget.
+    tekst_elev: >-
+      Ein stad kan skrivast som to tal, til dømes breidd og lengd. Målestokken seier kor mykje kartet er forminska.
+    doeme: >-
+      I målestokk $1:50\,000$ svarer $2$ cm på kartet til $1$ km i terrenget.
+    misoppfatning: >-
+      At lengdegrad og breiddegrad er det same, eller at målestokken seier noko om kor stort kartet er på papiret.
+
+  - id: jordas-oppbygging
+    type: omgrep
+    nivaa: 1
+    namn: Jorda er bygd av skorpe, mantel og kjerne
+    sfaerar: [geosfaeren]
+    forkunnskap: {naturfag: delvis}  # TODO: sjekk mot naturfag Vg1. Frå boksen i kap. 3.
+    tekst_laerar: >-
+      Jorda er lagdelt: skorpa er det tynne ytste laget, mantelen ligg under og er størst i volum, og kjernen er innst.
+      Laga skil seg i samansetjing og tettleik.
+    tekst_elev: >-
+      Jorda har skorpe ytst, mantel under og kjerne innst.
+    doeme: >-
+      Vi bur og går på skorpa. Under henne ligg mantelen, og midt i jorda ligg kjernen.
+    misoppfatning: >-
+      At det er flytande magma rett under skorpa. Mantelen er for det meste fast stoff.
+
+  - id: trykk
+    type: omgrep
+    nivaa: 1
+    namn: Trykk aukar med djupna
+    sfaerar: []
+    forkunnskap: {naturfag: delvis}  # TODO: sjekk mot naturfag Vg1. Står ikkje i nokon forkunnskapsboks; føresett i kap. 6, 8, 13 og 17.
+    tekst_laerar: >-
+      Trykket nede i jorda eller i ein bre kjem av vekta av alt som ligg over. Dess djupare, dess høgare trykk.
+      Smelting i mantelen, metamorfose, rørsla i breis og diagenese føreset dette.
+    tekst_elev: >-
+      Jo djupare ned du kjem, jo meir ligg over deg, og jo høgare blir trykket.
+    doeme: >-
+      Same idé som når det trykkjer i øyra når du dykkar: vekta av vatnet over deg aukar med djupna.
+    misoppfatning: >-
+      At trykk og temperatur er det same, eller at høgt trykk alltid gjer at ein bergart smeltar.

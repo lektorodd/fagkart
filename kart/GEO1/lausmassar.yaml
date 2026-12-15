@@ -1,0 +1,351 @@
+klynge: lausmassar
+namn: Sediment, lausmassar og sedimentære bergartar
+nodar:
+
+  - id: sediment-lausmasse-bergart
+    type: omgrep
+    nivaa: 1
+    namn: Sediment, lausmasse og sedimentær bergart
+    sfaerar: [geosfaeren, hydrosfaeren, kryosfaeren, atmosfaeren, biosfaeren]
+    km: [km03, km05]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Sediment er laust materiale som er frakta og avsett av vatn, is, vind eller tyngdekrafta, eller som er felt ut
+      eller laga av liv. Det blir delt i klastisk (bitar av mineral og bergartar), biogent (laga av liv, til dømes torv)
+      og kjemisk sediment (felt ut frå oppløyste stoff, til dømes gips). Lausmassar er alt laust materiale som ligg
+      over fast fjell, og dei fleste i Noreg er sediment. Ein sedimentær bergart er sediment som har vorte fast.
+      Grensene er ikkje skarpe: skjelsand er bioklastisk.
+    tekst_elev: >-
+      Sediment er laust materiale som er flytta og lagt att av vatn, is, vind eller tyngdekrafta, eller laga av
+      liv. Lausmassar er alt laust over fast fjell. Blir sedimentet til fast bergart, er det ein sedimentær bergart.
+    doeme: >-
+      Fin sand er klastisk, torv er biogent og gips som blir felt ut når sjøvatn dampar bort, er kjemisk.
+      Skjelsand er knuste skjel, altså bitar av liv.
+    misoppfatning: >-
+      At sediment og sedimentær bergart er det same. Sediment er det lause materialet, bergarten er det som
+      har vorte fast.
+    byggjer_paa: [forvitring-og-erosjon]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: kornstorleik
+    type: omgrep
+    nivaa: 1
+    namn: Kornstorleik
+    sfaerar: [geosfaeren]
+    km: [km03, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Kornstorleik er den viktigaste eigenskapen ved eit klastisk sediment. Dei norske namna er leire, silt, sand,
+      grus, stein og blokk. Grensene er avtalar, ikkje naturlover, og dei er ulike frå Wentworth-skalaen. Kvar
+      grense frå leire til grus er om lag 30 gonger større enn den førre, så ein teiknar kornstorleik på
+      logaritmisk akse. Ordet leire har to tydingar: ein kornstorleik og ei gruppe flakforma leirmineral.
+    tekst_elev: >-
+      Sediment blir delt etter kor store korna er: leire, silt, sand, grus, stein og blokk. Grensene er avtalar, så
+      sjekk kva skala eit kart eller ein tekst brukar. Ordet leire kan tyde både kornstorleik og mineral.
+    doeme: >-
+      I norske geotekniske rapportar er sand korn mellom $0{,}063$ og $2$ mm, og leire er korn under $0{,}002$ mm.
+      Wentworth-skalaen set grensa mellom leire og silt ved om lag $0{,}004$ mm.
+    misoppfatning: >-
+      At leire alltid er eit mineral. Leire kan vere ein kornstorleik, og ikkje alle korna i leirfraksjonen er
+      leirmineral.
+    djupn:
+      - >-
+        Du får to kornfordelingskurver utan namn. Den eine er bratt, den andre slak. Kva kan dei vere, og kva treng du å vite for å vere sikker?
+    byggjer_paa: [sediment-lausmasse-bergart]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: sortering-rundingsgrad
+    type: omgrep
+    nivaa: 1
+    namn: Sortering og rundingsgrad
+    sfaerar: [geosfaeren, hydrosfaeren, atmosfaeren, kryosfaeren]
+    km: [km03, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Sortering fortel kor like store korna er. Vind, elvar og bølgjer sorterer, isen gjer det ikkje, så morene er
+      dårleg sortert medan strand- og breelvavsetjingar er godt sorterte. Rundingsgrad fortel kor slipte kantane
+      er, og sfærisitet kor nær forma er ei kule. Begge fortel mindre om transporten enn ein skulle tru:
+      sortering kjem òg an på kva som fanst å frakte, og kor fort eit korn blir runda kjem an på storleik og
+      bergart. Sand blir knapt runda i elvar. Ingeniørar kallar ein masse med mange storleikar velgradert, som
+      geologen kallar dårleg sortert.
+    tekst_elev: >-
+      Sortering seier kor like store korna er. Rundingsgrad seier kor slitne kantane er. Eit rundt korn har
+      ikkje alltid reist langt, og ein godt sortert masse viser berre noko om transporten.
+    doeme: >-
+      Morene har leire og blokker om kvarandre og er dårleg sortert. Sand frå ei strand er godt sortert. Ein
+      godt runda kalkstein kan ha reist kort, medan eit kantete kvartskorn kan ha reist langt.
+    misoppfatning: >-
+      At runde korn alltid har reist langt. Mjuke bergartar blir runda fort, og små, harde sandkorn blir knapt
+      runda.
+    djupn:
+      - >-
+        Ein ven seier at steinane på ei strand må ha reist langt fordi dei er runde. Kva vil du svare?
+    byggjer_paa: [kornstorleik]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: lausmassekartet
+    type: representasjon
+    nivaa: 1
+    namn: Lausmassekartet
+    sfaerar: [geosfaeren]
+    km: [km05]
+    kjerneelement: [feltarbeid, modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      NGU sitt lausmassekart viser kva lausmasse som dominerer dei øvste metrane, sortert etter korleis massen vart
+      laga: morene, breelvavsetjing, elveavsetjing, hav- og fjordavsetjing, strandavsetjing, skredmateriale,
+      forvitringsmateriale, torv og myr, vindavsetjing, fyllmasse og bart fjell. Mange einingar finst òg som tynt
+      dekke. Kartet er eit geologisk kart, ikkje eit jordsmonnskart, og er aldri betre enn målestokken. Store delar
+      av Noreg har lite lausmassar fordi isen tok med seg det som låg der før, og fordi bølgjene vaska bort massane
+      då landet steig.
+    tekst_elev: >-
+      Lausmassekartet viser kva massar som ligg øvst og korleis dei vart laga. Det viser ikkje alt som ligg
+      under, og ikkje jordsmonnet. Sjekk alltid målestokken.
+    doeme: >-
+      Sentrum av Bergen og dalbotnen sør til Mindemyren er fyllmasse, medan resten er mest bart fjell eller tynn
+      morene. Torva under fyllinga i Mindemyren står ikkje på kartet.
+    misoppfatning: >-
+      At eit grovt regionalt kart kan brukast til å planleggje byggjefelt. Ved Tveiteråsvegen i Fana viste det bart
+      fjell der boringar fann lausmassar.
+    djupn:
+      - >-
+        Ein utbyggjar vil byggje på ei flate 40 moh. i indre Hardanger. Kva lausmassar kan liggje der, og kva bør undersøkjast?
+    byggjer_paa: [sediment-lausmasse-bergart, kartlag-vektor-raster, morene-og-breelvavsetjing]
+    brukar: []
+    doeme_paa: [berggrunnskart-lausmassekart]
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: marin-leire-kvikkleire
+    type: forklaring
+    nivaa: 1
+    namn: Marin leire og kvikkleire
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km05, km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Marin leire vart avsett i sjøen då isen smelta. I saltvatn klumpar leirflaka seg saman til ein open struktur,
+      som eit korthus. Landhevinga la leira på land, og ferskt grunnvatn har sidan vaska ut mykje av saltet.
+      Kjem saltinnhaldet under om lag $2$ g/l, kan leira bli kvikk: ho står støtt, men når strukturen blir
+      forstyrra, fell han saman og leira flyt. Difor finst kvikkleire berre under marin grense. Ho ligg som lommer
+      der vatn har strøymt gjennom, ikkje overalt. Kvikkleire er vanlegare på Austlandet og i Trøndelag enn på
+      Vestlandet. Utvaskingsforklaringa er den vanlege i Noreg, men svenske forskarar har peikt på at andre stoff
+      òg kan spele inn.
+    tekst_elev: >-
+      Leire som vart avsett i havet har ein open struktur som saltet held saman. Vaskar grunnvatnet ut saltet,
+      kan leira bli kvikk: fast til ho blir rørt, så flyt ho. Det gir store skred.
+    doeme: >-
+      Gjerdrum i 2020: om lag $1{,}35$ millionar $\text{m}^3$ rasa ut, og elleve menneske døydde. På
+      Vestlandet er kvikkleire funnen blant anna i Greidalen i Bjørnafjorden.
+    misoppfatning: >-
+      At kvikkleire er flytande leire. Ho er fast og kan stå støtt lenge, men flyt når ho blir forstyrra.
+    djupn:
+      - >-
+        Kvifor har Vestlandet lite lausmassar og lite kvikkleire, medan Trøndelag har mykje?
+    byggjer_paa: [kornstorleik, marin-grense, relativt-havnivaa]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: jordsmonn-podsol
+    type: omgrep
+    nivaa: 1
+    namn: Jordsmonn og podsol
+    sfaerar: [geosfaeren, biosfaeren, hydrosfaeren]
+    km: [km05]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Jordsmonn er det øvste laget der mineralkorn, organisk stoff, vatn, luft og liv verkar saman. I Noreg er
+      mormaterialet ofte morene, ikkje fjellet under. Podsol er vanleg i barskog og lynghei på næringsfattig
+      berggrunn. Organiske syrer frå råhumus løyser jern og aluminium, som blir ført ned. Det gir eit gråkvitt
+      utvaskingssjikt over eit raudbrunt utfellingssjikt, der stoffa kan sementere korna til aurhelle. I dyrka mark
+      blandar plogen inn utvaskingssjiktet. Lausmassekartet viser massane, ikkje jordsmonnet som er laga i dei.
+    tekst_elev: >-
+      Jord blir laga i lausmassane etter istida. I podsol vaskar syrer frå råhumus jern og aluminium ned, så
+      du ser eit gråkvitt sjikt over eit raudbrunt.
+    doeme: >-
+      Der det veks mykje blåbærlyng på næringsfattig morene, er jorda ofte podsol. I Bergensbogane gir
+      glimmerskifer betre jord, til dømes på Ask på Askøy.
+    misoppfatning: >-
+      At all jord på Vestlandet er podsol, eller at lausmassekartet viser jordsmonn. Myr, torv og tynn jord rett
+      på fjellet finst òg.
+    djupn:
+      - >-
+        Kvifor er jorda i Noreg sjeldan laga av fjellet rett under?
+    byggjer_paa: [lausmassekartet, kjemisk-forvitring]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: [lausmassekartet]
+    representerast_som: []
+
+  - id: lausmassar-som-ressurs
+    type: forklaring
+    nivaa: 1
+    namn: Lausmassar som ressurs
+    sfaerar: [geosfaeren]
+    km: [km05, km09]
+    kjerneelement: [mennesket]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Sand og grus er naturlege lausmassar sorterte av elvar, smeltevatn og bølgjer. Pukk er fast fjell som er
+      sprengt og knust. Det meste av byggeråstoffet i Noreg er pukk, og over ein tredjedel blir eksportert.
+      Råstoffet er tungt og billig, så transporten bestemmer kor langt det løner seg å køyre det. Uttak gir
+      konfliktar om dyrka mark, støy og trafikk, og sand og grus i breelvavsetjingar kan òg vere grunnvassmagasin.
+    tekst_elev: >-
+      Sand, grus og pukk er det ein byggjer med. Det meste er pukk, og det er dyrt å køyre langt. Difor vil ein ha
+      uttaket nær byen, men nær byen bur det folk.
+    doeme: >-
+      I 2024 vart det selt $81{,}3$ millionar tonn byggeråstoff, og $71{,}6$ millionar tonn var pukk. Bergen har
+      lite sand og grus og hentar massar frå andre kommunar.
+    misoppfatning: >-
+      At byggeråstoff for det meste er sand og grus. Det meste er knust fjell.
+    djupn:
+      - >-
+        Kvifor blir det meste av byggeråstoffet i Noreg laga av fast fjell, ikkje henta som grus?
+    byggjer_paa: [sediment-lausmasse-bergart, sortering-rundingsgrad]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: diagenese
+    type: forklaring
+    nivaa: 1
+    namn: "Diagenese: frå sediment til bergart"
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Diagenese eller litifisering er dei endringane som gjer laust sediment til fast bergart når nye lag
+      blir avsette oppå. Han har to delar: kompaksjon (vekta frå laga over pressar korna tettare og
+      vatn blir pressa ut) og sementering (mineral som kvarts, kalsitt, hematitt og leirmineral blir felte ut
+      i porene og limer korna saman). Sementen er avgjerande: pressar du sand saman utan sement, fell
+      han frå kvarandre. Ned til 2–2,5 km er det kompaksjonen som tek porene, og djupare tek sementeringa over.
+      Kvar diagenesen går over i metamorfose, er geologane ikkje samde om.
+    tekst_elev: >-
+      Sediment blir til bergart ved kompaksjon (korna blir pressa tettare) og sementering (mineral limer
+      korna saman). Trykk åleine er ikkje nok. Det er sementen som gjer bergarten fast.
+    doeme: >-
+      Laga under Vatlestraumen ved Bjorøy er frå jura, men delar av dei er framleis laus sand. Dei har
+      aldri lege djupare enn om lag 1 km eller vore så varme at sementen fall ut. Pressar du fuktig sand i eit begar, held han ikkje saman
+      når du slepp.
+    misoppfatning: >-
+      At sedimentære bergartar berre blir laga av trykk. Utan sement fell sanden frå kvarandre når du slepp
+      trykket.
+    djupn:
+      - >-
+        Kvifor er «sedimentære bergartar blir laga av trykk» ei for enkel forklaring?
+      - >-
+        Kvifor er sandsteinar som har lege djupt, dårlegare reservoar enn sandsteinar som har lege grunt?
+    byggjer_paa: [bergartsgruppene, sediment-lausmasse-bergart, trykk]
+
+  - id: sedimentaere-bergartar
+    type: omgrep
+    nivaa: 1
+    namn: "Sedimentære bergartar"
+    sfaerar: [geosfaeren, hydrosfaeren, biosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Klastiske bergartar er namngitt etter kornstorleik: konglomerat (runda bitar over 2 mm) og breksje
+      (kantete bitar), sandstein (0,063–2 mm; kvartssandstein, arkose, gråvakke) og leirstein og
+      siltstein av slam. Leirskifer er ein slambergart som kløyver i tynne plater. Kjemiske og biogene
+      bergartar: kalkstein (mest skal frå organismar, brusar i saltsyre), evaporittar (salt som blir
+      felt ut når sjøvatn dampar bort), kol (frå torv i myr) og flint. Slambergartane er truleg om lag 80 %
+      av alle sedimentære bergartar. I Noreg er dei få fordi dei fleste er erodert bort, og finst der dei har
+      sokke ned i basseng, som i Oslofeltet og devonbassenga på Vestlandet.
+    tekst_elev: >-
+      Dei viktigaste er konglomerat, sandstein, leirskifer, kalkstein, kol og evaporittar. Klastiske
+      bergartar blir namngitt etter kornstorleiken, kalkstein etter at han brusar i syre.
+    doeme: >-
+      Konglomeratet på Sandviksfjellet er laga av elvegrus, og kornstorleiken over 2 mm gir namnet. Ein bit
+      kalkstein brusar når du dryppar fortynna saltsyre på han, og ein bit sandstein gjer det ikkje. Då
+      veit du at den eine er kalsitt.
+    misoppfatning: >-
+      At skifer alltid er ein metamorf bergart. Leirskifer er sedimentær og kløyver langs lag, medan
+      glimmerskifer er metamorf og kløyver fordi glimmeret har vakse i éi retning.
+    djupn:
+      - >-
+        Kvifor kan fossil finnast i fyllitten på Ulven, men ikkje i gneisen rundt Bergen?
+      - >-
+        Kvifor finst det kol frå tertiær på Svalbard, men ikkje på fastlandet?
+    byggjer_paa: [diagenese, kornstorleik]
+    forvekslast_med: [foliasjon]
+    representerast_som: [sedimentaere-strukturar]
+
+  - id: sedimentaere-strukturar
+    type: representasjon
+    nivaa: 1
+    namn: "Sedimentære strukturar og avsetjingsmiljø"
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km03, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Sedimentære strukturar er spor etter korleis sedimentet vart avsett. Kryssjikt vandrar med straumen
+      og hallar den vegen straumen gjekk, og dei er skorne av øvst. Straumriller er asymmetriske og
+      bølgjeriller symmetriske. Tørkesprekker smalnar nedover og viser at staden låg tørr. Gradert
+      lagdeling går frå grovt nedst til fint øvst, og vart avsett av ein straum som mista fart (til dømes ein
+      turbiditetsstraum). Fossil og sporfossil fortel om hav eller land og om vatnet. Strukturane viser
+      kva som var opp i folda lag. Avsetjingsmiljøet blir lese ut frå fleire spor saman: kornstorleik og
+      sortering, strukturar, fossil og farge. Eitt spor åleine er sjeldan nok.
+    tekst_elev: >-
+      Kryssjikt, riller, tørkesprekker og gradert lagdeling fortel om straum og tørke, og kva som var opp. Saman
+      med kornstorleik og fossil fortel dei kva miljø sedimentet vart avsett i.
+    doeme: >-
+      Ein sandstein med runde, godt sorterte korn og kryssjikt som er fleire meter høge vart truleg
+      avsett av vind i ein ørken. Du finn kryssjikt der laga bøyer seg slakt inn mot toppen av laget. Då er laga
+      truleg velta.
+    misoppfatning: >-
+      At eitt enkelt kjenneteikn avgjer miljøet. Gradert lagdeling kan kome frå ein turbiditetsstraum
+      i havet, men òg frå oske som fell gjennom vatn, og raud farge tyder oksygen, men ikkje alltid tørt klima.
+    djupn:
+      - >-
+        Ein sandstein har runde, godt sorterte kvartskorn og kryssjikt som er fleire meter høge. Kva slags miljø vart han avsett i?
+      - >-
+        I ei fjellside ligg lag der kryssjikta bøyer seg slakt inn mot toppen av kvart lag. Kva har skjedd med laga?
+      - >-
+        Kva seier Walthers lov, og kva fortel ei lagrekkje med sand, slam og kalk oppover?
+    byggjer_paa: [sedimentaere-bergartar, sortering-rundingsgrad, superposisjon]
+
+  # --- nivå 2 ---
+
+  - id: walthers-lov
+    type: omgrep
+    nivaa: 2
+    namn: "Walthers lov"
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Walthers lov seier at miljø som ligg oppå kvarandre i ei samanhengande lagrekkje, låg side om side då
+      dei vart avsette. Stig havet, flyttar miljøa seg innover, og slam blir avsett oppå sand og kalk oppå
+      slam. Lova gjeld berre der lagrekkja er samanhengande: ved ein diskordans kan tusenvis av år mangle,
+      og då treng ikkje miljøa ha lege side om side.
+    tekst_elev: >-
+      Miljø som ligg oppå kvarandre i ei samanhengande lagrekkje, låg side om side då dei vart avsette.
+      Det gjeld ikkje om det er ein diskordans i lagrekkja.
+    doeme: >-
+      Ei lagrekkje med sand nedst, så slam og så kalk viser at havet steig, for miljøa flytta seg innover
+      mot land. Er det ein diskordans mellom sanden og slammet, gjeld ikkje lova.
+    misoppfatning: >-
+      At lova alltid gjeld for lag som ligg oppå kvarandre. Ho gjeld berre for ei samanhengande lagrekkje utan hòl i tid.
+    byggjer_paa: [sedimentaere-strukturar, diskordans]

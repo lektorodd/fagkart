@@ -1,0 +1,277 @@
+klynge: magma
+namn: Magma og vulkanar
+nodar:
+
+  # --- Magmatiske bergartar (kap. 6) ---
+
+  - id: mantelen-er-fast
+    type: forklaring
+    nivaa: 1
+    namn: Mantelen er fast, men kan smelte på tre måtar
+    sfaerar: [geosfaeren]
+    km: [km02, km03]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      S-bølgjer går gjennom heile mantelen, så han er fast. Ein bergart smeltar når
+      temperaturen kjem over smeltekurva (solidus), som ligg ved høgare temperatur jo høgare
+      trykket er. Det skjer på tre måtar. Trykkavlasting: mantelen stig under ryggar og
+      hotspotar, og trykket fell. Vatn kjem til: vatn frå den søkkande plata senkar smeltekurva
+      i mantelkilen (fluksmelting). Varme kjem til: basaltsmelte varmar og smeltar skorpa.
+    tekst_elev: >-
+      Mantelen er fast, men han smeltar litt tre stader: der trykket fell (ryggar og hotspotar),
+      der vatn kjem til (subduksjonssoner), og der varm magma smeltar skorpa.
+    doeme: >-
+      Mantelen smeltar ved om lag 800–940 °C med vatn, men treng om lag 1300–1500 °C utan vatn.
+      Vulkanane ved ei subduksjonssone ligg der plata er om lag 100 km djup.
+    misoppfatning: >-
+      At mantelen smeltar fordi han blir varmare når han stig, eller at plata sjølv smeltar og
+      lagar vulkanane. Under ryggen er det trykket som fell, og ved subduksjon er det mantelen over plata som smeltar.
+    byggjer_paa: [lag-i-jorda, trykk, plategrenser]
+
+  - id: delvis-smelting
+    type: omgrep
+    nivaa: 1
+    namn: Delvis smelting
+    sfaerar: [geosfaeren]
+    km: [km02, km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein bergart smeltar aldri heilt, ofte berre nokre få prosent. Smelta blir til langs
+      korngrensene og tek litt frå fleire mineral samtidig. Ho får difor ei anna samansetjing
+      enn bergarten ho kom frå. Peridotitt i mantelen har om lag 45 % $\mathrm{SiO_2}$, og
+      smelta får om lag 50 % og blir basalt. Skorpa gir på same måte ei granittisk smelte.
+      Delvis smelting forklarer kvifor det finst så mange ulike magmatiske bergartar.
+    tekst_elev: >-
+      Ein bergart smeltar berre delvis. Smelta får meir silisium enn bergarten ho kom frå. Slik
+      kan peridotitt i mantelen gi basalt, og skorpa gi granitt.
+    doeme: >-
+      Peridotitt med om lag 45 % $\mathrm{SiO_2}$ gir ei basaltsmelte med om lag 50 %. Det som blir
+      att, har meir olivin enn før.
+    misoppfatning: >-
+      At minerala smeltar éin og éin, slik voks smeltar før stein. Smelta blir til langs
+      korngrensene og tek litt frå fleire mineral samtidig.
+    djupn:
+      - >-
+        Forklar korleis ein mantel med lite silisium kan lage basalt, og korleis basalt kan føre til at det blir granitt.
+    byggjer_paa: [mantelen-er-fast]
+
+  - id: bowens-reaksjonsserie
+    type: forklaring
+    nivaa: 1
+    namn: Bowens reaksjonsserie
+    sfaerar: [geosfaeren]
+    km: [km03]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Når magma blir kaldare, krystalliserer ikkje alle mineral samtidig. Mønsteret har to
+      greiner: dei mørke minerala (olivin, pyroksen, amfibol, biotitt) og plagioklas, som
+      går frå kalsiumrik til natriumrik. Til slutt kjem kalifeltspat, muskovitt og kvarts.
+      Mønsteret forklarer kvifor basalt og gabbro er mørke og granitt er lys. Men serien er
+      eit vanleg mønster, ikkje ei fast rekkjefølgje. Han avheng av trykk, vassinnhald og
+      samansetjing, og vatn får plagioklas til å kome seinare. Fraksjonert krystallisasjon
+      er éin grunn til variasjon, og blanding og assimilasjon betyr meir enn Bowen trudde.
+    tekst_elev: >-
+      Mineral krystalliserer i eit vanleg mønster: olivin og kalsiumrik plagioklas først, kvarts
+      sist. Det er eit mønster, ikkje ei stige med fast rekkjefølgje.
+    doeme: >-
+      Same utgangsmagma starta å krystallisere plagioklas ved om lag 1200 °C utan vatn og ved
+      om lag 990 °C med vatn. Trykket var òg ulikt i forsøka.
+    misoppfatning: >-
+      At serien er ei stige med fast rekkjefølgje. Rekkjefølgja endrar seg med vatn, trykk og
+      samansetjing. Fraksjonert krystallisasjon er heller ikkje den viktigaste kjelda til ulike magmaer.
+    djupn:
+      - >-
+        Bowens reaksjonsserie blir ofte teikna som ein stige med fast rekkjefølgje. Kva er rett og kva er for enkelt?
+    byggjer_paa: [mineral-og-bergart]
+
+  - id: krystallgraut
+    type: forklaring
+    nivaa: 2
+    namn: Krystallgraut i staden for magmakammer
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Mykje av magmaen i skorpa ligg som ein krystallgraut: eit nettverk av krystallar som
+      held kvarandre oppe, med smelte i mellomromma. Smelta kan samle seg i lommer som veks,
+      kjem i rørsle og gir utbrot, eller størknar utan å nå overflata. Grauten oppfører seg nesten
+      som eit fast stoff, og ny varm magma nedanfrå kan gjere han mobil att.
+    tekst_elev: >-
+      Under vulkanar ligg magma mest som ein graut av krystallar med smelte i mellomromma, ikkje
+      som ein stor sjø av flytande magma.
+    doeme: >-
+      Ei smeltelomme i grauten kan vekse og gi eit utbrot. Ei anna kan størkne til ein
+      djupbergart utan at noko kjem opp.
+    misoppfatning: >-
+      At det ligg eit stort kammer fullt av flytande magma under kvar vulkan. Slik teiknar
+      mange bøker det, men forskarane ser det ikkje lenger slik.
+    byggjer_paa: [delvis-smelting]
+
+  # --- Vulkanar (kap. 7) ---
+
+  - id: vulkanar-plassering
+    type: forklaring
+    nivaa: 1
+    namn: Kvar vulkanane ligg og kvifor
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Vulkanar ligg der mantelen smeltar litt, særleg tre stader: ved spreiingsryggar
+      (trykkavlasting, mest under havet), ved subduksjonssoner (vatn frå plata gir fluksmelting,
+      vulkanane i ei rad inn frå grøfta) og over hotspotar. Island ligg både på ein rygg og
+      over ein hotspot, og har difor mykje vulkansk aktivitet.
+    tekst_elev: >-
+      Vulkanar ligg ved spreiingsryggar, ved subduksjonssoner og over hotspotar. Alle tre
+      stader smeltar mantelen litt, og magma kjem opp.
+    doeme: >-
+      Andesfjella og Stillehavsranda er subduksjon. Hawaii er hotspot midt i ei plate. Island
+      er rygg og hotspot saman.
+    misoppfatning: >-
+      At vulkanar ligg over eit hav av magma, eller at alle ligg ved plategrensene. Hawaii ligg
+      midt i Stillehavsplata, og mantelen er fast.
+    byggjer_paa: [plategrenser, mantelen-er-fast]
+
+  - id: utbrotstypar
+    type: omgrep
+    nivaa: 1
+    namn: Effusive og eksplosive utbrot
+    sfaerar: [geosfaeren, hydrosfaeren, kryosfaeren]
+    km: [km02, km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Effusivt utbrot: lavaen renn roleg ut. Eksplosivt utbrot: magmaen blir riven i småbitar
+      og kasta ut. Alt laust materiale heiter tefra, frå oske til blokker. Det avgjerande er
+      om gassen kan sleppe ut på vegen opp. Det avheng av kor seig magmaen er, kor mykje
+      gass, kor fort ho stig, korleis vegen opp ser ut, og om ho møter vatn eller is. Same
+      vulkan kan difor ha begge slags utbrot. Basalt gir oftast roleg utbrot, seig felsisk magma oftare eksplosivt.
+    tekst_elev: >-
+      Effusivt: lava renn roleg ut. Eksplosivt: magma blir riven i bitar og kasta ut som
+      tefra. Det som avgjer det, er om gassen kjem ut av magmaen på vegen opp.
+    doeme: >-
+      Fagradalsfjall 2021 var roleg basalt i seks månader. Eyjafjallajökull 2010 vart eksplosivt fordi magma møtte is og smeltevatn.
+    misoppfatning: >-
+      At basalt alltid gir rolege utbrot og skjoldvulkanar. Dette er ein tommelfingerregel.
+      Etna og Kīlauea har òg hatt eksplosive utbrot.
+    djupn:
+      - >-
+        Forklar kvifor same vulkan kan ha både rolege og eksplosive utbrot.
+      - >-
+        Kvifor kan eit roleg sprekkeutbrot som Laki påverke klimaet meir enn eit eksplosivt utbrot med høg VEI?
+    byggjer_paa: [vulkanar-plassering, felsisk-mafisk]
+
+  - id: vulkanfarar
+    type: omgrep
+    nivaa: 1
+    namn: Farar frå vulkanar
+    sfaerar: [geosfaeren, atmosfaeren, hydrosfaeren, kryosfaeren]
+    km: [km10]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Lava er sjeldan den farlegaste, ho renn ofte så sakte at folk kjem seg unna. Farar som
+      ikkje er lava: pyroklastiske straumar (glovarm gass og bitar, over 100 km/t), laharar
+      (vatn og vulkansk materiale), tefra og oske, gass ($\mathrm{CO_2}$ og $\mathrm{SO_2}$),
+      jøkulhlaup og tsunamiar. Dei har ulike årsaker, rekkjevidd og tiltak. Tre farar står for
+      nesten 80 % av dødsfalla med kjend årsak frå 1500 til 2017.
+    tekst_elev: >-
+      Lava er sjeldan det farlegaste. Pyroklastiske straumar, tsunamiar og laharar har drepe
+      flest. Oske, gass og jøkulhlaup er òg farar, og dei treng ulike tiltak.
+    doeme: >-
+      Oska frå Eyjafjallajökull i 2010 stengde luftrommet over store delar av Europa.
+      Pyroklastiske straumar står for 28 %, tsunamiar for 26 % og laharar for 26 % av dødsfalla.
+    misoppfatning: >-
+      At lava er den største faren frå vulkanar. Ho øydelegg hus og vegar, som i Grindavík, men
+      har teke færrast liv av farane.
+    djupn:
+      - >-
+        Forklar sagtanna ved Svartsengi. Kva er det GNSS-stasjonen måler, og kva er rekna ut frå modellar?
+      - >-
+        Kvifor kan bakken søkke når magma trengjer inn?
+      - >-
+        Kvifor vart Grindavík skada sjølv om vollane heldt?
+      - >-
+        Lava har teke færrast liv av alle farane frå vulkanar. Kvifor er det likevel rett å seie at lava er ein stor fare på Reykjanes?
+    byggjer_paa: [utbrotstypar]
+
+  - id: vulkanformer
+    type: omgrep
+    nivaa: 2
+    namn: Vulkanformer og VEI
+    sfaerar: [geosfaeren]
+    km: [km02, km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Skjoldvulkan, stratovulkan og kaldera skildrar forma. Sprekkeutbrot og krater skildrar
+      kvar utbrotet kjem ut. Effusivt og eksplosivt skildrar måten. Dette er tre ulike
+      inndelingar som ikkje utelukkar kvarandre, og mange vulkanar høyrer til fleire. VEI
+      (0–8) måler eksplosive utbrot etter tefra, ikkje lava eller dødsfall, og frå VEI 2 er kvart
+      steg om lag ti gonger meir tefra.
+    tekst_elev: >-
+      Vulkanar kan delast etter form, etter kvar utbrotet kjem ut, og etter utbrotsmåten. Mange
+      passar i fleire grupper. VEI seier kor stort eit eksplosivt utbrot er.
+    doeme: >-
+      Etna er ein stratovulkan av basalt med både rolege og eksplosive utbrot. Sundhnúkur på
+      Reykjanes har ikkje bygt noko fjell, og lavaen renn frå lange sprekker.
+    misoppfatning: >-
+      At eit utbrot med mykje lava får høg VEI. Fagradalsfjall 2021 gav om lag 150 millionar
+      $\mathrm{m^3}$ lava, men fekk låg VEI fordi lava ikkje tel.
+    byggjer_paa: [utbrotstypar]
+
+  - id: overvake-vulkan
+    type: prosedyre
+    nivaa: 2
+    namn: Overvake ein vulkan
+    sfaerar: [geosfaeren]
+    km: [km10, km11]
+    kjerneelement: [mennesket, modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Ein kombinerer seismometer (små jordskjelv når magma bryt seg veg), GNSS (rørsler i
+      bakken ned til nokre millimeter), InSAR (radarbilete av heile landskapet) og
+      gassmålingar. Ved Svartsengi stig bakken når magma samlar seg på 4–5 km djup, og søkk
+      ved utbrot. Mengda magma er rekna ut frå ein modell, ikkje målt. Prognosen for kva dag
+      utbrotet kjem, kan bomme. Varselet like før verka. Varslingstida har vore frå om lag halvannan time til nesten fem timar, men kan bli under ein time.
+    tekst_elev: >-
+      Seismometer, GNSS og radarbilete viser at magma samlar seg. Bakken stig, så søkk han ved
+      utbrot. Ein kan seie at utbrot nærmar seg, men ikkje kva dag.
+    doeme: >-
+      20. november 2024: ein sverm av små jordskjelv kl. 22.30, trykkendring i borehol kl.
+      22.37 og opning av sprekken kl. 23.14. Det gav om lag tre kvarter varsel, men varslingstida har vore frå halvannan time til nesten fem timar og kan bli under ein time.
+    misoppfatning: >-
+      At fleire jordskjelv alltid betyr at utbrotet nærmar seg. Før utbrotet i 2021 vart det
+      roligare. Bakken kan òg søkke når magma kjem inn, som over gangen under Grindavík.
+    byggjer_paa: [utbrotstypar, seismiske-bolgjer]
+    brukar: [insar]
+
+  - id: vulkanar-og-klima
+    type: forklaring
+    nivaa: 2
+    namn: Vulkanar og klima
+    sfaerar: [geosfaeren, atmosfaeren]
+    km: [km01, km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Store utbrot kjøler jorda i nokre år, men det er svovelet som gjer det, ikkje oska.
+      $\mathrm{SO_2}$ som kjem til stratosfæren, blir til svoveldropar som spreier sollys
+      tilbake i eit par år. Eit roleg sprekkeutbrot kan påverke klimaet meir enn eit
+      eksplosivt med høg VEI. Vulkanane slepp òg ut $\mathrm{CO_2}$, men hundre til fleire
+      hundre gonger mindre enn menneske. Over millionar av år er det ein del av karbonkretsløpet.
+    tekst_elev: >-
+      Svovel frå store utbrot kjølar jorda i nokre år. Oska fell ned att fort. Vulkanane slepp ut
+      mykje mindre $\mathrm{CO_2}$ enn menneska.
+    doeme: >-
+      Pinatubo 1991 sende om lag 20 millionar tonn $\mathrm{SO_2}$ til stratosfæren, og
+      temperaturen fall om lag 0,2 grader. Laki 1783–1784 var eit roleg sprekkeutbrot som la ei giftig skodde over Europa.
+    misoppfatning: >-
+      At vulkanar slepp ut meir $\mathrm{CO_2}$ enn menneske, eller at Hunga Tonga varma jorda
+      fordi vassdamp er ein drivhusgass. Utbrotet kjølte den sørlege halvkula litt.
+    byggjer_paa: [utbrotstypar, fotosyntese-karbon, raske-og-langsame-prosessar]

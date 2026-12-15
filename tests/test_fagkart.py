@@ -314,6 +314,44 @@ class TestErrors(MapTest):
         self.assertIn("TEST01: 1 feil, 0 åtvaringar", buf.getvalue())
 
 
+class TestNivaa2(MapTest):
+    def test_field_is_built_only_when_meta_has_it(self):
+        self.assertNotIn("nivaa2", bygg.bygg(load_kart("TEST01", self.root)))
+        self.edit("meta.yaml", lambda d: d.__setitem__("nivaa2", "ekstra"))
+        self.assertQuiet()
+        self.assertEqual(bygg.bygg(load_kart("TEST01", self.root))["nivaa2"], "ekstra")
+
+    def test_unknown_value_is_a_schema_error(self):
+        self.edit("meta.yaml", lambda d: d.__setitem__("nivaa2", "valfritt"))
+        self.assertFires("FEIL", "valfritt")
+
+
+class TestTemagrupper(MapTest):
+    def groups(self, groups):
+        self.edit("meta.yaml", lambda d: d.__setitem__("temagrupper", groups))
+
+    def test_groups_are_optional_and_left_out_of_the_build(self):
+        self.assertNotIn("temagrupper", bygg.bygg(load_kart("TEST01", self.root)))
+
+    def test_valid_groups_are_quiet_and_built_as_written(self):
+        g = [{"id": "del-1", "namn": "Del 1", "farge": "tare", "klyngjer": ["modell", "beskrivande"]}]
+        self.groups(g)
+        self.assertQuiet()
+        self.assertEqual(bygg.bygg(load_kart("TEST01", self.root))["temagrupper"], g)
+
+    def test_unknown_colour_and_missing_field(self):
+        self.groups([{"id": "del-1", "namn": "Del 1", "farge": "raud", "klyngjer": ["modell", "beskrivande"]}])
+        self.assertFires("FEIL", "raud")
+        self.groups([{"id": "del-1", "namn": "Del 1", "klyngjer": ["modell", "beskrivande"]}])
+        self.assertFires("FEIL", "farge")
+
+    def test_unknown_twice_forkunnskap_and_missing_klynge(self):
+        self.groups([{"id": "a", "namn": "A", "farge": "tare", "klyngjer": ["modell", "finst-ikkje", "forkunnskap"]},
+                     {"id": "a", "namn": "B", "farge": "lyng", "klyngjer": ["modell"]}])
+        self.assertFires("FEIL", "ukjend klynge «finst-ikkje»", "forkunnskap høyrer ikkje", "«modell» står òg",
+                         "finst fleire gonger", "utan temagruppe: «beskrivande»")
+
+
 class TestLoeyper(MapTest):
     def route(self, **changes):
         self.edit("loeyper.yaml", lambda d: d["loeyper"][0].update(changes))

@@ -14,6 +14,7 @@
     "versjon": {"type": "string", "minLength": 1},
     "kjelde": {"type": ["string", "null"]},
     "forkunnskapsfag": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "nivaa2": {"enum": ["detalj", "ekstra"]},
     "kjerneelement": {
       "type": "array",
       "items": {
@@ -23,6 +24,20 @@
         "properties": {
           "id": {"$ref": "#/$defs/slug"},
           "namn": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "temagrupper": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "namn", "farge", "klyngjer"],
+        "properties": {
+          "id": {"$ref": "#/$defs/slug"},
+          "namn": {"type": "string", "minLength": 1},
+          "farge": {"enum": ["havbla", "tare", "lyng", "molte", "tyttebaer", "petrol", "blabaer"]},
+          "klyngjer": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/slug"}}
         }
       }
     },

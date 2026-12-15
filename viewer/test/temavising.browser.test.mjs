@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir, openSide, closeSide } from './browser.mjs';
+import { openMap, skip, viewerDir, openSide, closeSide, pickMode, modeShown } from './browser.mjs';
 import { mainMap } from './kart.mjs';
 
 const MAP = path.join('..', 'dist', `${mainMap}.json`); // nivaa 1 and 2, forkunnskap, 7 temaa
@@ -113,29 +113,30 @@ test('a click on a grey node opens the tema it belongs to, with the node chosen'
   } finally { await close(); }
 });
 
-test('"Alle tema", Escape (when nothing is chosen) and the level buttons go back to the surface', opts, async () => {
+test('"Alle tema", Escape (when nothing is chosen) and a level go back to the surface; in a tema the level buttons are away', opts, async () => {
   const { page, errors, close } = await openMap(MAP);
   try {
     const cid = (await temaer(page)).find((c) => c !== 'forkunnskap');
     const back = async (how, level) => {
       await open(page, cid);
       assert.equal((await info(page)).tema, cid);
+      assert.equal(await page.isVisible('#levelBtns'), false, 'in a tema the way back is "Alle tema"');
       await how();
       await settled(page, null);
       const v = await info(page);
       assert.equal(v.tema, null);
       assert.ok(!v.bar && v.areas > 0 && v.frames === 0, JSON.stringify({ bar: v.bar, areas: v.areas }));
       assert.equal(v.level, level);
-      assert.deepEqual(v.pressed, [level === 'detalj' ? 'kart' : level]); // Detalj is Kart zoomed in: the Kart button stays pressed
+      assert.deepEqual(v.pressed, ['kart']); // Tema, Kart and Detalj are the one surface: "Kart" is pressed
     };
     await back(() => page.click('#temaBack'), 'tema');
     await back(() => page.keyboard.press('Escape'), 'tema');
-    await back(() => page.click('#levelBtns button[data-level="tema"]'), 'tema');
-    await back(() => page.click('#levelBtns button[data-level="kart"]'), 'kart');
+    await back(() => page.evaluate(() => window.__fk.goLevel('tema')), 'tema');
+    await back(() => page.evaluate(() => window.__fk.goLevel('kart')), 'kart');
     await back(() => page.evaluate(() => window.__fk.goLevel('detalj')), 'detalj');
     // the surface stands on the tema we came from: Kart and Detalj show it, not some other place
     await open(page, cid);
-    await page.click('#levelBtns button[data-level="kart"]');
+    await page.evaluate(() => window.__fk.goLevel('kart'));
     await settled(page, null);
     const a = await page.evaluate((c) => { const p = window.__cy.getElementById('a:' + c).renderedPosition(); return { dx: p.x - window.__cy.width() / 2, dy: p.y - window.__cy.height() / 2 }; }, cid);
     assert.ok(Math.abs(a.dx) < 60 && Math.abs(a.dy) < 60, JSON.stringify(a));
@@ -263,13 +264,13 @@ test('the layers work in the tema view: 1P holes and badges, filter, implied arr
     }
     await closeSide(page);
     // the student view keeps the tema; a chosen node shows its arrows and dims the rest
-    await page.click('#modeSeg button[data-mode="elev"]');
+    await pickMode(page, 'elev');
     const own = (await info(page)).own[0];
     await page.evaluate((id) => window.__fk.select(id, { center: false }), own);
     await wait(page, 400);
     const sel = await page.evaluate(() => ({ nbr: window.__cy.edges('.nbr').length, dim: window.__cy.nodes('[kind="node"]').filter((n) => n.hasClass('dim')).length, tema: window.__fk.state.tema }));
     assert.ok(sel.nbr > 0 && sel.dim > 0 && sel.tema === cid, JSON.stringify(sel));
-    await page.click('#modeSeg button[data-mode="laerar"]');
+    await pickMode(page, 'laerar');
     // a competence goal of the tema: its nodes are lit, the rest dims, the view stays; a goal outside it takes you to the surface
     await page.keyboard.press('Escape');
     const goals = await page.evaluate((c) => [...document.querySelectorAll('#temaGoals .kmchip')].map((b) => b.textContent), cid);
@@ -453,13 +454,13 @@ test('a map without nivaa (all nodes level 1) has the tema view too', { skip }, 
   } finally { await close(); }
 });
 
-test('a level button pressed while a tema is opening cancels the opening', opts, async () => {
+test('a level asked for while a tema is opening cancels the opening', opts, async () => {
   const { page, errors, close } = await openMap(MAP);
   try {
     const cid = (await temaer(page)).find((c) => c !== 'forkunnskap');
     await page.evaluate((c) => window.__fk.openTema(c), cid);
     await wait(page, 30);
-    await page.click('#levelBtns button[data-level="kart"]');
+    await page.evaluate(() => window.__fk.goLevel('kart'));
     await wait(page, 1000);
     const v = await info(page);
     assert.equal(v.tema, null);

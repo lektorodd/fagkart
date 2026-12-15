@@ -98,7 +98,7 @@ test('phone: a løype is picked, the drawer closes, step 1 is open with "steg 1 
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(base(first.page));
     await ready(page);
-    await page.tap('#moreBtn');
+    await openSide(page, 'stiar', { tap: true });
     await page.tap(`#side [data-loeype="${ROUTE}"]`);
     await page.waitForTimeout(700);
     assert.equal(await page.getAttribute('#moreBtn', 'aria-expanded'), 'false');

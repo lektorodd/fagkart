@@ -28,9 +28,11 @@ test('versjon.json and kart.json carry the viewer version and the build id; two 
     assert.equal(a.flat.visning, pkg.version);
     assert.match(a.flat.bygg, /^[0-9a-f]{7}$/);
     assert.deepEqual(Object.keys(a.flat), ['kart', 'versjon', 'visning', 'bygg', 'fil']);
-    assert.deepEqual(a.pub, { ...a.flat, fil: 'index.html' });
+    // the page in publiser/ is built without rooms and comments: its own id, the one kart.json names
+    assert.deepEqual({ ...a.pub, bygg: a.flat.bygg }, { ...a.flat, fil: 'index.html' });
+    assert.match(a.pub.bygg, /^[0-9a-f]{7}$/);
     assert.equal(a.kart[0].visning, pkg.version);
-    assert.equal(a.kart[0].bygg, a.flat.bygg);
+    assert.equal(a.kart[0].bygg, a.pub.bygg);
     assert.equal(b.flat.bygg, a.flat.bygg, 'same code, same id');
     assert.ok(a.html.includes(`<meta name="fagkart-visning" content="${pkg.version}+${a.flat.bygg}">`));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

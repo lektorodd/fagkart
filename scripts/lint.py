@@ -190,9 +190,38 @@ def lint_kart(kart):
                 add("ÅTVARING", rel, n["id"], f"bokmålsord i {fld}: {', '.join(words)}")
 
     check_loeyper(kart, by_id, graph, add)
+    check_temagrupper(kart, meta_file, add)
     check_endringar(kart, add)
     check_kjelder(kart, meta_file, add)
+    check_djupn(kart, nodes, add)
+    check_sfaerar(nodes, add)
     return sorted(out, key=lambda f: f.level != "FEIL")  # errors first, stable otherwise
+
+
+def check_temagrupper(kart, meta_file, add):
+    """temagrupper in meta.yaml: every tema of the map in exactly one group (forkunnskap in none)."""
+    groups = kart.meta.get("temagrupper")
+    if not groups:
+        return
+    tema = [d["klynge"] for rel, d in kart.files
+            if not rel.endswith("/meta.yaml") and isinstance(d, dict) and d.get("klynge") and d["klynge"] != "forkunnskap"]
+    home, ids = {}, set()
+    for g in groups:
+        if g["id"] in ids:
+            add("FEIL", meta_file, g["id"], "temagruppe-ID-en finst fleire gonger")
+        ids.add(g["id"])
+        for k in g["klyngjer"]:
+            if k == "forkunnskap":
+                add("FEIL", meta_file, g["id"], "forkunnskap høyrer ikkje til nokon temagruppe (han er alltid grå)")
+            elif k not in tema:
+                add("FEIL", meta_file, g["id"], f"temagruppa peikar på ukjend klynge «{k}»")
+            elif k in home:
+                add("FEIL", meta_file, g["id"], f"klynga «{k}» står òg i temagruppa «{home[k]}»")
+            else:
+                home[k] = g["id"]
+    missing = [k for k in tema if k not in home]
+    if missing:
+        add("FEIL", meta_file, "temagrupper", "klyngjer utan temagruppe: " + quote(missing))
 
 
 def check_loeyper(kart, by_id, graph, add):
@@ -286,6 +315,45 @@ def check_kjelder(kart, meta_file, add):
             add("FEIL", meta_file, km["id"],
                 f"teksten er ikkje ordrett som i {rel}; første skilnad ved teikn {i + 1}: "
                 f"meta «{have[i:i + 20]}» mot kjelde «{want[i:i + 20]}»")
+
+
+DJUPN_LINE = re.compile(r"^\s*(?:\d+\.|[-*])\s+(.+?)\s*$")
+
+
+def check_sfaerar(nodes, add):
+    """sfaerar: the earth spheres of a node (the view Sfærar). Once one node of a map has the field, every node must have it:
+    an empty list says the node goes across the spheres (a method or a tool), a missing field is a node nobody has looked at."""
+    if not any("sfaerar" in n for _, _, n in nodes):
+        return
+    for rel, _, n in nodes:
+        if "sfaerar" not in n and not n.get("utgaatt"):
+            add("FEIL", rel, n["id"], "sfaerar manglar (andre nodar i kartet har feltet; tom liste = på tvers av sfærane)")
+
+
+def check_djupn(kart, nodes, add):
+    """djupn: questions from the book (vivadel 2), each verbatim in kjelder/bok/<KODE>-djupn.md, on core nodes."""
+    used = [(rel, n) for rel, _, n in nodes if n.get("djupn")]
+    if not used:
+        return
+    path = kart.root / "kjelder" / "bok" / f"{kart.kode}-djupn.md"
+    src = path.relative_to(kart.root).as_posix()
+    if not path.is_file():
+        add("FEIL", used[0][0], used[0][1]["id"], f"djupn manglar kjelde: {src} finst ikkje")
+        return
+    source = {norm(m[1]) for m in map(DJUPN_LINE.match, path.read_text(encoding="utf-8").splitlines()) if m}
+    seen = {}
+    for rel, n in used:
+        if n.get("nivaa") == 2:
+            add("ÅTVARING", rel, n["id"], "djupn på ein nivå 2-node (djupn er meint for kjernen)")
+        for q in n["djupn"]:
+            if norm(q) not in source:
+                add("FEIL", rel, n["id"], f"djupn står ikkje ordrett i {src}: «{norm(q)[:50]}»")
+            if norm(q) in seen and seen[norm(q)] != n["id"]:
+                add("ÅTVARING", rel, n["id"], f"same djupn-spørsmål står òg på «{seen[norm(q)]}»")
+            seen.setdefault(norm(q), n["id"])
+            unbalanced, quasi = math_problems(q)
+            if unbalanced:
+                add("FEIL", rel, n["id"], "ubalansert $ i djupn")
 
 
 def report(kode, findings, write=print):

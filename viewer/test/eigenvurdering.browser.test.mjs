@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { openMap, skip, viewerDir, TOUR_DONE, KART_FIRST, openSide, closeSide } from './browser.mjs';
+import { openMap, skip, viewerDir, TOUR_DONE, KART_FIRST, openSide, closeSide, pickMode, modeShown } from './browser.mjs';
 
 const MAP = 'fixtures/DEMO-01.json';
 const KEY = 'fagkart.DEMO-01.eigenvurdering';
@@ -77,12 +77,12 @@ test('"Kva kan eg?" in the top bar: off the first time, on gives line work and t
     assert.equal(await strek(), true);
     assert.equal(await page.evaluate(() => localStorage.getItem('fagkart.DEMO-01.evvising')), 'pa');
     await goto0(page); // a link without ?vising: the student link is remembered, but the switch is back
-    assert.equal(await page.isVisible('#modeSeg'), true);
+    assert.equal(await modeShown(page), true);
     assert.equal(await strek(), true, 'still the student view');
-    await page.click('#modeSeg [data-mode="laerar"]');
+    await pickMode(page, 'laerar');
     assert.equal(await strek(), false, 'the teacher view is the plain map');
     assert.equal(await page.isHidden('#evBtn'), true);
-    await page.click('#modeSeg [data-mode="elev"]');
+    await pickMode(page, 'elev');
     assert.equal(await strek(), true);
     await page.click('#evBtn');
     await page.waitForTimeout(150);
@@ -151,25 +151,25 @@ test('?vising=elev opens the student view, ?vising=laerar the teacher view, and 
     assert.equal(await checked(), 'laerar'); // nothing asked for, nothing remembered
     await goto(page, '?vising=elev');
     assert.equal(await checked(), 'elev');
-    assert.equal(await page.isHidden('#modeSeg'), true, 'the student link has no "Lærar | Elev" switch');
+    assert.equal(await !(await modeShown(page)), true, 'the student link has no "Lærar | Elev" switch');
     await select(page, VARIANS);
     assert.doesNotMatch(await page.textContent('#panel'), /Elevvising er på/, 'nor the line that says so');
     await goto(page); // no parameter (a link to a node, say): the student link is remembered
     assert.equal(await checked(), 'elev');
-    assert.equal(await page.isVisible('#modeSeg'), true, 'without the parameter the switch is back');
+    assert.equal(await modeShown(page), true, 'without the parameter the switch is back');
     await goto(page, '?vising=noko-anna');
     assert.equal(await checked(), 'elev'); // an unknown value is ignored: the remembered choice holds
-    await page.click('#modeSeg [data-mode="laerar"]'); // "Lærar" on the switch forgets the remembered student view
+    await pickMode(page, 'laerar'); // "Lærar" on the switch forgets the remembered student view
     await goto(page);
     assert.equal(await checked(), 'laerar');
-    await page.click('#modeSeg [data-mode="elev"]'); // the switch lasts for this visit only
+    await pickMode(page, 'elev'); // the switch lasts for this visit only
     assert.equal(await checked(), 'elev');
     await goto(page);
     assert.equal(await checked(), 'laerar', 'a teacher who tried "Elev" gets the teacher view on the next load');
     await goto(page, '?vising=laerar');
     assert.equal(await checked(), 'laerar');
     assert.equal(await page.evaluate(() => localStorage.getItem('fagkart.vising')), 'laerar', 'the URL is remembered');
-    assert.equal(await page.isVisible('#modeSeg'), true);
+    assert.equal(await modeShown(page), true);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -245,7 +245,7 @@ test('no mark on a competence goal, a count on its card, and grey neighbours in 
     await goto(page, '?vising=elev');
     await mark(page, VARIANS, 'heilt');
     await mark(page, AVVIK, 'delvis');
-    await page.evaluate((i) => { const b = [...document.querySelectorAll('#kmList .kmitem')].find((x) => x.dataset.km === i); b.click(); }, KM01);
+    await page.evaluate((i) => { const b = [...document.querySelectorAll('#kmList .kmitem')].find((x) => x.dataset.km === i); b.click(); document.querySelector('#malBar .mal-info').click(); }, KM01); // the list goes into the goal view; "Om målet" opens its card
     assert.equal(await page.$('#panel .ev-card'), null);
     assert.match(await page.textContent('#panel .ev-km'), /1 av \d+ kan eg godt/);
     // a neighbour of another tema, grey in the tema view, gets no colour even when it is marked

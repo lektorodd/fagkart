@@ -54,18 +54,43 @@ async function clickEl(page, id) {
   await page.waitForTimeout(500);
 }
 const lvl = (page) => page.evaluate(() => ({ level: window.__fk.KART.level, z: window.__cy.zoom(), sel: window.__fk.state.sel }));
-const goBtn = async (page, level) => { await page.click(`#levelBtns button[data-level="${level}"]`); await wait(page, 1000); }; // from the tema view the way back takes a fade and a glide
+// Detalj has no button of its own any more (Kart and Detalj are one button; Detalj is reached by zooming in): use the hook for it
+const goBtn = async (page, level) => {
+  const sel = `#levelBtns button[data-level="${level}"]`;
+  if (await page.$(sel)) await page.click(sel); else await page.evaluate((lv) => window.__fk.goLevel(lv), level);
+  await wait(page, 1000);
+}; // from the tema view the way back takes a fade and a glide
 // "Fleire val" is closed at the start: open it (and, when asked, the sections that start closed) before touching what is in it
+// On a wide screen in the teacher view (1.1.0) the rail stands in for "Fleire val" and the cog: one button per section, the panel shows that one.
+const railFor = async (page, title) => page.evaluate((t) => {
+  if (!getComputedStyle(document.getElementById('rail')).display.match(/flex|block|grid/) || !document.querySelector('#rail [data-rail-for]')) return null;
+  for (const d of document.querySelectorAll('#side > .sec')) if (d.querySelector('summary').textContent.trim().startsWith(t)) return d.dataset.layer || d.id;
+  return null;
+}, title);
+const clickRail = async (page, key) => {
+  const sel = `#rail [data-rail-for="${key}"]`;
+  if ((await page.getAttribute(sel, 'aria-expanded')) !== 'true') { await page.click(sel); await wait(page, 250); }
+};
 const openMore = async (page, ...sections) => {
+  const key = await railFor(page, sections[0] || 'Filter');
+  if (key && !(await page.isVisible('#moreBtn'))) {
+    await clickRail(page, key);
+    await page.evaluate((k) => { const d = document.querySelector(`#side .sec[data-layer="${k}"]`) || document.getElementById(k); if (d) d.open = true; }, key);
+    await wait(page, 100);
+    return;
+  }
   if ((await page.getAttribute('#moreBtn', 'aria-expanded')) !== 'true') { await page.click('#moreBtn'); await wait(page, 250); }
   for (const t of sections) await page.evaluate((title) => { for (const d of document.querySelectorAll('#side details.sec')) if (d.querySelector('summary').textContent.trim().startsWith(title)) d.open = true; }, t);
   await wait(page, 100);
 };
 // the settings (Vising, file buttons, print) are behind the cog
 const openSet = async (page) => {
+  if (!(await page.isVisible('#setBtn')) && (await page.$('#rail [data-rail-for="innstillingar"]'))) return clickRail(page, 'innstillingar');
   if ((await page.getAttribute('#setBtn', 'aria-expanded')) !== 'true') { await page.click('#setBtn'); await wait(page, 250); }
 };
 const closeMore = async (page) => {
+  const rail = await page.$('#rail [aria-expanded="true"]');
+  if (rail && !(await page.isVisible('#moreBtn'))) { await rail.click(); await wait(page, 250); return; }
   if ((await page.evaluate(() => document.getElementById('app').dataset.more)) === 'open') { await page.click((await page.getAttribute('#setBtn', 'aria-expanded')) === 'true' ? '#setBtn' : '#moreBtn'); await wait(page, 250); }
 };
 // the switch "Vis forkunnskapar" is in "Fleire val": it is opened first and stays open until the next click on the map or the top bar
@@ -516,8 +541,10 @@ const boxPos = (page, cid) => page.evaluate((c) => {
   await checkTemaView(page, 'with a node chosen', false);
   await page.keyboard.press('Escape');
   // a competence goal of the tema, from the bar: its nodes are lit
+  // the goals sit behind the button "N mål": open it first
   const chip = page.locator('#temaGoals .kmchip').first();
   if (await chip.count()) {
+    if (await page.$('#temaGoals .kmmore')) { await page.click('#temaGoals .kmmore'); await wait(page, 200); }
     await chip.click();
     await wait(page, 400);
     await shot(page, 'temavising-km');

@@ -31,6 +31,8 @@
           "doeme": {"$ref": "#/$defs/tekst"},
           "misoppfatning": {"$ref": "#/$defs/tekst"},
           "berre_laerar": {"type": "array", "items": {"type": "string"}},
+          "djupn": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "sfaerar": {"type": "array", "uniqueItems": true, "items": {"enum": ["geosfaeren", "kryosfaeren", "hydrosfaeren", "atmosfaeren", "biosfaeren"]}},
           "byggjer_paa": {"$ref": "#/$defs/slugs"},
           "brukar": {"$ref": "#/$defs/slugs"},
           "doeme_paa": {"$ref": "#/$defs/slugs"},

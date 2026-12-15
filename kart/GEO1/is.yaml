@@ -1,0 +1,406 @@
+klynge: is
+namn: Is og glasiale landformer
+nodar:
+
+  # --- kap. 13: is og kryosfæren ---
+
+  - id: breis
+    type: forklaring
+    nivaa: 1
+    namn: Frå snø til breis og bre
+    sfaerar: [kryosfaeren]
+    km: [km06, km01]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Snø som overlever ein sommar, blir firn. Under tyngda av ny snø veks korna og frys saman, og
+      tettleiken aukar frå om lag 300–400 $\mathrm{kg/m^3}$ i laus snø til 550–830 $\mathrm{kg/m^3}$ i firn.
+      Ved om lag 830 $\mathrm{kg/m^3}$ blir lufta stengd inne som bobler, og det er breis. Ein bre er breis
+      på land som rører seg under si eiga tyngd. Rørsla skil han frå ein snøfonn. Smeltevatn gjer omdanninga
+      raskare, medan kald og tørr snø brukar mykje lengre tid.
+    tekst_elev: >-
+      Snø som ligg att over sommaren, blir til firn. Ny snø pressar saman den gamle, og til slutt er
+      lufta stengd inne som bobler. Då er det breis. Ein bre er is på land som rører seg.
+    doeme: >-
+      Jostedalsbreen dekte 458 $\mathrm{km^2}$ i 2019. Rundt 1750, under den vesle istida, var han om lag
+      568 $\mathrm{km^2}$.
+    misoppfatning: >-
+      At ein snøfonn som ligg heile året, er ein bre. Utan rørsle under eiga tyngd er det ikkje ein bre.
+    byggjer_paa: [tettleik, sfaerane]
+
+  - id: massebalanse
+    type: omgrep
+    nivaa: 1
+    namn: Massebalanse
+    sfaerar: [kryosfaeren, atmosfaeren]
+    km: [km06, km01]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Massebalansen er akkumulasjon minus ablasjon over eitt år, målt i meter vassekvivalent. Over
+      likevektslina er det akkumulasjonsområde, under ho ablasjonsområde. Er balansen negativ, minkar
+      breen. Kystbreane styrast mest av vinternedbøren, innlandsbreane av sommartemperaturen. Fronten
+      svarar seint, for ekstra is må først flyte ned frå akkumulasjonsområdet. Ligg likevektslina over
+      toppen av breen, tapar han is overalt.
+    tekst_elev: >-
+      Ein bre får snø øvst (akkumulasjon) og mistar is nedst (ablasjon). Får han mindre enn han mistar,
+      er massebalansen negativ, og breen minkar. Grensa mellom dei to områda er likevektslina.
+    doeme: >-
+      Gråsubreen i Jotunheimen har ein samla massebalanse på $-33{,}1$ m vassekvivalent sidan 1962. I 2025
+      låg likevektslina over toppen av Ålfotbreen, så heile breen tapte masse.
+    misoppfatning: >-
+      At ein bre som trekkjer seg tilbake, har slutta å få snø. Fronten kan gå tilbake sjølv om det
+      kjem mykje snø, og han kan rykke fram i år etter at overskotet er slutt.
+    djupn:
+      - >-
+        Kvifor rykte mange norske kystbrear fram på 1990-talet, og kvifor heldt nokre av dei fram med å rykke fram etter at overskotet var slutt?
+      - >-
+        Ålfotbreen får mykje meir snø enn breane i Jotunheimen. Kvifor har han likevel tapt mykje is?
+    byggjer_paa: [breis, lager-og-straum]
+
+  - id: isrorsle
+    type: forklaring
+    nivaa: 1
+    namn: Korleis isen rører seg
+    sfaerar: [kryosfaeren, hydrosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Isen flyt alltid nedover. Under stort trykk over lang tid er han plastisk: krystallane glid litt
+      forbi kvarandre, og isen formar seg om utan å smelte. Det kallar me kryp. Er det vatn ved botnen,
+      kan breen òg gli. Øvst er isen sprø og sprekk opp som bresprekker. Ein temperert bre er på
+      smeltepunktet gjennom heile isen, ein kald bre er frosen fast til botnen, og ein polytermal har begge delar.
+    tekst_elev: >-
+      Is er fast, men under stort trykk blir han seigflytande og kryp nedover. Er det vatn under breen,
+      glid han i tillegg. Ein bre som trekkjer seg tilbake, flyt framleis nedover.
+    doeme: >-
+      Under 210 m is i Engabreen gjekk isen like over botnen om lag 130 mm i døgnet, medan overflata
+      gjekk om lag 800 mm i døgnet. Der kom det meste av farten frå kryp.
+    misoppfatning: >-
+      At ein bre som trekkjer seg 25 m tilbake, har flytta seg bakover. Isen flyt framover. Fronten går
+      tilbake fordi det smeltar meir enn isen fraktar fram.
+    djupn:
+      - >-
+        Ein bre trekkjer seg tilbake. Forklar kvar ein stein som ligg på overflata høgt oppe, hamnar om tjue år.
+    byggjer_paa: [breis, sprott-og-plastisk, trykk]
+
+  - id: istid-og-mellomistid
+    type: omgrep
+    nivaa: 1
+    namn: Istid og mellomistid
+    sfaerar: [kryosfaeren, atmosfaeren]
+    km: [km01, km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ei istid er ein kald periode med store innlandsisar på den nordlege halvkula, ei mellomistid ein
+      varm periode mellom to istider, som den me lever i no. Gjennom kvartær, dei siste 2,6 millionar åra,
+      har det vore mange: ein norsk kvartærgeolog svarar 40–50, men talet kjem an på kva ein reknar som éi istid. Djuphavet
+      er det beste arkivet. Forholdet mellom oksygenisotopane i skal av foraminiferar ($\delta^{18}\mathrm{O}$) viser
+      isvolum og temperatur. Bana til jorda gir takta, medan is og $\mathrm{CO_2}$ forsterkar.
+    tekst_elev: >-
+      Ei istid er ein kald periode med store isdekke. Ei mellomistid er ein varm periode mellom to
+      istider, og no er det mellomistid. Det har vore mange istider, ikkje berre éi.
+    doeme: >-
+      Den siste istida var på det største for om lag 20 000 år sidan, og då stod havet 120–130 m lågare
+      enn i dag. Bergen vart isfritt for godt for 11 500–11 400 år sidan.
+    misoppfatning: >-
+      At det har vore fire istider, eller berre éi. På land i Noreg ser ein berre spor etter den siste,
+      men skal frå djuphavet viser mange fleire.
+    djupn:
+      - >-
+        Ein ven seier at det var éi istid, og at ho kom fordi jorda var lenger frå sola. Kva vil du rette på?
+    byggjer_paa: [djup-tid, tilbakekopling]
+
+  - id: permafrost
+    type: omgrep
+    nivaa: 1
+    namn: Permafrost
+    sfaerar: [kryosfaeren, geosfaeren]
+    km: [km01, km06]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Permafrost er grunn, fjell eller lausmassar som held seg på 0 °C eller kaldare i minst to år på rad.
+      Definisjonen gjeld temperatur, så permafrost kan ha mykje is, lite is eller ingen. Over ligg det
+      aktive laget, som tinar kvar sommar. I Sør-Noreg finst permafrost frå om lag 1600–1700 moh. og
+      oppover. Når permafrost tinar, kan bratte fjellsider og lausmassar bli ustabile. Steinbrear og
+      molardar er teikn i landskapet.
+    tekst_elev: >-
+      Permafrost er grunn som er 0 °C eller kaldare i minst to år på rad. Øvst ligg det aktive laget,
+      som tinar om sommaren. Tinar permafrosten, kan fjellsider og skråningar bli ustabile.
+    doeme: >-
+      Bygningane i busetjingane på Svalbard står på pelar slegne ned i permafrosten. På Janssonhaugen ved
+      Longyearbyen stig temperaturen på 10 m djup med i snitt 0,8 °C per tiår.
+    misoppfatning: >-
+      At permafrost alltid er is. Det er temperaturen som avgjer, så frosen grunn kan ha lite eller
+      ingen is.
+    djupn:
+      - >-
+        Du finn kjegler av laust materiale i eit gammalt skred i fjellet. Kva må du undersøkje før du kan seie at dei er molardar, og kva ville det fortelje?
+    byggjer_paa: [sfaerane]
+
+  # --- kap. 14: glasiale landformer ---
+
+  - id: sliping-og-plukking
+    type: forklaring
+    nivaa: 1
+    namn: Sliping og plukking
+    sfaerar: [kryosfaeren, geosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Isen eroderer på to måtar. Ved sliping (abrasjon) dreg stein og grus i isbotnen over berget, slipar
+      det glatt og lagar skuringsstriper. Ved plukking bryt isen laus heile blokker langs sprekker som alt
+      finst. U-dalane i Noreg er i hovudsak laga ved plukking, så sprekkene styrer forma på landskapet.
+    tekst_elev: >-
+      Isen slipar berget med stein og grus som sit fast i botnen, og plukkar laus heile blokker langs
+      sprekker. Plukking er det som gjer mest arbeid i dalane.
+    doeme: >-
+      I Måbødalen i Eidfjord er dei fleste sprekkene loddrette. Difor er dalenden så bratt at Vøringsfossen
+      kan falle rett ned.
+    misoppfatning: >-
+      At isen skrapar vekk berget som ein høvel. Mykje av arbeidet er at isen plukkar laus blokker langs
+      sprekker som alt fanst.
+    djupn:
+      - >-
+        Du finn ei blokk av ein raud, grovkorna bergart som ikkje finst i fjellet rundt. Kva kan blokka fortelje, og kva kan ho ikkje fortelje?
+    byggjer_paa: [isrorsle, sprekk-forkasting-skjersone]
+
+  - id: skuringsstriper-rundsva
+    type: omgrep
+    nivaa: 1
+    namn: Skuringsstriper og rundsva
+    sfaerar: [kryosfaeren, geosfaeren]
+    km: [km06, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ei skuringsstripe er ei rett line som viser retninga isen gjekk, men ikkje kva veg. Vegen får du frå
+      knausen: isen kom frå støtsida, som er slipt glatt, og gjekk mot lesida, der blokker er plukka ut. Ein
+      slik knaus er eit rundsva. Kryssar to sett striper kvarandre, har isen gått i to retningar til ulike tider. Kryssinga avgjer kva sett som er yngst: det settet som skjer gjennom det andre, er yngre, uavhengig av kor fine stripene er.
+    tekst_elev: >-
+      Skuringsstriper viser kva retning isen gjekk. Kva veg ser du på knausen: støtsida er glatt og
+      slipt, lesida er ru og plukka. Kryssar to sett striper, har isen skifta retning.
+    doeme: >-
+      Ved innløpet til hamna på Herdla går grove furer mot $260^\circ$, og finare striper mot $295^\circ$
+      kryssar dei. Dei finare kryssar dei grovare og er difor yngre. Den eldste isen kom frå aust-nordaust.
+    misoppfatning: >-
+      At ei skuringsstripe seier kva veg isen gjekk. Ho viser berre retninga. Støtside og leside avgjer vegen.
+    djupn:
+      - >-
+        På ein knaus finn du striper mot vest på toppen og striper som følgjer dalen på ei flate i le. Fortel historia til isen.
+    byggjer_paa: [sliping-og-plukking, kryssande-relasjonar]
+
+  - id: u-dal-botn-fjord
+    type: omgrep
+    nivaa: 1
+    namn: U-dal, botn, tind og fjord
+    sfaerar: [kryosfaeren, geosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein bre som fyller ein V-dal, grev i både botn og sider og lagar ein U-dal med bratte sider og brei
+      botn. Ein botn er ei skål i fjellsida som ein liten bre har grave ut, og ein hengedal er ein sidedal
+      som sluttar høgt oppe i hovuddalen. Der tre eller fleire botnar har grave inn i same toppen, står ein spiss
+      topp att, ein tind. Ein fjord er ein U-dal som er grave ut under havnivået i dag. Det tek fleire
+      istider å grave dei, så dei er resultatet av alle istidene saman, ofte skorne ned i eit eldre landskap.
+    tekst_elev: >-
+      Ein bre gjer ein V-dal til ein U-dal med bratte sider og flat botn. Ein botn er ei skål som ein liten
+      bre har grave ut, og ein tind er ein spiss topp som botnar har grave inn i frå fleire sider. Ein fjord er ein
+      U-dal under havnivå.
+    doeme: >-
+      Hardbakkedalen i Byfjella er både botn og hengedal. Ved munningen av ein fjord ligg ofte ein terskel,
+      og innsjøen i Loen ligg i eit djupt basseng i dalen.
+    misoppfatning: >-
+      At den siste istida grov ut fjordane. Ho var for kort. Fjordane og U-dalane er laga av mange istider.
+    djupn:
+      - >-
+        Eit flatt fjellområde ligg over djupe dalar. Ein ven seier at det er eit landskap frå før istidene som isen aldri har rørt. Kva vil du svare?
+    byggjer_paa: [sliping-og-plukking]
+
+  - id: morene-og-breelvavsetjing
+    type: omgrep
+    nivaa: 1
+    namn: Morene og breelvavsetjing
+    sfaerar: [kryosfaeren, geosfaeren, hydrosfaeren]
+    km: [km06, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Morene er det isen sjølv legg att: ei blanding av alle kornstorleikar frå leire til store blokker, utan
+      lag og utan sortering. Breelvavsetjingar er det smeltevatnet legg att, og dei er sorterte, lagdelte
+      og har runda korn. Skilnaden på sortering og lagdeling er den enklaste måten å skilje dei på i eit snitt.
+    tekst_elev: >-
+      Morene er materiale som isen la att, blanda og utan lag. Breelvavsetjingar er materiale som
+      smeltevatnet la att, sortert og lagdelt.
+    doeme: >-
+      Botnmorene ligg som eit teppe under der isen gjekk. Framfor ein bre kan smeltevatnet byggje ei flat
+      slette av sand og grus, ein sandur.
+    misoppfatning: >-
+      At alt isen la att, er morene. Smeltevatnet sorterer og legg i lag, og det er breelvavsetjing,
+      ikkje morene.
+    djupn:
+      - >-
+        Ein morene har ein alder frå lav, ein frå Schmidt-hammar og ein frå skjel under han. Kva gjeld kvar alder for, og kva ville du stole mest på?
+    byggjer_paa: [sliping-og-plukking]
+
+  - id: endemorene-drumlin-esker
+    type: omgrep
+    nivaa: 1
+    namn: Endemorene, drumlin og esker
+    sfaerar: [kryosfaeren, geosfaeren, hydrosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein endemorene er ein rygg av morene der fronten stod lenge eller breen rykte fram. Ein drumlin er ein
+      langstrakt, straumlinjeforma haug av morene langs retninga isen gjekk, ofte med butt ende mot isen og
+      lang, slak hale med isen. Ein esker er ein lang, smal rygg av sand og grus frå ein smeltevasstunnel under
+      isen, om lag langs isrørsla. Kvifor drumlinar og eskerar blir laga, er ikkje avklart.
+    tekst_elev: >-
+      Endemorene er ein rygg tvers over dalen der fronten stod. Drumlin er ein langstrakt haug langs
+      isretninga. Esker er ein lang, smal rygg av sand og grus frå ein elv under isen.
+    doeme: >-
+      Herdla er ein morene frå yngre dryas. Einunnaranden i Folldal er eit lærebokdøme på ein esker, og
+      Vassryggen ved Stavanger er ein endemorene.
+    misoppfatning: >-
+      At ein drumlin og ein esker er det same fordi begge er lange ryggar. Drumlin er morene og esker er
+      sortert sand og grus. Éin drumlin åleine er heller ingen trygg peikepinn på isretninga.
+    forvekslast_med: [skuringsstriper-rundsva]
+    doeme_paa: [morene-og-breelvavsetjing]
+
+  - id: marin-grense
+    type: omgrep
+    nivaa: 1
+    namn: Marin grense
+    sfaerar: [hydrosfaeren, kryosfaeren, geosfaeren]
+    km: [km06, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Marin grense er det høgaste nivået havet nådde etter siste istid. Landet var pressa ned av isen og
+      hadde ikkje rokke å heve seg då isen smelta. Grensa ligg høgast inst i fjordane, der isen var
+      tjukkast og landet vart pressa mest ned, og lågast ved kysten. I Noreg ligg ho frå 0 til 220 moh.
+      Under marin grense kan det liggje leire som vart avsett i havet.
+    tekst_elev: >-
+      Marin grense er det høgaste havet nådde etter istida. Ho ligg høgare inne i landet enn ved kysten,
+      fordi isen var tjukkast og pressa landet mest ned der.
+    doeme: >-
+      På Herdla ligg deltaterrassane om lag 32 moh., ved Fjøsanger i Bergen er marin grense 55 moh., og
+      inst i Hardanger ligg terrassane 122–129 moh.
+    misoppfatning: >-
+      At havet i verda stod over 200 m høgare. Det var landet som låg pressa ned.
+    djupn:
+      - >-
+        Kvifor er marin grense høgare inst i Hardanger enn ved Bergen?
+      - >-
+        Forklar korleis Eidfjordterrassen vart laga, og kva han fortel om havet.
+    byggjer_paa: [relativt-havnivaa, istid-og-mellomistid]
+
+  # --- nivå 2: utdjuping ---
+
+  - id: surge
+    type: omgrep
+    nivaa: 1
+    namn: Surge
+    sfaerar: [kryosfaeren, hydrosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein surge er at ein bre i løpet av månader eller år går mange gonger fortare enn før og fører isen
+      ned, og så roar seg og byrjar på nytt. Ein surgande bre kallast òg framstøytsbre. Surgar ligg i klynger,
+      til dømes Svalbard, Island og Alaska. Forskarane er ikkje samde om kva som set dei i gang. På Svalbard
+      har surgane vorte om lag tre gonger så mange per år sidan 2015, utan at forskarane veit kvifor.
+    tekst_elev: >-
+      Ein surge er når ein bre brått går mange gonger fortare enn vanleg. Etterpå roar han seg. Kvifor det
+      skjer, og kvifor det skjer oftare på Svalbard no, er forskarane ikkje samde om.
+    doeme: >-
+      Nathorstbreen på Svalbard gjekk over 40 m i døgnet i 2009, og tunga gleid om lag 6 km ut fjorden. Fram
+      til 2016 rykte ho 10 km til.
+    misoppfatning: >-
+      At surgar berre kjem av at det blir varmare. Dei kjem av korleis varme, vatn og friksjon ved botnen
+      verkar saman, og det er ulikt frå bre til bre.
+    djupn:
+      - >-
+        Kvifor er det ikkje nok å seie at surgar kjem av at klimaet blir varmare?
+    byggjer_paa: [isrorsle, massebalanse]
+
+  - id: kvifor-istidene-vart-lengre
+    type: forklaring
+    nivaa: 2
+    namn: Kvifor vart istidene lengre?
+    sfaerar: [kryosfaeren, atmosfaeren, geosfaeren]
+    km: [km01]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Før om lag 1,25 millionar år sidan kom istidene om lag kvart 41 000 år, etter 0,75 millionar år sidan om
+      lag kvart 100 000 år. Bana endra seg ikkje då, så forklaringa må liggje i jorda sjølv. Det manglar framleis
+      ei fullgod forklaring. Ein modellstudie fekk fram overgangen med to ting: $\mathrm{CO_2}$ som søkk sakte, og at
+      isen skrapa vekk regolitten, så isdekka vart tjukkare på bart fjell. Modellen viser at forklaringa kan stemme,
+      ikkje at det var slik det skjedde.
+    tekst_elev: >-
+      Istidene gjekk frå å kome kvart 41 000. år til om lag kvart 100 000. år. Bana til jorda endra seg ikkje,
+      så forklaringa må vere i jorda. Forskarane er ikkje samde om svaret.
+    doeme: >-
+      I ein modell glir isen fort på laus regolitt, så isdekka blir tynne. Ligg isen på bart fjell, kan han bli
+      tjukkare og overleve fleire varme somrar.
+    misoppfatning: >-
+      At bana til jorda forklarer kvifor istidene vart lengre. Bana endra seg ikkje då.
+    byggjer_paa: [istid-og-mellomistid, tilbakekopling]
+
+  - id: egg-og-tind
+    type: omgrep
+    nivaa: 2
+    namn: Alpint landskap og vidda
+    sfaerar: [kryosfaeren, geosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Botnar et seg bakover ved frostsprenging og smeltevatn i bakveggen. Der to botnar eller dalbrear har
+      grave frå kvar si side, står ein skarp rygg att, ei egg. Der tre eller fleire botnar har grave inn i same
+      toppen, står ein spiss, bratt topp att, ein tind. Eit landskap med botnar, egger, tindar og U-dalar er eit
+      alpint landskap. Forskarane er usamde om kvifor nokre fjell blir alpine og andre er flate.
+    tekst_elev: >-
+      Der to botnar et seg inn mot kvarandre, står ei skarp egg att. Der tre eller fleire botnar møtest, står
+      ein spiss tind att. Saman med U-dalane blir det eit alpint landskap.
+    doeme: >-
+      Besseggen og Romsdalseggen er egger. I Hurrungane står 19 tindar over 2000 m, og Slogen på Sunnmøre er
+      ein tind.
+    misoppfatning: >-
+      At alle fjell i Noreg er forma likt av isen. Vidda er flat og alpine fjell er spisse, og forskarane er
+      ikkje samde om kvifor.
+    byggjer_paa: [u-dal-botn-fjord, mekanisk-forvitring]
+
+  - id: datere-morenar
+    type: prosedyre
+    nivaa: 2
+    namn: Datere ein morene
+    sfaerar: [kryosfaeren, geosfaeren]
+    km: [km04, km06]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Ein morene har ingen alder skriven på seg, så ein må finne noko i eller på han som kan daterast,
+      og tenkje over kva alderen gjeld. Radiokarbon på skjel eller plantar under morenen gir ein
+      maksimumsalder for framstøytet. Eksponeringsdatering med beryllium-10 gir kor lenge ei flate har
+      lege bar, men kan gi for høg alder når isen ikkje har slite bort nok av overflata. Schmidt-hammar
+      gir relativ alder ut frå korleis hard flata er (R-verdi). Lavdatering, med storleiken på kartlav
+      og ei vekstkurve, er omstridd. Fleire metodar gir ein alder for noko anna enn sjølve morenen.
+    tekst_elev: >-
+      Du dater noko i eller på morenen, ikkje morenen sjølv. Spør alltid kva alderen faktisk gjeld,
+      og kor sikker han er.
+    doeme: >-
+      Skjel under dei bøygde laga på Herdla gir ein maksimumsalder. Blokker på Ulriken er daterte med
+      beryllium-10 til $11\,800 \pm 900$ år. Framfor Bøyabreen gav Schmidt-hammaren R-verdi 44,6 på
+      ytste morene og 56,5 og 55,6 på dei to indre.
+    misoppfatning: >-
+      At ein måling gir alderen på morenen direkte. Radiokarbon gir ein maksimumsalder, eksponeringsalder
+      kan vere for høg, og Schmidt-hammaren gir berre relativ alder.
+    byggjer_paa: [karbon-14, radiometriske-metodar, morene-og-breelvavsetjing]

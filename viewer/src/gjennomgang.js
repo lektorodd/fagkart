@@ -8,20 +8,22 @@
   const KEY_NYTT = 'fagkart.gjennomgang.linjer';
   const $ = (id) => document.getElementById(id);
   const STEPS_ELEV = [
-    { id: '#levelBtns', nytt: true, text: 'Kartet kan visast som linjer, eitt tema per line, eller som eit kart du zoomar i (Tema, Kart og Detalj). Trykk på eit tema for å sjå berre det.' },
+    { id: '#levelBtns', nytt: true, text: 'Kartet kan visast som linjer, eitt tema per line, eller som eit kart du zoomar i. Trykk på eit tema for å sjå berre det.' },
+    { id: '#kjSeg', text: '«Berre kjernen» skjuler ekstrastoffet, så det som må kunnast står att. «Alt» tek det fram att.' },
     { id: '#linjer', nytt: true, text: 'Kvar stasjon er eit omgrep eller ein metode, i den rekkjefølgja dei byggjer på kvarandre. Trykk på ein for å få forklaring og sjå kva han byggjer på.' },
     { id: '#cy', text: 'Trykk på eit omgrep eller ein metode for å få forklaring og sjå kva det byggjer på.' },
     { id: '#evBtn', text: 'Slå på for å markere kva du kan. Kartet blir farga etter markeringane dine. Dei ligg berre i denne nettlesaren, så lagre ei kopi no og då.' },
-    { id: '#rail', text: 'Her finn du markeringane dine, neste steg, løyper og kompetansemåla. «Lagre kopi (fil)» ligg under Vising.' },
-    { id: '#moreBtn', text: 'Her finn du neste steg og løyper å følgje. «Lagre kopi (fil)» ligg under tannhjulet.' },
+    { id: '#rail', text: 'Her finn du markeringane dine, neste steg, løyper og «Finn» (kompetansemåla, filter og lista). «Lagre kopi (fil)» ligg under Vising.' },
+    { id: '#moreBtn', text: 'I «Meny» finn du neste steg, løyper og kompetansemåla. «Lagre kopi (fil)» ligg under Vising.' },
     { id: '#q', text: 'Skriv eit ord her for å finne eit omgrep eller ein metode.' },
   ];
   const STEPS_LAERAR = [
     { id: '#linjer', text: 'Kvar line er eit tema, og stasjonane er omgrepa og metodane i den rekkjefølgja dei byggjer på kvarandre. Trykk på ein stasjon for å lese om han. «Kart» øvst til høgre gir zoomkartet.' },
     { id: '#cy', text: 'Trykk på eit tema eller eit omgrep for å lese om det. Du kan òg søke etter eit ord i søkefeltet øvst.' },
-    { id: '[data-layer-btn="markering"]', text: '«Markering» markerer kva du har planlagt, undervist og vurdert. Markeringane ligg i denne nettlesaren.' },
-    { id: '#rail [data-rail-for="markering"]', text: '«Markering» markerer kva du har planlagt, undervist og vurdert. Løyper, filter, mål og liste ligg i same stolpe. Markeringane ligg i denne nettlesaren.' },
-    { id: '#modeSeg', text: '«Elev» viser det elevane ser. Lenkja til elevane får du med «Kopier elevlenkje» under «?».' },
+    { id: '#kjSeg', text: '«Berre kjernen» skjuler ekstrastoffet overalt, så det som må kunnast står att. Fint når de skal snakke om kva som er essensen i faget.' },
+    { id: '#moreBtn', text: '«Meny» har «Marker undervisning», løyper, kompetansemåla og Vising. Markeringane ligg i denne nettlesaren.' },
+    { id: '#rail [data-rail-for="markering"]', text: '«Markering» markerer kva du har planlagt, undervist og vurdert. Løyper og «Finn» (mål, filter og liste) ligg i same stolpe. Markeringane ligg i denne nettlesaren.' },
+    { id: '#rail [data-rail-for="innstillingar"]', text: 'Under «Vising» viser «Vis kartet for: Elev» det elevane ser. Lenkja til elevane får du med «Kopier elevlenkje» under «?».' },
     { id: '#helpBtn', text: 'Hjelp finn du alltid her: kort om markering, «Kopier elevlenkje» og denne gjennomgangen.' },
   ];
 

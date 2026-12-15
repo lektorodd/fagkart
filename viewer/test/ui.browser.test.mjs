@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir, openSide, closeSide, sideOpen, railShown } from './browser.mjs';
+import { openMap, skip, viewerDir, openSide, closeSide, sideOpen, railShown, pickMode, modeShown } from './browser.mjs';
 import { mainMap, realMaps } from './kart.mjs';
 
 const MAP = path.join('..', 'dist', `${mainMap}.json`);
@@ -25,7 +25,7 @@ const topKids = (page) => page.evaluate(() => [...document.querySelector('.top')
 test('at the start only the top bar, the stage bar, the rail and the map are there (wide screen)', opts, async () => {
   const { page, errors, close } = await openMap(MAP);
   try {
-    assert.deepEqual(await topKids(page), ['brand', 'search', 'modeSeg']);
+    assert.deepEqual(await topKids(page), ['brand', 'search'], 'Lærar | Elev is under Vising');
     assert.equal(await visible(page, '#stageBar'), true);
     assert.equal(await visible(page, '#levelBtns'), true, 'the levels are in the stage bar');
     assert.equal(await page.evaluate(() => !!document.querySelector('.top #levelBtns')), false, 'and not in the top bar');
@@ -41,7 +41,8 @@ test('at the start only the top bar and the map are there (phone)', opts, async 
   const { page, errors, close } = await openMap(MAP, [], PHONE);
   try {
     const kids = await topKids(page);
-    for (const k of ['brand', 'search', 'modeSeg', 'moreBtn', 'setBtn']) assert.ok(kids.includes(k), `${k} in the top bar: ${kids}`);
+    assert.deepEqual(kids, ['brand', 'malBtn', 'sokBtn', 'moreBtn'], 'one row: the title, "Mål", the search icon and "Meny"');
+    assert.equal(await page.textContent('#moreBtn'), 'Meny');
     assert.equal(await railShown(page), false, 'no rail on a phone');
     for (const sel of ['#side', '#panel', '#helpBox', '#focusChip', '#backdrop']) assert.equal(await visible(page, sel), false, sel + ' is closed');
     assert.equal(await visible(page, '#cy'), true);
@@ -50,56 +51,57 @@ test('at the start only the top bar and the map are there (phone)', opts, async 
   } finally { await close(); }
 });
 
-test('"Fleire val" holds everything that was in the side panel, and closes again (phone)', opts, async () => {
+test('"Meny" holds everything that was in the side panel, and closes again (phone)', opts, async () => {
   const { page, errors, close } = await openMap(MAP, [], PHONE);
   try {
     await page.click('#moreBtn');
     assert.equal(await visible(page, '#side'), true);
     assert.equal(await page.getAttribute('#moreBtn', 'aria-expanded'), 'true');
     const has = (sel) => page.$(`#side ${sel}`).then(Boolean);
-    for (const sel of [...FAG.map((f) => `#fagSeg button[data-fag="${f}"]`), '#swFk', '#swImpl', '#chKlynge .chip', '#chType .chip', '#chKjerne .chip', '#kmList .kmitem', '#allList button', '#printBtn', '#allQ']) assert.ok(await has(sel), sel);
+    for (const sel of [...FAG.map((f) => `#fagSeg button[data-fag="${f}"]`), '#modeSeg', '#swFk', '#swImpl', '#chKlynge .chip', '#chType .chip', '#chKjerne .chip', '#kmList .kmitem', '#allList button', '#printBtn', '#allQ']) assert.ok(await has(sel), sel);
     // no explanation text under the switches
     assert.equal(await page.$$eval('#side .switch small', (e) => e.length), 0);
     assert.equal(await visible(page, '#fagNote'), false);
-    // the settings and the print button are behind the cog, not in "Fleire val"
-    assert.equal(await visible(page, '#fagSeg'), false);
-    assert.equal(await visible(page, '#printBtn'), false);
-    await page.click('#setBtn');
+    // a menu: the sections are closed; "Vising" opens in place
+    assert.equal(await page.evaluate(() => document.getElementById('visningSec').open), false);
+    await page.click('#visningSec > summary');
     assert.equal(await visible(page, '#fagSeg'), true);
+    assert.equal(await visible(page, '#modeSeg'), true, 'Lærar | Elev is in "Vising"');
     assert.equal(await visible(page, '#printBtn'), false, 'the poster is for a wide screen (CSS hides it on a phone; the rail test checks it)');
-    await page.click('#moreBtn');
     await page.keyboard.press('Escape');
     assert.equal(await visible(page, '#side'), false);
     // a click on the map closes it as well
     await page.click('#moreBtn');
-    await page.mouse.click(300, 600);
+    await page.mouse.click(300, 120); // above the sheet (at most 78 % of the height)
     await wait(page, 150);
     assert.equal(await visible(page, '#side'), false);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
 
-test('the rail: one button per section, it opens that section alone beside the map and closes it again (wide screen)', opts, async () => {
+test('the rail: one button per tool, "Finn" for the finders and "Vising"; each opens beside the map and closes again (wide screen)', opts, async () => {
   const { page, errors, close } = await openMap(MAP);
   try {
     const keys = await page.evaluate(() => [...document.querySelectorAll('#rail [data-rail-for]')].filter((b) => !b.hidden).map((b) => b.dataset.railFor));
-    for (const k of ['filterSec', 'kmSec', 'allSec', 'innstillingar']) assert.ok(keys.includes(k), `${k} has a button: ${keys}`);
+    for (const k of ['finn', 'innstillingar']) assert.ok(keys.includes(k), `${k} has a button: ${keys}`);
+    for (const k of ['filterSec', 'kmSec', 'allSec']) assert.ok(!keys.includes(k), `${k} is in "Finn": ${keys}`);
     assert.equal(keys.at(-1), 'innstillingar', '"Vising" is last');
     const has = (sel) => page.$(`#side ${sel}`).then(Boolean);
     const cases = [
-      ['filterSec', ['#chKlynge .chip', '#chType .chip', '#chKjerne .chip'], ['#kmList', '#allQ']],
-      ['kmSec', ['#kmList .kmitem'], ['#chType .chip']],
-      ['allSec', ['#allList button', '#allQ'], ['#kmList .kmitem']],
-      ['innstillingar', [...FAG.map((f) => `#fagSeg button[data-fag="${f}"]`), '#swFk', '#swImpl', '#printBtn'], ['#allQ']],
+      ['finn', ['#chKlynge .chip', '#chType .chip', '#chKjerne .chip', '#allList button', '#allQ'], ['#fagSeg', '#tekstSeg', '#kmList']],
+      ['innstillingar', [...FAG.map((f) => `#fagSeg button[data-fag="${f}"]`), '#modeSeg', '#swFk', '#swImpl', '#printBtn'], ['#allQ', '#kmList']],
     ];
     for (const [key, shown, hidden] of cases) {
-      await openSide(page, key);
+      if ((await page.getAttribute(`#rail [data-rail-for="${key}"]`, 'aria-expanded')) !== 'true') await page.click(`#rail [data-rail-for="${key}"]`);
+      await page.evaluate(() => { document.querySelectorAll('#side details').forEach((d) => { d.open = true; }); });
       assert.equal(await sideOpen(page), true, key);
       assert.equal(await page.getAttribute(`#rail [data-rail-for="${key}"]`, 'aria-expanded'), 'true', key);
       assert.equal(await page.locator('#rail [aria-expanded="true"]').count(), 1, 'one open at a time');
       for (const sel of shown) { assert.ok(await has(sel), sel); assert.equal(await visible(page, `#side ${sel}`), true, `${key}: ${sel} shows`); }
       for (const sel of hidden) assert.equal(await visible(page, `#side ${sel}`), false, `${key}: ${sel} stays out of the way`);
     }
+    assert.equal(await page.textContent('#moreTitle'), 'Vising');
+    assert.equal(await visible(page, '#visningSec > summary'), false, 'one heading: the head of the panel');
     // the same button closes it
     await page.click('#rail [data-rail-for="innstillingar"]');
     assert.equal(await sideOpen(page), false);
@@ -108,7 +110,7 @@ test('the rail: one button per section, it opens that section alone beside the m
   } finally { await close(); }
 });
 
-for (const [label, o, wide] of [['wide screen: the rail', {}, true], ['phone: "Fleire val" and the cog', PHONE, false]]) {
+for (const [label, o, wide] of [['wide screen: the rail', {}, true], ['phone: "Meny"', PHONE, false]]) {
   test(`the choices still work (${label}): subject, implied arrows, filter, goals, the list of everything and Lærar | Elev`, opts, async () => {
     const { page, errors, close } = await openMap(MAP, [], o);
     try {
@@ -129,7 +131,7 @@ for (const [label, o, wide] of [['wide screen: the rail', {}, true], ['phone: "F
       await page.locator('#chType .chip').first().click();
       assert.match(await page.textContent('#stFilter'), /1 aktive/);
       // a dot on the button while a filter is on (the rail button, or "Fleire val" on a phone)
-      assert.equal(await visible(page, wide ? '#rail [data-rail-for="filterSec"] .dot-on' : '#moreDot'), true, 'a dot on the button while a filter is on');
+      assert.equal(await visible(page, wide ? '#rail [data-rail-for="finn"] .dot-on' : '#moreDot'), true, 'a dot on the button while a filter is on');
       assert.equal(await visible(page, '#chipRow [data-chip="filter"]'), true, 'and a chip over the map');
       await page.click('#clearFilters');
       // the list of everything: filter it, choose one
@@ -150,19 +152,27 @@ for (const [label, o, wide] of [['wide screen: the rail', {}, true], ['phone: "F
       // goals
       await page.keyboard.press('Escape');
       await closeSide(page);
-      await openSide(page, 'kmSec');
-      await page.locator('#kmList .kmitem').first().click();
+      // goals: "Mål" (the rail, or the top bar of a phone) goes into the goal view at the first goal; › and ‹ step, × leaves
+      await page.click(wide ? '#rail [data-rail-mal]' : '#malBtn');
       await wait(page, 500);
-      assert.ok(await page.evaluate(() => !!window.__fk.state.km));
-      assert.equal(await visible(page, '#focusChip'), true, 'the chosen goal is shown on the map');
-      await page.click('#focusChipClear');
-      assert.equal(await visible(page, '#focusChip'), false);
+      const km = () => page.evaluate(() => window.__fk.state.km);
+      const first = await km();
+      assert.ok(first, 'a goal is chosen');
+      assert.equal(await visible(page, '#malBar'), true, 'the chosen goal is shown over the map');
+      assert.equal(await visible(page, '#panel'), false, 'no card: the goal is in the bar');
+      await page.click('#malBar .mal-step >> nth=1');
+      assert.notEqual(await km(), first, '› goes to the next goal');
+      await page.click('#malBar .mal-step >> nth=0');
+      assert.equal(await km(), first, '‹ goes back');
+      await page.click('#malBar .mal-close');
+      assert.equal(await visible(page, '#malBar'), false);
+      assert.equal(await km(), null);
       // Lærar | Elev
       assert.equal(await page.getAttribute('#modeSeg button[data-mode="laerar"]', 'aria-checked'), 'true');
-      await page.click('#modeSeg button[data-mode="elev"]');
+      await pickMode(page, 'elev');
       assert.equal(await page.evaluate(() => window.__fk.state.elev), true);
       assert.equal(await page.getAttribute('#modeSeg button[data-mode="elev"]', 'aria-checked'), 'true');
-      await page.click('#modeSeg button[data-mode="laerar"]');
+      await pickMode(page, 'laerar');
       assert.equal(await page.evaluate(() => window.__fk.state.elev), false);
       assert.deepEqual(errors, []);
     } finally { await close(); }
@@ -206,7 +216,7 @@ test('the card: the teacher has tabs, the student has the explanation, the examp
     assert.deepEqual(await callouts(), ['Forklaring til eleven']);
     await page.click('#panel .seg.textfor [data-textfor="laerar"]');
     // the student: the student's text is the explanation, the misconception is "Pass på", the curriculum is folded
-    await page.click('#modeSeg button[data-mode="elev"]');
+    await pickMode(page, 'elev');
     assert.equal(await page.locator('#panel .cardtabs').count(), 0, 'no tabs for the student');
     assert.equal(await page.locator('#panel .lead').count(), 1);
     assert.equal(await page.textContent('#panel .cardsec h3'), 'Døme');
@@ -222,7 +232,7 @@ test('the card: the teacher has tabs, the student has the explanation, the examp
     await page.evaluate((nid) => window.__fk.select(nid, { center: false }), other);
     assert.equal(await page.evaluate(() => document.querySelector('#panel .fold[data-fold="km"]').open), true);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('fagkart.opneSeksjonar')).includes('km')), true);
-    await page.click('#modeSeg button[data-mode="laerar"]');
+    await pickMode(page, 'laerar');
     // the chosen tab is remembered on the next node and after a reload
     await page.click('#panel .cardtabs [data-tab="misoppfatning"]');
     assert.deepEqual((await tabs()).filter(([, on]) => on).map(([k]) => k), ['misoppfatning']);
@@ -364,8 +374,13 @@ test('the card has a "×" on a wide screen (1366 px), and a competence goal card
     // the "×" closes the card; the empty panel says nothing about Escape any more
     await page.click('#panel .close');
     await wait(page, 200);
-    assert.equal(await page.evaluate(() => window.__fk.state.sel || window.__fk.state.km), null);
+    // the goal stays in the bar over the map (the goal view); its × lets it go
+    assert.equal(await page.evaluate(() => window.__fk.state.sel), null);
+    assert.ok(await page.evaluate(() => !!window.__fk.state.km), 'the goal stays');
     assert.equal(await visible(page, '#panel'), false);
+    assert.equal(await visible(page, '#malBar'), true);
+    await page.click('#malBar .mal-close');
+    assert.equal(await page.evaluate(() => window.__fk.state.km), null);
     assert.doesNotMatch(await page.textContent('#panel'), /Escape/);
     assert.deepEqual(errors, []);
   } finally { await close(); }

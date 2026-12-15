@@ -43,21 +43,33 @@ export async function openMap(jsonPath, extra = [], opts = {}) {
 }
 
 // The side panel (#side), as the screen offers it. On a wide screen the tool rail (#rail) opens one section at a time, beside the map; on a
-// narrow screen and in host mode "Fleire val" (tools and finders) and the cog (settings) open it as a drop-down or a sheet, as before.
+// narrow screen "Meny" opens it all as a sheet; in host mode "Fleire val" (tools and finders) and the cog (settings) open it as a drop-down.
 // key: the id of a layer with a section (eigenvurdering, nestesteg, stiar, markering, kommentarar …), the id of a core section (filterSec,
 // kmSec, allSec), or 'innstillingar' for the settings (Vising, the file buttons of the marks, the poster). The section is open afterwards.
 export const railShown = (page) => page.evaluate(() => { const r = document.getElementById('rail'); return !!r && getComputedStyle(r).display !== 'none'; });
 export const sideOpen = (page) => page.evaluate(() => document.getElementById('app').dataset.more === 'open');
 export async function openSide(page, key = 'innstillingar', opts = {}) {
   const press = (sel) => (opts.tap ? page.tap(sel) : page.click(sel));
+  const host = await page.evaluate(() => 'host' in document.getElementById('app').dataset);
   if (await railShown(page)) {
-    const sel = `#rail [data-rail-for="${key === 'visningSec' ? 'innstillingar' : key}"]`;
+    const finn = ['filterSec', 'kmSec', 'allSec'].includes(key); // the finders share one button, "Finn"
+    const sel = `#rail [data-rail-for="${key === 'visningSec' ? 'innstillingar' : finn ? 'finn' : key}"]`;
     if ((await page.getAttribute(sel, 'aria-expanded')) !== 'true') await press(sel);
+    if (finn) await page.evaluate((k) => { document.getElementById(k).open = true; }, key);
   } else {
-    const btn = key === 'innstillingar' || key === 'visningSec' || key === 'eigenvurdering-fil' ? '#setBtn' : '#moreBtn';
+    // a phone: "Meny" has every section; host mode keeps "Fleire val" and the cog
+    const btn = host && (key === 'innstillingar' || key === 'visningSec' || key === 'eigenvurdering-fil') ? '#setBtn' : '#moreBtn';
     if ((await page.getAttribute(btn, 'aria-expanded')) !== 'true') await press(btn);
-    if (key !== 'innstillingar') await page.evaluate((k) => { const s = document.querySelector(`#side .sec[data-layer="${k}"]`) || document.getElementById(k); if (s && s.tagName === 'DETAILS') s.open = true; }, key);
+    const sec = key === 'innstillingar' ? 'visningSec' : key;
+    // a closed section in "Meny" opens with a tap on its heading, as a person does (a layer may answer that tap, as Markering does)
+    if (!host && await page.evaluate((k) => { const s = document.querySelector(`#side > .sec[data-layer="${k}"]`) || document.getElementById(k); return !!s && s.tagName === 'DETAILS' && !s.open; }, sec)) {
+      const target = await page.$(`#side > .sec[data-layer="${sec}"] > summary`) || await page.$(`#side > #${sec} > summary`);
+      if (target) { await target.scrollIntoViewIfNeeded(); await (opts.tap ? target.tap() : target.click()); }
+    }
+    await page.evaluate((k) => { const s = document.querySelector(`#side .sec[data-layer="${k}"]`) || document.getElementById(k); if (s && s.tagName === 'DETAILS') { s.open = true; s.scrollIntoView({ block: 'start' }); } }, sec);
   }
+  // the rare switches of "Vising" are folded: open the fold, so a test can reach them
+  if (key === 'innstillingar' || key === 'visningSec') await page.evaluate(() => { const f = document.getElementById('vFold'); if (f) f.open = true; });
   await page.waitForTimeout(200);
 }
 // "Lukk" in the head of the panel beside the map (a tool, not an overlay: Escape closes it only from inside it); Escape for the drop-down
@@ -67,3 +79,11 @@ export async function closeSide(page) {
   if (await railShown(page)) await page.click('#moreClose'); else await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
 }
+// "Vis kartet for: Lærar | Elev" is in "Vising": open it, pick, close it again
+export async function pickMode(page, m) {
+  await openSide(page, 'innstillingar');
+  await page.click(`#modeSeg [data-mode="${m}"]`);
+  await closeSide(page);
+}
+// the switch is offered (not the student link, not host mode)
+export const modeShown = (page) => page.evaluate(() => !document.getElementById('modeRow').hidden);

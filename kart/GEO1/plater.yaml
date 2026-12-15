@@ -1,0 +1,418 @@
+klynge: plater
+namn: Plater og jordskjelv
+nodar:
+
+  # --- Platetektonikk (kap. 3) ---
+
+  - id: litosfaere-astenosfaere
+    type: omgrep
+    nivaa: 1
+    namn: Litosfære og astenosfære
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ei plate er litosfæren: skorpa og den stive, øvste delen av mantelen. Under
+      havbotnen er ho om lag 50 til 100 km tjukk, under gamle kontinent over 200 km.
+      Under litosfæren ligg astenosfæren, som er fast, men så varm og svak at ho er
+      plastisk og kryp sakte. Skorpe og mantel seier kva materialet er laga av,
+      litosfære og astenosfære seier kor stivt det er. Inndelingane fell ikkje saman.
+    tekst_elev: >-
+      Ei plate er skorpa pluss den stive toppen av mantelen. Under ligg astenosfæren, som
+      er fast, men svak nok til å krype. Platene glir ikkje på eit hav av magma.
+    doeme: >-
+      Under Sør-Noreg er litosfæren om lag 100 km tjukk, medan skorpa berre er 30–40 km.
+      Resten av platetjukna er stiv mantel.
+    misoppfatning: >-
+      At platene flyt på flytande magma. Astenosfæren er fast, og smelta utgjer truleg
+      under 1 %. Å blande skorpe og litosfære er òg vanleg: litosfæren er tjukkare.
+    forvekslast_med: [lag-i-jorda]
+    byggjer_paa: [jordas-oppbygging]
+
+  - id: prov-for-platerorsle
+    type: forklaring
+    nivaa: 1
+    namn: Prova for platerørsle
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Wegener la fram kontinentaldrifta i 1912 med kystar som passar saman, same
+      bergartar og fossil på kvar side av Atlanterhavet og spor etter isbrear nær
+      ekvator. Han mangla ein mekanisme, og ideen vart avvist. Svaret kom frå havbotnen:
+      havbotnspreiing (Hess) og magnetstriper som ligg symmetrisk om midthavsryggen
+      (Vine og Matthews). Havbotnen er yngst ved ryggen og eldre utover, med snitt om lag
+      64 millionar år, og blir heile tida resirkulert. Satellittmåling viser rørsla direkte.
+    tekst_elev: >-
+      Kontinenta passar saman, havbotnen er yngst ved ryggen, og magnetstripene i havbotnen
+      er speglar av kvarandre på kvar side av ryggen. Saman viser dei at havbotnen flyttar seg.
+    doeme: >-
+      Bergen flyttar seg litt over 2 cm i året mot nordaust, målt med satellittmottakarar
+      som står fast i fjellet. Havbotnen er gjennomsnittleg om lag 64 millionar år gammal,
+      men dei eldste bergartane på kontinenta er om lag 4 milliardar år.
+    misoppfatning: >-
+      At Wegener tok feil fordi kontinenta ikkje flyttar seg. Han hadde rett i at dei
+      flyttar seg, men mangla mekanismen. Kontinenta pløyer heller ikkje gjennom havbotnen.
+    djupn:
+      - >-
+        Forklar kvifor havbotnen nesten aldri er eldre enn om lag 200 millionar år, medan kontinenta kan vere over 4 milliardar år.
+    byggjer_paa: [litosfaere-astenosfaere]
+
+  - id: plategrenser
+    type: omgrep
+    nivaa: 1
+    namn: Plategrenser
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Der platene går frå kvarandre ligg spreiingsryggar (og riftdalar på land). Der dei
+      går mot kvarandre er det subduksjon når ei havplate er med, og kollisjon mellom to
+      kontinent. Der dei glir forbi kvarandre ligg transformforkastingar, der plate
+      verken blir laga eller øydelagd. Det meste geologiske skjer ved plategrensene.
+    tekst_elev: >-
+      Tre typar: platene går frå kvarandre (ny havbotn), mot kvarandre (subduksjon eller
+      kollisjon), eller forbi kvarandre (transformforkasting). Kvar type har sitt typiske døme.
+    doeme: >-
+      Mohnsryggen i Norskehavet spreier seg om lag 2 cm i året. Andesfjella er subduksjon,
+      Himalaya er kollisjon, og San Andreas-forkastinga i California er ei transformforkasting.
+    misoppfatning: >-
+      At alt skjer ved grensene, og at platene er stive klossar utan indre spenning. Det
+      kan òg bli jordskjelv midt inne i ei plate, til dømes i Noreg.
+    djupn:
+      - >-
+        Mohnsryggen spreier seg om lag 2 cm i året, medan ryggen i det sørlege Stillehavet spreier seg mykje fortare. Korleis kan det forklarast?
+      - >-
+        Korleis kan Island både liggje på ein spreiingsrygg og over ein hotspot?
+    byggjer_paa: [litosfaere-astenosfaere]
+
+  - id: slab-pull
+    type: forklaring
+    nivaa: 1
+    namn: Slab pull og drivkreftene
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Havlitosfæren blir kald og tyngre enn mantelen under etter om lag 20–30 millionar
+      år. Ved ei subduksjonssone søkk ho, og slaben dreg resten av plata etter seg (slab
+      pull). Ofte over 90 % av drivkrafta kjem frå slabane, med slab suction. Platene er
+      det kalde topplaget i mantelkonveksjonen, ikkje passasjerar på eit samleband.
+      Biletet av store, runde straumar som ber platene, held ikkje.
+    tekst_elev: >-
+      Havplata blir kald og tung og søkk ved ei subduksjonssone. Den søkkande plata dreg
+      resten med seg. Platene er ein del av straumen i mantelen, ikkje last på eit samleband.
+    doeme: >-
+      Plater med lange subduksjonssoner går om lag tre gonger så fort som plater utan.
+      Den eurasiske plata har nesten ingen subduksjonssone og er treg.
+    misoppfatning: >-
+      Samlebandet: at straumar i mantelen ber platene som varer på eit belte. Ryggane
+      ligg ikkje over faste straumar, og mantelen stig under ryggen fordi platene blir
+      dregne frå kvarandre.
+    djupn:
+      - >-
+        Ein lærebok skriv at «konveksjonsstraumar i mantelen ber platene som eit samleband». Kva er rett og kva er gale?
+      - >-
+        Forklar kvifor ridge push ikkje er eit skyv frå ryggen.
+    byggjer_paa: [plategrenser, tettleik, varme-og-straumar]
+    forvekslast_med: [ridge-push-og-mantelen]
+
+  - id: wilsonsyklusen
+    type: forklaring
+    nivaa: 1
+    namn: Wilsonsyklusen
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Hav opnar seg, blir breie, lukkar seg att og blir til fjellkjeder. Seinare kan eit
+      nytt hav opne seg omtrent der det gamle var. Syklusen har sju steg: riftdal, nytt
+      hav, breiare hav, minkande hav med subduksjon, lukking, kollisjon, og kollaps og
+      erosjon av fjellkjeda. Noreg viser heile syklusen. Iapetus lukka seg og bygde
+      kaledonidane, og Nord-Atlanteren opna seg langs om lag same sone. Det gjeld ikkje
+      alltid: oppsprekking kan òg følgje gamle transformforkastingar.
+    tekst_elev: >-
+      Hav opnar seg og lukkar seg att, og fjellkjeder blir til der kontinent kolliderer. Iapetus
+      lukka seg og laga fjella i Noreg. Så opna Nord-Atlanteren seg langs nesten same sone.
+    doeme: >-
+      Kollisjonen som bygde kaledonidane var for om lag 425–405 millionar år sidan. For om
+      lag 54 millionar år sidan sprakk kontinentet, og Norskehavet byrja å opne seg.
+    misoppfatning: >-
+      At alle hav opnar seg langs gamle fjellkjeder. Det skjer ofte, men oppsprekkinga kan
+      òg følgje gamle transformforkastingar eller bli utløyst av manteldiapirar.
+    byggjer_paa: [plategrenser, prov-for-platerorsle]
+
+  - id: hotspot
+    type: omgrep
+    nivaa: 2
+    namn: Hotspot
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein hotspot er ein stad med langvarig vulkanisme langt frå plategrensene. Hovudsynet
+      er at mange blir mata av ein manteldiapir, ei fast søyle av varm mantel som smeltar
+      først nær overflata. Når plata flyttar seg over hotspoten, blir det ei rekkje av
+      vulkanøyar som er eldre jo lenger frå hotspoten dei ligg. Ikkje alle forskarar er
+      samde om at alle hotspotar har ei djup rot.
+    tekst_elev: >-
+      Ein hotspot er ein vulkansk stad midt i ei plate. Plata flyttar seg over han, så det
+      blir ei rad med øyar som er eldre og eldre bort frå hotspoten.
+    doeme: >-
+      Hawaii–Emperor-rekkja: Kauaʻi er 5,1 millionar år, Midway 27,6 og Detroit 76–82. Island
+      ligg både på ein spreiingsrygg og over ein manteldiapir.
+    misoppfatning: >-
+      At søyla under hotspoten er smelta. Ho er fast, og smeltar først nær overflata. Kva
+      knekken i Hawaii–Emperor-rekkja betyr, er forskarane usamde om.
+    byggjer_paa: [plategrenser, varme-og-straumar]
+
+  - id: ridge-push-og-mantelen
+    type: forklaring
+    nivaa: 2
+    namn: Ridge push og kva mantelen gjer
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ridge push er at plata glir ned frå den høgtliggjande, varme ryggen på grunn av
+      tyngda. Han er ikkje eit skyv frå magma, og berre om lag 5–10 % av krafta frå
+      slabane. Han kan likevel vere den einaste drivkrafta for plater utan subduksjonssone,
+      som ved Mohnsryggen. Om mantelen driv eller bremsar platene er forskarane usamde om,
+      og svaret er truleg ulikt frå plate til plate. Subduksjon startar sjeldan frå null,
+      men der plata alt er svak.
+    tekst_elev: >-
+      Ridge push er at plata sig ned frå ryggen på grunn av tyngda. Det er ikkje magma som
+      skyv. Han er mykje svakare enn slab pull.
+    doeme: >-
+      Mohnsryggen har ingen slab i nærleiken og spreier seg berre om lag 2 cm i året.
+    misoppfatning: >-
+      At magma pressar seg opp i ryggen og skyv platene frå kvarandre. Magma fyller berre
+      rommet som oppstår når platene blir dregne frå kvarandre.
+    byggjer_paa: [slab-pull]
+
+  - id: superkontinent
+    type: forklaring
+    nivaa: 2
+    namn: Superkontinent og kor sikre platekarta er
+    sfaerar: [geosfaeren, atmosfaeren]
+    km: [km02, km01]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Kontinenta samlar seg av og til i eit superkontinent som seinare sprekk opp att.
+      Pangea (om lag 325–200 millionar år sidan) er det siste, før det Rodinia og Nuna.
+      Ein heil syklus er 400–800 millionar år, men tre syklusar er for få til å tale om
+      fast mellomrom. Syklusen heng saman med klimaet: høge fjellkjeder forvitrar og tek
+      $\mathrm{CO_2}$ ut av lufta. Kart over gamle kontinent er modellar frå magnetisme, havbotnalder
+      og fossil. Dei siste 200 millionar åra er dei ganske sikre, og eldre kart er meir usikre.
+    tekst_elev: >-
+      Kontinenta samlar seg av og til i eitt stort kontinent. Det siste var Pangea. Kart over
+      fortida er modellar, og dei blir meir usikre jo lenger tilbake ein går.
+    doeme: >-
+      Kartet for 100 millionar år sidan kviler på havbotn som framleis finst og har
+      magnetstriper. For 500 millionar år sidan er havbotnen borte, og berre kontinenta er att.
+    misoppfatning: >-
+      At kart over Pangea eller eldre kontinent er fasitar. Dei er modellar, og det er
+      omstridt om Pannotia var eit superkontinent.
+    byggjer_paa: [wilsonsyklusen, raske-og-langsame-prosessar]
+
+  # --- Jordskjelv og jordas indre (kap. 4) ---
+
+  - id: lag-i-jorda
+    type: forklaring
+    nivaa: 1
+    namn: Laga i jorda
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Jorda kan delast på to måtar. Etter samansetjing: skorpe (30–40 km under kontinenta,
+      5–10 km under havet), mantel til 2890 km, og kjerne av jern med litt nikkel. Etter
+      stivleik: litosfære, astenosfære, resten av mantelen, flytande ytre kjerne og fast
+      indre kjerne. Kunnskapen kjem frå seismiske bølgjer: S-bølgjer går ikkje gjennom den
+      ytre kjernen, Moho gir grensa mellom skorpe og mantel, og Lehmann fann den indre kjernen.
+    tekst_elev: >-
+      Jorda har skorpe, mantel og kjerne etter kva ho er laga av, og litosfære, astenosfære og
+      kjerne etter kor stiv ho er. Seismiske bølgjer har vist oss laga.
+    doeme: >-
+      S-bølgjer kjem ikkje gjennom kjernen, så den ytre kjernen må vere flytande. Under
+      Vestlandskysten er skorpa om lag 30 km, og under Hardangervidda om lag 40 km.
+    misoppfatning: >-
+      At mantelen er eit hav av glødande magma, eller at skorpa er tjukk i høve til jorda.
+      Mantelen er fast, og skorpa er tynnare enn skalet på eit egg.
+    djupn:
+      - >-
+        Forklar korleis me veit at den ytre kjernen er flytande, og korleis me fann ut at det finst ein indre kjerne.
+    byggjer_paa: [litosfaere-astenosfaere, seismiske-bolgjer]
+
+  - id: jordskjelv
+    type: forklaring
+    nivaa: 1
+    namn: Jordskjelv
+    sfaerar: [geosfaeren]
+    km: [km02, km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Langs ei forkasting held friksjonen att sidene medan platerørsla bøyer fjellet, og
+      det lagrar elastisk spenning. Når spenninga blir større enn friksjonen, glir
+      forkastinga brått. Det er elastisk tilbakeslag (Reid). Hyposenteret er der brotet
+      startar, episenteret rett over på overflata. Eit stort skjelv er eit brot langs mange
+      kilometer, ikkje eit punkt. Normal-, revers- og sidelengsforkasting høyrer til ulike
+      plategrenser. Ein del av platerørsla skjer utan skjelv, som kryp.
+    tekst_elev: >-
+      Fjellet blir bøygd og lagrar spenning, til forkastinga glir brått. Hyposenter er der brotet
+      startar, episenter er punktet rett over på overflata.
+    doeme: >-
+      Skjelvet ved Sumatra i 2004 reiv opp om lag 1300 km av forkastinga og varte i om lag
+      500 sekund. Eit skjelv med magnitude 5 riv opp nokre få kilometer og er over på om lag eitt sekund.
+    misoppfatning: >-
+      At bakken opnar seg og sluker folk, og at skjelvet er eitt punkt. Forkastingar opnar
+      seg ikkje, og for store skjelv seier «10 km under byen» berre kvar brotet starta.
+    djupn:
+      - >-
+        Forklar kvifor det kan bli jordskjelv på 600 km djup i nokre subduksjonssoner, men ikkje under spreiingsryggane.
+    byggjer_paa: [plategrenser]
+
+  - id: seismiske-bolgjer
+    type: omgrep
+    nivaa: 1
+    namn: Seismiske bølgjer
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      P-bølgjer er trykkbølgjer, går gjennom fast stoff og væske og kjem først (om lag 6
+      km/s i skorpa). S-bølgjer er skjerbølgjer, går berre gjennom fast stoff og er
+      seinare (om lag 3,5 km/s). Overflatebølgjene kjem sist og gjer ofte mest skade.
+      Tida mellom P og S på seismogrammet gir avstanden til skjelvet. For skjelv nærare enn
+      om lag 200 km er avstanden om lag 8 gonger tida i sekund, og tre stasjonar gir episenteret.
+    tekst_elev: >-
+      P-bølgja er raskast og kjem først, S-bølgja kjem etter. Jo lenger frå skjelvet, jo
+      større tidsskilnad. Tida mellom dei i sekund, gonger 8, gir avstanden i km. Det gjeld berre skjelv i skorpa som er under om lag 200 km unna.
+    doeme: >-
+      Ein stasjon i Bergen registrerer at S-bølgja kjem 12 sekund etter P-bølgja. Då var
+      skjelvet om lag $8 \cdot 12 = 96$ km unna.
+    misoppfatning: >-
+      At éin stasjon gir kvar skjelvet var. Han gir berre avstanden, ikkje retninga. Det
+      trengst tre stasjonar for å finne episenteret.
+    byggjer_paa: [jordskjelv]
+
+  - id: magnitude-intensitet
+    type: omgrep
+    nivaa: 1
+    namn: Magnitude og intensitet
+    sfaerar: [geosfaeren]
+    km: [km02, km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Magnitude er eitt mål på kor stort skjelvet er ved kjelda. Skalaen er logaritmisk:
+      eitt steg opp gir ti gonger større utslag og om lag 32 gonger meir energi, to steg om
+      lag 1000 gonger. Richter-skalaen når eit tak ved om lag 7, så store skjelv blir målte
+      med momentmagnitude. Intensitet (I til XII) er kor mykje det rista og kva skade det gjorde
+      på ein stad. Same skjelv har éin magnitude, men mange intensitetar. Lausmassar forsterkar ristinga.
+    tekst_elev: >-
+      Magnitude er storleiken på skjelvet, eitt tal. Intensitet er kor sterkt det rista på ein
+      stad, og det varierer. Eitt steg opp i magnitude gir om lag 32 gonger meir energi.
+    doeme: >-
+      Eit skjelv på magnitude 8 slepp ut om lag 1000 gonger meir energi enn eit på 6.
+      Det største målte var Chile 1960 med magnitude 9,5.
+    misoppfatning: >-
+      At eit skjelv på 6 er dobbelt så kraftig som eit på 3. Skalaen er logaritmisk, og
+      forskjellen er om lag 32 gonger 32 gonger 32, altså rundt 30 000 gonger meir energi.
+    djupn:
+      - >-
+        Kvifor drap skjelva i Tyrkia i 2023 så mange fleire enn andre like store skjelv?
+    byggjer_paa: [jordskjelv]
+
+  - id: jordskjelv-i-noreg
+    type: forklaring
+    nivaa: 1
+    namn: Jordskjelv i Noreg og verda
+    sfaerar: [geosfaeren]
+    km: [km02, km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Dei fleste og største skjelva skjer langs plategrensene, dei største og djupaste i
+      subduksjonssoner (Wadati-Benioff-sona går ned til om lag 700 km). Noreg har òg
+      jordskjelv, mest langs midthavsryggen, men òg inne i plata. Platene er under spenning
+      frå ridge push, landheving etter istida og lausmassar utanfor kysten. Skjelva kjem på
+      gamle forkastingar og svake soner. Faren for store skjelv er låg, men ikkje null.
+      Skadane avheng sterkt av kor godt husa toler ristinga.
+    tekst_elev: >-
+      Nesten alle jordskjelv skjer ved plategrensene. Noreg har mange små skjelv inne i plata,
+      på gamle svake soner. Store skjelv er sjeldne, men ikkje umoglege.
+    doeme: >-
+      Skjelvet 21. mars 2022 vest for Florø hadde magnitude 4,6 og vart kjent frå Jæren til
+      Smøla. Eit skjelv på 6,5 i Bergen kan komme om lag éin gong kvart 5000–10 000 år.
+    misoppfatning: >-
+      At det ikkje kan bli jordskjelv i Noreg fordi vi ikkje ligg ved ei plategrense. Heile
+      plata er under spenning, og gamle forkastingar kan bli aktive att.
+    djupn:
+      - >-
+        Forklar kvifor det blir jordskjelv i Noreg, og vurder kor stor faren er i Bergen.
+      - >-
+        Ein nettstad seier at eit nytt KI-program kan spå jordskjelv ei veke før dei kjem. Korleis ville du vurdert påstanden?
+    byggjer_paa: [jordskjelv, plategrenser, magnitude-intensitet]
+
+  - id: seismisk-tomografi
+    type: representasjon
+    nivaa: 2
+    namn: Seismisk tomografi
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Tomografi gjer som ein CT: ein samanliknar målte gangtider frå mange skjelv med ein
+      referansemodell. Bileta viser fartsavvik, ikkje temperatur. Eit fall i fart på 1 % kan
+      kome av 50–100 °C høgare temperatur, litt meir jern eller litt smelte. Avvika er små, og
+      fargeskalaen kan lure. Under hava og på den sørlege halvkula er det få målingar, så bileta
+      er uskarpe. Bileta viser plater som søkk djupt, to store lågfartsområde ved botnen av
+      mantelen og manteldiapirar.
+    tekst_elev: >-
+      Tomografi viser kor fort bølgjene går i jorda. Raudt er seint og blått er fort, men raudt
+      betyr ikkje automatisk varmt eller smelta. Sjekk alltid skalaen.
+    doeme: >-
+      Under Hawaii og Island ser ein breie søyler med lågare fart ned mot botnen av mantelen.
+      Under subduksjonssonene ser ein raske, kalde plater på veg ned.
+    misoppfatning: >-
+      At eit raudt område i eit tomografibilete er magma. Låg fart kan òg kome av temperatur
+      eller samansetjing, og sterke fargar kan vere svært små avvik.
+    byggjer_paa: [seismiske-bolgjer, lag-i-jorda]
+
+  - id: varsle-jordskjelv
+    type: forklaring
+    nivaa: 2
+    namn: Spå, rekne sannsyn og varsle jordskjelv
+    sfaerar: [geosfaeren]
+    km: [km10, km11]
+    kjerneelement: [mennesket, modellering]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Å spå (når, kvar og kor stort) kan ingen i dag. Prognose reknar sannsyn for eit område
+      over tid, og tidlegvarsling sender eit varsel frå P-bølgja før S- og overflatebølgjene
+      kjem. Varselet gir frå null til nokre titals sekund, og nærast episenteret er det ei
+      blindsone. Skilnaden på fare (sannsyn for sterk risting) og risiko (kva skjelvet kan føre til av skade og tap, og kor sannsynleg det er)
+      forklarer kvifor like store skjelv drep ulikt mange. Husa avgjer mykje.
+    tekst_elev: >-
+      Ingen kan spå jordskjelv. Ein kan rekne sannsyn og varsle sekund før ristinga kjem. Kor
+      mange som døyr, avheng mest av kor godt husa toler ristinga.
+    doeme: >-
+      Skjelva i Tyrkia og Syria i 2023 drap over 57 000 menneske. Mange bygg følgde ikkje
+      byggjereglane. Ved Parkfield vart eit skjelv venta innan 1993, men kom i 2004.
+    misoppfatning: >-
+      At KI-appar kan spå jordskjelv. Ingen metode har vist seg god nok, og ein kan ikkje seie
+      når eit bestemt skjelv kjem. Varsel er noko anna enn spådom.
+    byggjer_paa: [jordskjelv, seismiske-bolgjer, magnitude-intensitet]

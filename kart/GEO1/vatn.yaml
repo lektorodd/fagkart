@@ -1,0 +1,489 @@
+klynge: vatn
+namn: Vatn
+nodar:
+
+  - id: vatnet-sitt-kretslop
+    type: forklaring
+    nivaa: 1
+    namn: Vatnet sitt kretsløp
+    sfaerar: [hydrosfaeren, atmosfaeren, kryosfaeren, geosfaeren, biosfaeren]
+    km: [km07, km01]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Det hydrologiske kretsløpet er lager og straumar, ikkje ein runddans for ein vassdrope. Sola gir energien til
+      fordamping, og tyngdekrafta får regnet til å falle og vatnet til å renne nedover. Kretsløpet har ingen start, og
+      fordamping skjer òg frå land, innsjøar og planter. Opphaldstida er lageret delt på straumen ut av det. Lufta held
+      om lag $13\,000\,\text{km}^3$ og $490\,000\,\text{km}^3$ fordampar kvart år, så vatnet i lufta blir skifta ut på
+      om lag ti dagar. Elvane blir skifta ut på om lag to veker, grunnvatn som blir fornya på om lag 50 år og havet på
+      fleire tusen år. Ein drope på ein bre kan bli verande i isen i tusenvis av år. Flytande ferskvatn er under 1 % av
+      alt vatn på jorda, om lag $10{,}6$ millionar $\text{km}^3$, og om lag 99 % av det er grunnvatn. Tala byggjer på
+      gamle overslag, så lager frå ulike kjelder må vere frå same oversikt. Mykje vatn er ikkje det same som mykje
+      fornybart vatn: av om lag $22{,}6$ millionar $\text{km}^3$ grunnvatn i dei øvste 2 km av skorpa har berre
+      $0{,}1$ til $5{,}0$ millionar $\text{km}^3$ kome ned dei siste 50 åra.
+    tekst_elev: >-
+      Vatnet flyttar seg mellom lager (hav, is, grunnvatn, luft) gjennom straumar (nedbør, fordamping, avrenning).
+      Opphaldstida er kor lenge det blir i eit lager: ti dagar i lufta, tusenvis av år i havet. Det meste av
+      det flytande ferskvatnet er grunnvatn, og mykje av det er gammalt.
+    doeme: >-
+      Ei regnbyge i Bergen i dag var for nokre dagar sidan havvatn ute i Atlanterhavet. Ei elv som blir forureina, kan
+      vere rein att etter nokre veker, medan forureina grunnvatn kan vere forureina i fleire menneskeliv.
+    misoppfatning: >-
+      At vatnet går rundt i ein runddans der same dropen kjem tilbake, og at me har nok vatn fordi 99 % av det flytande
+      ferskvatnet er grunnvatn. Kretsløpet har lager med svært ulik opphaldstid, og det meste av grunnvatnet er gammalt og
+      blir ikkje fornya.
+    djupn:
+      - >-
+        Kvifor er det misvisande å seie at «99 % av ferskvatnet er grunnvatn, så me har nok»?
+      - >-
+        Kvifor kan det bli meir vatn i elvane om vinteren i eit varmare klima?
+    byggjer_paa: [lager-og-straum, vatn-fasar]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+    # TODO: Prosenten for fornybart grunnvatn i kap. 22 (Gleeson 2016) stemmer ikkje med 0,1–5,0 av 22,6 millionar km³. Teke ut av teksten.
+
+  - id: nedborfelt-vassbalanse
+    type: omgrep
+    nivaa: 1
+    namn: Nedbørfelt og vassbalanse
+    sfaerar: [hydrosfaeren, atmosfaeren, kryosfaeren]
+    km: [km07]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Eit nedbørfelt er området som drenerer til same punkt i ei elv eller ein bekk, og kvart punkt har sitt eige felt.
+      Vasskiljet følgjer høgdedraga. Vassbalansen seier at nedbør er lik avrenning pluss fordamping pluss endring i
+      lager, alt i millimeter vatn over feltet. Fordamping omfattar òg planter (evapotranspirasjon). Over eitt år er
+      lagerendringa ofte liten, men snø som fell i november, renn ikkje ut før i mai. Tala er modellar: nedbør er
+      vanskeleg å måle over eit heilt felt, fordamping blir sjeldan målt, og tek ein nedbør frå eitt datasett og
+      avrenning frå eit anna, går ikkje balansen opp.
+    tekst_elev: >-
+      Eit nedbørfelt er alt landet som drenerer til same punkt. Det som kjem inn som nedbør, går ut som avrenning eller
+      fordamping, eller blir lagra. Vestlandet har om lag tre gonger så mykje avrenning som Austlandet.
+    doeme: >-
+      I Noreg 1991–2020 kom det i snitt om lag 1350 mm nedbør, 1150 mm rann ut og 220 mm fordampa. Avrenninga er om lag
+      20 mm for stor, fordi breane har krympa og lageret tømest. Avrenninga er 1898 mm på Vestlandet og 646 mm på
+      Austlandet. Nedbørfeltet til ein bekk under Fløyen er om lag ein halv kvadratkilometer.
+    misoppfatning: >-
+      At lageret aldri endrar seg, så avrenning er alltid nedbør minus fordamping. Breane som krympar, gir meir
+      avrenning enn nedbør minus fordamping. Leddet «endring i lager» fangar det.
+    djupn:
+      - >-
+        Eit nedbørfelt får 2000 mm nedbør, og 1900 mm renn ut. Er det mogleg? Kva må i så fall stemme?
+    byggjer_paa: [vatnet-sitt-kretslop]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: menneska-i-kretslopet
+    type: forklaring
+    nivaa: 1
+    namn: Menneska i vasskretsløpet
+    sfaerar: [hydrosfaeren, biosfaeren]
+    km: [km07]
+    kjerneelement: [mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Menneska er ein stor straum i kretsløpet. Ein studie reknar at menneska brukar vatn som svarar til om lag
+      halvparten av vassføringa i alle elvar i verda, om lag $24\,000\,\text{km}^3$ i året. Det meste er grønt vatn
+      (regn som blir verande i jorda og blir brukt av avlingar og beite). Om lag $4000\,\text{km}^3$ er blått vatn frå
+      elvar, innsjøar og grunnvatn, og resten er grått vatn som tynnar ut utslepp. Tette flater gir overvatn og rask
+      avrenning, og blågrøn infrastruktur prøver å gjenskape naturen. Regulering flyttar vatn i tid. Berre om lag 15 %
+      av 464 figurar av kretsløpet viste menneske.
+    tekst_elev: >-
+      Menneska tek ut vatn, regulerer elvar og dekkjer bakken med asfalt og tak. Det endrar kor fort og kor mykje vatn
+      som går vidare. Grønt vatn er regn i jorda, blått er uttak frå elvar og grunnvatn, grått tynnar ut forureining.
+    doeme: >-
+      Bergen får nesten alt drikkevatnet frå innsjøar. Fem vassverk forsyner 97 % av innbyggjarane, og Svartediket lagar
+      om lag 40 %. Arealplanen seier at bekkar ikkje skal leggjast i røyr, og at bekkar som alt ligg i røyr, skal
+      opnast att.
+    misoppfatning: >-
+      At vasskretsløpet er ein naturleg prosess utan menneskeleg påverknad. Menneska er ein av dei store straumane, men
+      dei fleste figurar av kretsløpet viser dei ikkje.
+    djupn:
+      - >-
+        Ein kommune byggjer ut ei stor myr til bustadfelt. Kva skjer med vatnet i feltet?
+    byggjer_paa: [vatnet-sitt-kretslop, nedborfelt-vassbalanse]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: maale-vassforing
+    type: prosedyre
+    nivaa: 1
+    namn: Måle vassføring i ein bekk
+    sfaerar: [hydrosfaeren]
+    km: [km07, km12]
+    kjerneelement: [modellering, feltarbeid]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Vassføringa $Q$ er tverrsnittet $A$ gonga med middelfarten $v$: $Q = A \cdot v$, i $\text{m}^3/\text{s}$ eller
+      l/s i små bekkar. Tverrsnittet finn ein frå djupna på fleire punkt tvers over, gonga med breidda. Middelfarten
+      er mindre enn overflatefarten fordi friksjon bremsar vatnet ved botn og breidder. I ein grunn bekk er middelfarten
+      om lag 0,7 gonger overflatefarten, så farten til noko som flyt gir overflatefarten og må rettast. Spesifikk avrenning er
+      vassføringa delt på feltarealet, i l/s per $\text{km}^2$, og gjer felt av ulik storleik samanliknbare. NVE måler
+      vasstand heile tida og lagar ei vassføringskurve av minst 12–20 vassføringsmålingar, med straummålar i 10–20
+      vertikalar eller saltfortynning i turbulente elvar.
+    tekst_elev: >-
+      Vassføring er tverrsnitt gonga med fart: $Q = A \cdot v$. Mål djupna på fleire punkt og farten til noko som flyt.
+      Rett farten ned til om lag 0,7 av overflatefarten. Del på feltet for å få spesifikk avrenning.
+    doeme: >-
+      Ein bekk er 2,4 m brei, og djupna er $0{,}10$, $0{,}22$, $0{,}26$ og $0{,}14$ m. Snittdjupna er $0{,}18$ m og
+      tverrsnittet $0{,}43\,\text{m}^2$. Ein appelsin flyt 10 m på 16 s, så overflatefarten er $0{,}625$ m/s og
+      middelfarten om lag $0{,}44$ m/s. Då er $Q \approx 0{,}43 \cdot 0{,}44 \approx 0{,}19\,\text{m}^3/\text{s}$, altså om
+      lag 190 l/s. Om lag 60 l/s per $\text{km}^2$ på Vestlandet og 20 på Austlandet.
+    misoppfatning: >-
+      At farten til noko som flyt i overflata er middelfarten. Vatnet går fortast i overflata, og vassføringa blir om lag
+      40 % for stor om ein brukar overflatefarten direkte.
+    byggjer_paa: [nedborfelt-vassbalanse]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: regnet-til-bekken
+    type: forklaring
+    nivaa: 1
+    namn: Korleis regnet kjem til bekken
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km07]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Regn som treffer bakken trengjer for det meste ned i jorda (infiltrasjon). Der siv det nedover lia som sigevatn i
+      det porøse jordlaget, eller det går djupare og blir grunnvatn som renn sakte mot bekken og held han oppe i tørre
+      periodar (basisavrenning). Overflateavrenning er vatn som renn på overflata. I skog i fuktige strøk skjer det
+      sjeldan fordi jorda tek imot vatnet raskare enn det regnar. Overflateavrenning skjer der bakken alt er metta,
+      langs bekken og i søkk, og det metta området veks medan det regnar, og på tette flater. Under ei byge er det meste
+      av bekkevatnet gammalt vatn som låg i bakken frå før, vist i om lag 200 isotop- og kjemistudiar, og andelen er
+      størst i skog og minst i byar. Korleis det gamle vatnet kjem ut så fort, er framleis ikkje forklart.
+    tekst_elev: >-
+      Regnet siv for det meste ned i jorda, og noko blir grunnvatn. Berre der bakken er tett eller alt full av vatn, renn
+      det på overflata. Det meste av vatnet i bekken under ei byge låg i bakken frå før.
+    doeme: >-
+      Same regnbyge gir to bekkar i Bergen ulik respons. Bustadfeltet med asfalt og takrenner stig fort og er tom att
+      neste morgon, medan ei skogkledd li med myr og vatn stig sakte og er størst neste dag.
+    misoppfatning: >-
+      At overflateavrenning skjer når det regnar fortare enn jorda klarer å ta imot. I skog i fuktige strøk skjer det
+      sjeldan. Overflatevatnet kjem frå metta bakke og tette flater. At flaumvatn er nytt regnvatn, stemmer òg ofte ikkje.
+    djupn:
+      - >-
+        Kvifor er det meste av vatnet i bekken under ei regnbyge gammalt vatn, og kva betyr det for forureining?
+    byggjer_paa: [nedborfelt-vassbalanse]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: vassforing-hydrogram
+    type: representasjon
+    nivaa: 1
+    namn: Hydrogram
+    sfaerar: [hydrosfaeren]
+    km: [km07]
+    kjerneelement: [modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Eit hydrogram er ein graf av vassføringa over tid. Delane er stigning, topp, forseinking (tida frå mest regn til
+      toppen), resesjon (vassføringa søkk først raskt og så sakte) og basisavrenning frå grunnvatn. Delinga i rask
+      avrenning og basisavrenning seier kor mykje som kom fort, ikkje kvar vatnet kom frå. Forma kjem av
+      nedbørfeltet: stort felt gir seinare og slakkare topp, bratt terreng og tette flater gir rask respons og høg
+      topp, og innsjøar dempar og forseinkar. Myr i lia er ofte metta og gir rask avrenning, medan våtmark på
+      elvesletta dempar. Om skog dempar store flaumar, er forskarane usamde. Korleis jorda var frå før, og snø, avgjer òg.
+    tekst_elev: >-
+      Eit hydrogram viser vassføringa over tid. Du kan lese stigning, topp, forseinking og resesjon. Storleik, bratt
+      terreng, innsjøar, myr, skog, snø og tette flater avgjer forma.
+    doeme: >-
+      Under Hans kom regnet 7.–9. august 2023, men Mjøsa nådde ikkje toppen før 13. august, fordi innsjøen dempar og
+      forseinkar flaumen.
+    misoppfatning: >-
+      At myr er ein svamp som dempar flaum. Myr i lia er nesten alltid metta og har lite plass til meir vatn. Det er
+      våtmark og myr nede på elvesletta som dempar.
+    djupn:
+      - >-
+        Ein kommune byggjer eit stort kjøpesenter med parkeringsplass i eit lite nedbørfelt. Kva skjer med hydrogrammet til bekken?
+      - >-
+        To felt er like store og får same regn. Det eine har ein stor innsjø. Teikn hydrogramma og forklar.
+    byggjer_paa: [maale-vassforing, regnet-til-bekken]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: flaumtypar-regime
+    type: omgrep
+    nivaa: 1
+    namn: Regnflaum, snøsmelteflaum og regime
+    sfaerar: [hydrosfaeren, kryosfaeren, atmosfaeren]
+    km: [km07, km10]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Regimet til ei elv er middelvassføringa kvar månad og viser når på året flaumar og tørre periodar kjem. Regnflaum
+      kjem av langvarig eller kraftig regn og er vanleg om hausten og vinteren på ytre kyst (atlantisk regime).
+      Snøsmelteflaum kjem når snøen smeltar om våren og forsommaren, i fjell og innland, med låg vassføring om vinteren.
+      Mange felt har blanda regime. Regn på snø og metta jord gir ofte dei største flaumane. Regulering flyttar vatn frå
+      sommar til vinter og gjer vårflaumen mindre. I eit varmare klima blir det meir regn og mindre snø, så
+      snøsmelteflaumane blir mindre og fleire vassdrag får regnflaum.
+    tekst_elev: >-
+      Regimet viser kor mykje vatn ei elv har kvar månad. Regnflaum kjem om hausten og vinteren på kysten.
+      Snøsmelteflaum kjem om våren i fjellet og innlandet. Mange elvar har begge.
+    doeme: >-
+      Røykenes i Os har mest vatn frå oktober til januar. Etna i Etnedal har nesten ikkje vatn om vinteren og ein topp i
+      mai. Myrkdalsvatn ved Voss har topp i juni og mykje vatn om hausten. Gudbrandsdalslågen ved Losna har om lag
+      dobbelt så mykje vatn om vinteren etter reguleringa.
+    misoppfatning: >-
+      At snøsmelteflaumen blir større når klimaet blir varmare. Det blir mindre snø, så snøsmelteflaumane blir mindre og
+      regnflaumane større.
+    djupn:
+      - >-
+        Kvifor kan same regnbyge gi flaum i oktober, men ikkje i juli?
+      - >-
+        Kva skjer med regimet i Glomma om det blir mindre snø?
+    byggjer_paa: [vassforing-hydrogram]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: porositet-permeabilitet
+    type: omgrep
+    nivaa: 1
+    namn: Porøsitet og permeabilitet
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km07, km08]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Porøsiteten er kor stor del av volumet som er hol. Permeabiliteten er kor lett vatnet kjem gjennom. Sand har
+      porøsitet 30–50 %, silt og leire 40–70 %. Leire har mange små hol, men vatnet blir halde fast til korna, så nesten
+      ingenting renn. Leire har altså høg porøsitet og låg permeabilitet. I sand og grus er hola store og heng saman,
+      så permeabiliteten er høg. Krystallint fjell som gneis og granitt har nesten ingen porer, og vatnet er berre i
+      sprekkene.
+    tekst_elev: >-
+      Porøsitet er kor mykje av grunnen som er hol. Permeabilitet er kor lett vatnet renn gjennom. Leire har mykje hol,
+      men vatnet sit fast. Grus har store hol som heng saman, så grus gir godt grunnvatn og leire ikkje.
+    doeme: >-
+      Sand har porøsitet 30–50 % og silt og leire 40–70 %, men det er grusen og sanden som gir vatn. Gneis og granitt
+      har nesten ingen porer.
+    misoppfatning: >-
+      At eit lag med mykje hol alltid gir mykje vatn. Leire har høgare porøsitet enn sand, men låg permeabilitet.
+    djupn:
+      - >-
+        To naboar borar brønn i gneis. Den eine får mykje vatn, den andre nesten ingenting. Forklar.
+    byggjer_paa: [kornstorleik]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: grunnvatn-akvifer
+    type: omgrep
+    nivaa: 1
+    namn: Grunnvatn og akvifer
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km07, km08]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Grunnvatn er vatn som fyller porer i lausmassar og opne sprekker i fjell, ikkje underjordiske elvar og innsjøar.
+      Berre i kalkstein (karst) kan vatnet løyse opp holer. Den umetta sona har både luft og vatn i hola, og den metta
+      sona har alle hola fulle av vatn. Grensa er grunnvasspegelen. I lausmassar er han samanhengande og følgjer
+      terrenget slakkare. I fjell finst ingen samanhengande grunnvasspegel, og ein borebrønn gir berre vatn om han
+      treffer sprekker som heng saman, så to naboar kan få svært ulikt. Ein akvifer er lausmasse eller bergart som er
+      permeabel nok til at ein kan hente ut vatn. Eit tett lag (akvitard) gjer akviferen lukka. Der grunnvasspegelen
+      skjer overflata, kjem vatnet ut som kjelde.
+    tekst_elev: >-
+      Grunnvatn fyller porer og sprekker under grunnvasspegelen. Ein akvifer er eit lag som slepp gjennom nok vatn til å
+      bruke. Der grunnvasspegelen når overflata, kjem ei kjelde. I fjell er vatnet berre i sprekkene.
+    doeme: >-
+      Sand og grus frå breelvar er gode akviferar. Dei store grunnvassverka på Elverum, Lillehammer og Voss hentar vatnet
+      frå lausmassar.
+    misoppfatning: >-
+      At grunnvatn er underjordiske elvar og innsjøar. Det er vatn i porer og sprekker, og i fjell finst ikkje éin
+      samanhengande grunnvasspegel.
+    djupn:
+      - >-
+        Kvifor er Gardermoen eit godt grunnvassmagasin, medan Bergen nesten ikkje har grunnvassverk?
+    byggjer_paa: [regnet-til-bekken, porositet-permeabilitet, sediment-lausmasse-bergart]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: grunnvatn-fart-forureining
+    type: forklaring
+    nivaa: 1
+    namn: Grunnvatnet sin fart, forureining og bruk i Noreg
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km08]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Grunnvatnet renn frå høg til låg grunnvasspegel, fortare med høgare permeabilitet og brattare helling. Det meste
+      rører seg nokre millimeter til nokre centimeter i året, i svært permeable sediment fleire centimeter per dag.
+      Forureina grunnvatn kan difor bli liggjande i tiår og er vanskeleg og dyrt å reinse, medan ei elv er rein att
+      etter dagar eller veker. Ein lukka akvifer er betre verna, men blir fylt seinare. Grunnvatn er om lag 15 % av
+      vassforsyninga i Noreg, og i mange spreiddbygde kommunar over 75 %. Dei fleste nye brønnane er energibrønnar.
+      Grunnvatn frå fjellbrønnar kan innehalde stoff frå bergarten, til dømes radon og fluor.
+    tekst_elev: >-
+      Grunnvatnet rører seg sakte, ofte berre millimeter til centimeter i året. Forureining blir difor liggjande i
+      tiår. I Noreg er om lag 15 % av vassforsyninga grunnvatn, og dei fleste nye brønnane er energibrønnar.
+    doeme: >-
+      Under Gardermoen ligg det største grunnvassmagasinet i lausmassar i Noreg. Om lag halvparten av nedbøren blir
+      grunnvatn, men brannøvingar har forureina det med PFAS. I Bergen er det registrert om lag 1600 energibrønnar og 560
+      grunnvassbrønnar frå 2000 til 2025.
+    misoppfatning: >-
+      At forureina grunnvatn blir reint raskt, som ei elv. Det rører seg sakte og kan vere forureina i fleire
+      menneskeliv.
+    djupn:
+      - >-
+        Ei elv og ein grunnvassbrønn blir forureina same dag. Kva blir rein først, og kvifor?
+      - >-
+        Kva kan skje med eit gammalt trehus på leire om det blir bygd ein tunnel under?
+    byggjer_paa: [grunnvatn-akvifer]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: berekraftig-ferskvatn
+    type: forklaring
+    nivaa: 1
+    namn: Berekraftig bruk av ferskvatn
+    sfaerar: [hydrosfaeren, biosfaeren]
+    km: [km08]
+    kjerneelement: [mennesket]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Berekraftig bruk er ikkje det same overalt. Noreg tek om lag 2 % av det fornybare ferskvatnet, verda om lag 19 %.
+      Det største problemet i Noreg er korleis elvar og innsjøar blir endra: i Vestland var 63 % i god økologisk
+      tilstand, med mål om 87 % innan 2027. I tørre jordbruksområde blir grunnvatn pumpa opp fortare enn det blir
+      fornya. I ei undersøking av 1693 akviferar søkk grunnvatnet meir enn 0,1 m i året i 36 %. Under High Plains i
+      USA er fossilt grunnvatn tappa for om lag $330\,\text{km}^3$. Grunnvatnet kan òg kome attende der tiltak
+      verkar. Kva berekraft tyder, må drøftast for kvar stad og er ikkje eit fasitsvar.
+    tekst_elev: >-
+      Berekraftig bruk av vatn betyr å ta ut mindre enn det som blir fornya og å halde elvar og innsjøar i god tilstand.
+      Kva det tyder, avheng av kvar du er. Å pumpe opp fossilt grunnvatn er som å bruke av ein konto utan inntekter.
+    doeme: >-
+      Under High Plains i USA er grunnvatn som vart fylt opp gjennom 13 000 år tappa for å vatne åkrar. I Bangkok vart det
+      avgift på pumping, og grunnvatnet steig. I Noreg er utfordringa oftare korleis elvar og innsjøar er endra.
+    misoppfatning: >-
+      At vatn er berekraftig i Noreg fordi me tek lite av det. Tilstanden til elvar og innsjøar tel like mykje.
+    djupn:
+      - >-
+        Kvifor kan ein stad ha mykje grunnvatn og likevel bruke det på ein måte som ikkje er berekraftig?
+      - >-
+        Kvifor er tørke eit problem for både jordbruket og kraftverka?
+    byggjer_paa: [grunnvatn-akvifer, menneska-i-kretslopet]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: flaum-gjentaksintervall
+    type: omgrep
+    nivaa: 1
+    namn: Flaum og gjentaksintervall
+    sfaerar: [hydrosfaeren]
+    km: [km10, km11]
+    kjerneelement: [mennesket, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Gjentaksintervallet $T$ er den gjennomsnittlege tida mellom flaumar av ein viss storleik, over ei lang rekkje år.
+      Ein flaum med gjentaksintervall $T$ har sannsyn $1/T$ kvart år. Sannsynet for minst éin slik flaum på $n$ år er
+      $P = 1 - (1 - 1/T)^n$, med føresetnad om uavhengige år og same sannsyn kvart år. Gjentaksintervallet gjeld éin stad
+      i éi elv, og nedbør med gjentaksintervall $T$ gir ikkje nødvendigvis ein flaum med same $T$. Det er rekna ut frå 50
+      til 100 år med målingar, så ein 200-årsflaum er usikker. Bustader skal byggjast trygge mot ein 200-årsflaum, og
+      bygg med store følgjer mot ein 1000-årsflaum. Om gjentaksintervall bør reknast som om klimaet er likt, er
+      hydrologane usamde.
+    tekst_elev: >-
+      Ein 200-årsflaum har $0{,}5\,\%$ sjanse kvart år, ikkje éin gong per 200 år. Sjansen for minst éin på $n$ år er
+      $1 - (1 - 1/T)^n$. Han kan kome to år på rad.
+    doeme: >-
+      Ein 200-årsflaum har $0{,}5\,\%$ sjanse kvart år. Over 50 år er sjansen for minst éin
+      $1 - 0{,}995^{50} \approx 22\,\%$, og over 100 år om lag $39\,\%$. For ein 100-årsflaum er sjansen $63\,\%$ på 100
+      år. Under Hans var flaumen om lag ein 200-årsflaum i Dokka og ein 10-årsflaum i Glomma ved Sarpsborg.
+    misoppfatning: >-
+      At ein 100-årsflaum berre kjem éin gong per hundreår, og at den som kom i fjor, gjer det trygt no. Kvart år er ein
+      ny sjanse.
+    djupn:
+      - >-
+        Same regnvêr gav ein 200-årsflaum i Dokka og ein 10-årsflaum i Glomma ved Sarpsborg. Korleis kan det skje?
+      - >-
+        Bruk ein målt serie til å anslå gjentaksintervallet for ein flaum, og forklar kvifor svaret er usikkert.
+    byggjer_paa: [vassforing-hydrogram]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: flaum-i-noreg
+    type: forklaring
+    nivaa: 1
+    namn: Flaum i Noreg, klimapåslag og å leve med flaum
+    sfaerar: [hydrosfaeren, atmosfaeren, kryosfaeren]
+    km: [km10]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Flaumtypane i Noreg er regnflaum, snøsmelteflaum, kombinasjonar, overvatn, isgang og jøkulhlaup. Flaumens storleik
+      kjem av meir enn regnet: under Hans var jorda og grunnvatnet metta, magasin var fulle og sideelvar kom saman i
+      store vassdrag. Små, bratte vestlandsfelt gir flaum på timar, store austlandsfelt med innsjøar på dagar. Eit
+      klimapåslag er kor mange prosent større flaumen skal reknast mot slutten av hundreåret. Frå 2026 er det 0 % for
+      store snøsmeltefelt, 20 % for regnflaumfelt og 40 % for små felt som reagerer raskt. Prognosane endrar seg, så
+      auken for 200-årsflaumen i Driva gjekk frå 59 % til 13 %. Samfunnet kan ikkje hindre flaum, men kan unngå å byggje
+      der han kjem og gi vatnet plass: aktsemdkart (viser kvar det kan vere fare, ikkje kor ofte) og flaumsonekart,
+      byggjegrenser mot vassdrag, opne bekkar og blågrøne løysingar.
+    tekst_elev: >-
+      Flaum kjem som regnflaum, snøsmelteflaum, overvatn og meir. Klimapåslag seier kor mykje større ein skal rekne at
+      flaumen blir, og er størst for små felt. Me førebyggjer med kart, byggjegrenser, opne bekkar og blågrøne løysingar.
+    doeme: >-
+      Utvik i Nordfjord 24. juli 2017: elva Storelva har eit felt på $24{,}7\,\text{km}^2$, og toppvassføringa var 170–250
+      $\text{m}^3/\text{s}$ med gjentaksintervall over 300 år. I Bergen er byggjegrensa mot vassdrag 3 m i sentrum og 100
+      m langs Osvassdraget, og bekkar skal ikkje leggjast i røyr.
+    misoppfatning: >-
+      At ein flaum berre kjem frå mykje regn. Same regnvêr gav 200-årsflaum i Dokka og 10-årsflaum i Glomma ved Sarpsborg.
+    djupn:
+      - >-
+        Kvifor fekk Austlandet så store flaumar under Hans, og kvifor ville same regnet ha gitt ein annan flaum i Bergen?
+      - >-
+        Kvifor vart den venta auken i flaumen i Driva så mykje mindre frå 2015 til 2025? Betyr det at forskinga tok feil?
+      - >-
+        Ein kommune vil leggje ein bekk i røyr for å få plass til ein parkeringsplass. Kva ville du sagt?
+    byggjer_paa: [flaumtypar-regime, flaum-gjentaksintervall]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: darcys-lov
+    type: prosedyre
+    nivaa: 2
+    namn: Darcys lov
+    sfaerar: [hydrosfaeren, geosfaeren]
+    km: [km08]
+    kjerneelement: [modellering, jordsystem]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Den verkelege farten til grunnvatnet er $v = \dfrac{K \cdot i}{n}$. Her er $K$ den hydrauliske konduktiviteten
+      (eit mål på permeabiliteten, i m/s), $i$ gradienten (meter som grunnvasspegelen søkk per meter vatnet renn) og
+      $n$ porøsiteten. Med farten kan ein rekne kor lang tid forureining treng frå ei kjelde til ein brønn.
+    tekst_elev: >-
+      Grunnvatnet sin fart er $v = \dfrac{K \cdot i}{n}$. Større permeabilitet ($K$) og brattare helling ($i$) gir
+      fortare vatn. Større porøsitet ($n$) gir lågare fart, når $K$ er den same.
+    doeme: >-
+      Ein sandakvifer har $K = 10^{-5}$ m/s, $i = 0{,}08$ og $n = 25\,\%$. Då er
+      $v = \dfrac{10^{-5} \cdot 0{,}08}{0{,}25} = 3{,}2 \cdot 10^{-6}$ m/s, om lag $0{,}28$ m per døgn. Ein bensinstasjon 100 m
+      frå ein brønn gir om lag 360 døgn.
+    misoppfatning: >-
+      At grunnvatn renn like fort som ein bekk. Sjølv i sand går det berre om lag 0,3 m i døgnet.
+    byggjer_paa: [grunnvatn-fart-forureining]
+    brukar: [porositet-permeabilitet]
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []

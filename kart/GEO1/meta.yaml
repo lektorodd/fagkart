@@ -1,0 +1,69 @@
+laereplan: GFG01-03
+namn: Geofag 1
+versjon: "2026.1"
+kjelde: https://www.udir.no/lk20/gfg01-03/kompetansemaal-og-vurdering/kv972
+forkunnskapsfag: [naturfag]
+nivaa2: ekstra
+kjerneelement:
+  - {id: jordsystem, namn: Jordsystem i tid og rom}
+  - {id: mennesket, namn: Mennesket i jordsystema}
+  - {id: modellering, namn: Modellar og modellering}
+  - {id: feltarbeid, namn: Geofagleg feltarbeid}
+# Temafargar etter delane i «Krefter og kretsløp» (Torodd, 2026-12-09). Første klynge får full tone, dei andre lysare.
+temagrupper:
+  - {id: aa-lese-jorda, namn: Å lese jorda, farge: blabaer, klyngjer: [jordsystem, kart-felt]}
+  - {id: jorda-i-rorsle, namn: Jorda i rørsle, farge: tyttebaer, klyngjer: [plater]}
+  - {id: bergartar-og-fjellkjeder, namn: Bergartar og fjellkjeder, farge: lyng, klyngjer: [bergartar, magma, fjellkjeder, datering]}
+  - {id: fra-fjell-til-sediment, namn: Frå fjell til sediment, farge: tare, klyngjer: [forvitring, is, elvar, lausmassar]}
+  - {id: ressursar, namn: Ressursar, farge: molte, klyngjer: [ressursar]}
+  - {id: vatn, namn: Vatn, farge: havbla, klyngjer: [vatn]}
+  - {id: naturfarar, namn: Naturfarar, farge: petrol, klyngjer: [naturfarar]}
+kompetansemaal:
+  - id: km01
+    tekst: "gjøre rede for vekselvirkninger mellom de ulike jordsystemene og hvordan disse kan påvirke geosfæren og hydrosfæren"
+    verb: [gjøre rede for]
+    klynge: jordsystem
+  - id: km02
+    tekst: "gjøre rede for bevegelser i jordas indre og hvilke konsekvenser de har for jordskorpa og jordoverflaten"
+    verb: [gjøre rede for]
+    klynge: plater
+  - id: km03
+    tekst: "utforske ulike mineralgrupper, bergartsgrupper og sedimenter, og tolke hvor de passer inn i bergartssyklusen"
+    verb: [utforske, tolke]
+    klynge: bergartar
+  - id: km04
+    tekst: "gjøre rede for ulike metoder som brukes for å datere bergarter, og bruke metoder for å identifisere relativ alder"
+    verb: [gjøre rede for, bruke]
+    klynge: datering
+  - id: km05
+    tekst: "utforske berggrunn, løsmasser og jordarter lokalt, og tolke observasjonene for å beskrive områdets geologiske historie og betydning for lokale ressurser"
+    verb: [utforske, tolke, beskrive]
+    klynge: lausmassar
+  - id: km06
+    tekst: "sammenligne ulike landformer og gjøre rede for hvordan de dannes og endres under påvirkning av jordsystemene og menneskelig aktivitet"
+    verb: [sammenligne, gjøre rede for]
+    klynge: is
+  - id: km07
+    tekst: "gjøre rede for det hydrologiske kretsløpet med vekt på ferskvann og utforske og presentere hvordan det påvirkes av menneskelig aktivitet"
+    verb: [gjøre rede for, utforske, presentere]
+    klynge: vatn
+  - id: km08
+    tekst: "vurdere hvordan ulike lokale og globale ferskvannsressurser kan utnyttes på en bærekraftig måte"
+    verb: [vurdere]
+    klynge: vatn
+  - id: km09
+    tekst: "gjøre rede for danning, kartlegging og utvinning av geologiske ressurser nasjonalt og globalt og drøfte konsekvenser av å utvinne og utnytte disse i et bærekraftsperspektiv"
+    verb: [gjøre rede for, drøfte]
+    klynge: ressursar
+  - id: km10
+    tekst: "gjøre rede for ulike naturfarer knyttet til geosfæren og hydrosfæren, og vurdere hvordan mennesker kan forebygge og tilpasse seg disse farene"
+    verb: [gjøre rede for, vurdere]
+    klynge: naturfarar
+  - id: km11
+    tekst: "utforske en naturfare knyttet til geosfæren eller hydrosfæren i et bestemt geografisk område og vurdere risiko ved hjelp av modellering"
+    verb: [utforske, vurdere]
+    klynge: naturfarar
+  - id: km12
+    tekst: "gjennomføre geofaglig feltarbeid knyttet til geosfæren eller hydrosfæren, bearbeide og tolke de innsamlede dataene og presentere resultatene"
+    verb: [gjennomføre, bearbeide, tolke, presentere]
+    klynge: kart-felt

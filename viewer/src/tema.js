@@ -4,7 +4,7 @@
 // The colour of a tema depends on its id alone, never on the order or on the other temaa of the map, so it is the same
 // in every map and on every visit. The palette (app.js) has TEMA_SLOTS colours; SALT was picked so that the temaa of the
 // maps we have (S2, DEMO-01, Geofag 1 and the two private maps) all get different colours inside each map. Changing SALT recolours everything.
-export const TEMA_SLOTS = 14; // Fjord: seven colours, each in a full and a light tone (Geofag 1 has 12 temaa)
+export const TEMA_SLOTS = 14; // Fjord: seven colours, each in a full and a light tone (Geofag 1 colours its temaa by group instead, see groupTone)
 const SALT = 1859092;
 
 export function temaSlot(id) {
@@ -14,6 +14,18 @@ export function temaSlot(id) {
   h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0;
   h ^= h >>> 16;
   return (h >>> 0) % TEMA_SLOTS;
+}
+
+// When the map has temagrupper (meta.yaml), the colour of a tema is the colour of its group instead, so it means something
+// (in Geofag 1: the part of the book). The first tema of a group gets the full tone, the last the light tone, and the ones
+// between are spread evenly. Returns {farge, w} with w the weight of the full tone (1 = full, 0 = light), or null.
+export const FJORD = ['havbla', 'tare', 'lyng', 'molte', 'tyttebaer', 'petrol', 'blabaer'];
+export function groupTone(groups, id) {
+  for (const g of groups || []) {
+    const i = (g.klyngjer || []).indexOf(id);
+    if (i >= 0 && FJORD.includes(g.farge)) return { farge: g.farge, w: g.klyngjer.length > 1 ? 1 - i / (g.klyngjer.length - 1) : 1 };
+  }
+  return null;
 }
 
 // What the UI calls a node: omgrep and metodar (procedures); the other two kinds keep their own names.

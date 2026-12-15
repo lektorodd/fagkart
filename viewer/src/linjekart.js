@@ -45,3 +45,11 @@ export function lineNeighbours(map, id, pre) {
   const after = [...on].filter((s) => s !== id && pre(s).includes(id));
   return { pre: [...new Set(before)], post: after };
 }
+
+// Soft hyphens (U+00AD) in the long words of a station name, so a narrow station breaks "Sen-tral-grense-teo-re-met" with a hyphen and not
+// "Sentralgrense/teoremet" without one: not every browser hyphenates nynorsk by itself (hyphens: auto). The breaks come from the build
+// (build.mjs, the TeX patterns for nynorsk) as a dictionary word -> word with soft hyphens; maths ($...$) is left alone.
+export function applyHyphens(text, dict) {
+  if (!dict) return text;
+  return String(text).split(/(\$[^$]*\$)/).map((part) => (part.length > 1 && part.startsWith('$') && part.endsWith('$') ? part : part.replace(/\p{L}+/gu, (w) => dict[w] || w))).join('');
+}
