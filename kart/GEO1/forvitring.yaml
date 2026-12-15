@@ -1,0 +1,148 @@
+klynge: forvitring
+namn: Forvitring og nedbryting
+nodar:
+
+  # --- kap. 12: forvitring ---
+
+  - id: forvitring-og-erosjon
+    type: omgrep
+    nivaa: 1
+    namn: Forvitring og erosjon
+    sfaerar: [geosfaeren, hydrosfaeren, kryosfaeren, atmosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Forvitring er at fjell og mineral blir brotne ned eller omdanna der dei ligg. Erosjon er at laust
+      materiale blir rive laus og frakta bort av vatn, is, vind eller tyngdekrafta. Forvitringa lagar
+      materialet, erosjonen flyttar det. I naturen går dei i hop, og forvitring skjer òg i materiale som alt er
+      flytta, til dømes i morene og jord. Forvitring er første steg mot jord.
+    tekst_elev: >-
+      Forvitring bryt ned fjell der det ligg. Erosjon flyttar materialet bort. Éin bit som fell frå ein
+      sprekk, er laga av forvitring og flytta av erosjon.
+    doeme: >-
+      På Golta på Sotra har blokker losna frå fjellet langs foliasjonen og sprekkene. Det er forvitring. At
+      dei ligg i hopar ved sjøen, kjem av at tyngdekrafta og bølgjene har flytta dei. Det er erosjon.
+    misoppfatning: >-
+      At ei elv forvitrar fjellet når ho grev seg ned. Det er erosjon, for elva flyttar materiale, og
+      forvitring endrar eller bryt det ned der det ligg.
+    djupn:
+      - >-
+        Kvifor står lagrekkja ved Moki Dugway med skarpe kantar, medan fjellet på Vestlandet er avrunda og dekt av lav?
+      - >-
+        Ein alder på eit leirmineral er 210 millionar år. Kva kan han fortelje om alderen på strandflata, og kva kan han ikkje fortelje?
+    byggjer_paa: [mineral-og-bergart]
+    forvekslast_med: [mekanisk-forvitring]
+
+  - id: mekanisk-forvitring
+    type: omgrep
+    nivaa: 1
+    namn: Mekanisk forvitring
+    sfaerar: [geosfaeren, kryosfaeren, hydrosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Mekanisk forvitring deler fjellet i mindre bitar utan at minerala endrar seg. Frost er viktigast: vatn
+      tek om lag 9 % meir plass når det frys, men det sprengjer berre ein nesten full sprekk som frys raskt.
+      Oftare veks is lenger inne i sprekken og trekkjer til seg vatn frå fjellet rundt (issegregasjon). Frosten
+      bryt mest i eit temperaturområde, og han krev vatn. Andre vegar er salt, varme, røter og avskaling,
+      der trykkavlasting åleine ikkje forklarer sprekker parallelt med overflata.
+    tekst_elev: >-
+      Mekanisk forvitring deler fjellet i bitar utan å endre mineral. Frost er det viktigaste: is veks i
+      sprekker og pressar fjellet frå kvarandre. Det krev både kulde og vatn.
+    doeme: >-
+      I blokkmarker på fjellplatå var frostsprenginga 10–100 gonger sterkare der finkorna masse held på vatn.
+      På Svalbard var det kaldt nok, men vatnet var bunde i permafrost, så frosten bryt lite. Rundt Bergen
+      meiner forskarar at flate fjellflater som ved Åsane senter vart laga av frost langs gamle sjøar.
+    misoppfatning: >-
+      At vatn som frys og utvidar seg, åleine sprengjer fjell. Det kan skje, men oftast veks is i sprekken
+      og trekkjer til seg meir vatn. Då er kaldaste staden ikkje alltid der frosten bryt mest.
+    djupn:
+      - >-
+        Kvifor kan ei fuktig blokkmark ved kysten ha meir frostforvitring enn ei kald blokkmark på Svalbard? Kva skjer når Svalbard blir varmare?
+    byggjer_paa: [forvitring-og-erosjon, sprekk-forkasting-skjersone]
+    forvekslast_med: [kjemisk-forvitring]
+
+  - id: kjemisk-forvitring
+    type: omgrep
+    nivaa: 1
+    namn: Kjemisk forvitring
+    sfaerar: [geosfaeren, hydrosfaeren, atmosfaeren, biosfaeren]
+    km: [km06, km03]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Kjemisk forvitring endrar minerala. Regnvatn tek opp $\mathrm{CO_2}$, særleg frå jorda, og blir ei svak
+      syre. Det verkar på tre måtar: oppløysing (kalsitt blir løyst), omdanning (feltspat blir løyst opp, og
+      leire blir felt ut av resten), og oksidasjon (jern blir rust). Kvarts er motstandsdyktig og blir att som
+      sand. Mineral som krystalliserer tidleg og varmt, som olivin og pyroksen, forvitrar lettast. Liv hjelper
+      til gjennom røter, sopp og lav.
+    tekst_elev: >-
+      Kjemisk forvitring endrar minerala. Surt regnvatn løyser kalk, gjer feltspat til leire og gjer jern
+      til rust. Kvarts held lenge og blir att som sand.
+    doeme: >-
+      Marmoren på Storetveit i Bergen har fått furer og små grotter av surt vatn. Ved Glesvær på Sotra
+      renn rustbrune stripar ned frå ein mørk bergart som er rik på jern.
+    misoppfatning: >-
+      At feltspat berre «blir til» leire. Han blir løyst opp, noko går bort med vatnet, og leira er eit nytt
+      mineral av det som er att. Rust viser at jern er omdanna, men ikkje kva mineral det kom frå.
+    djupn:
+      - >-
+        To fjellsider ligg ved sida av kvarandre. Den eine er granitt, den andre amfibolitt. Kva skilnad ventar du i forvitringa, og kvifor?
+      - >-
+        Kvifor er det feil å seie at sur nedbør åleine har øydelagt portalen på Korskirken?
+    byggjer_paa: [forvitring-og-erosjon, bowens-reaksjonsserie, mineral-og-bergart]
+    forvekslast_med: [mekanisk-forvitring]
+
+  - id: silikatforvitring-co2
+    type: forklaring
+    nivaa: 1
+    namn: Silikatforvitring og $\mathrm{CO_2}$
+    sfaerar: [geosfaeren, atmosfaeren, hydrosfaeren]
+    km: [km01, km06]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Når silikatmineral forvitrar, går $\mathrm{CO_2}$ frå lufta over i bikarbonat i vatnet. Elvane fører det til havet,
+      der det blir kalk som søkk til botnen. Forvitring av kalkstein gir tilbake like mykje $\mathrm{CO_2}$ når kalken
+      blir felt ut, så berre silikatforvitring tek $\mathrm{CO_2}$ ut av lufta over lang tid. Forvitringa verkar som ein
+      termostat: varmare klima gir raskare forvitring, meir bunde $\mathrm{CO_2}$ og kaldare klima. Termostaten er
+      treg og hjelper ikkje mot utsleppa no.
+    tekst_elev: >-
+      Forvitring av silikatbergartar tek $\mathrm{CO_2}$ ut av lufta og lagrar det som kalk på havbotnen. Det går
+      over millionar av år, så det hjelper ikkje mot utsleppa no.
+    doeme: >-
+      Det tek om lag 240 000 år før termostaten har teke opp to tredelar av eit stort utslepp av
+      $\mathrm{CO_2}$.
+    misoppfatning: >-
+      At all forvitring tek $\mathrm{CO_2}$ ut av lufta. Kalkstein bind $\mathrm{CO_2}$ når han blir løyst, men gir
+      det tilbake når kalken blir felt ut i havet.
+    byggjer_paa: [kjemisk-forvitring, raske-og-langsame-prosessar, tilbakekopling, fotosyntese-karbon]
+
+  # --- kap. 15: elvar ---
+
+  - id: strandflata
+    type: forklaring
+    nivaa: 2
+    namn: Strandflata, gammal eller ung?
+    sfaerar: [geosfaeren, kryosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Strandflata er ei låg, flat stripe av fjell og skjer langs kysten. Forskarane er usamde om alderen. På
+      Bømlo er det djupt forvitra fjell (saprolitt), og leirmineral derifrå er daterte til om lag 210 millionar
+      år. Éi gruppe tolkar det som eit gammalt landskap frå trias, grave fram av isen. Andre meiner at dateringane ikkje passar med det, at leirmineral òg kan lagast av varme væsker, og at
+      strandflata vart laga i dei kalde, isfrie periodane i pleistocen.
+    tekst_elev: >-
+      Strandflata er den flate stripa av fjell og skjer langs kysten. Nokre forskarar meiner ho er over 200
+      millionar år gammal, andre at ho vart laga i dei siste par millionar åra. Usemja gjeld kva ein
+      alder på eit mineral seier om landskapet.
+    doeme: >-
+      Leirmineral i djupt forvitra fjell på Bømlo er daterte til om lag 210 millionar år. Spørsmålet er om
+      alderen gjeld forvitringa som lagar landskapet, eller varme væsker i ei sprekksone.
+    misoppfatning: >-
+      At alderen på eit mineral er alderen på landskapet. Dateringa seier kva hending ho daterer, og
+      det er ikkje alltid same hending som formar landskapet.
+    byggjer_paa: [kjemisk-forvitring, relativ-og-absolutt-datering]

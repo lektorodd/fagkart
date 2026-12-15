@@ -233,7 +233,11 @@
    "tekst_laerar": "Variansen er gjennomsnittet av dei kvadrerte avvika: $$\\sigma^2 = \\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\mu)^2$$ I eit utval deler ein på $n-1$.",
    "tekst_elev": "Du kvadrerer kvart avvik frå $\\mu$ og tek gjennomsnittet av dei.",
    "doeme": "Tala $2$, $4$ og $6$ har $\\mu = 4$ og $\\sigma^2 = \\frac{8}{3} \\approx 2{,}67$. I Excel: `=VAR.P(A1:A3)`.",
-   "misoppfatning": "Mange trur $\\sigma^2 \\le \\sigma$. Det stemmer berre når $\\sigma \\le 1$."
+   "misoppfatning": "Mange trur $\\sigma^2 \\le \\sigma$. Det stemmer berre når $\\sigma \\le 1$.",
+   "djupn": [
+    "Kvifor deler ein på $n-1$ i staden for $n$ i eit utval?",
+    "Kva skjer med $\\sigma^2$ om alle tala blir multipliserte med $3$?"
+   ]
   },
   {
    "id": "DEMO-01/standardavvik",
@@ -253,8 +257,12 @@
    "tekst_elev": "Standardavviket er ei lettare måte å seie kor mykje tala ligg frå snittet.",
    "doeme": "HTML skal ikkje tolkast: <b>fet</b> <img src=x onerror=alert(1)> og $5$ kr.",
    "misoppfatning": "Å tru at standardavviket er det same som gjennomsnittleg avvik.",
+   "djupn": [
+    "Kva viser standardavviket som gjennomsnittet ikkje viser?"
+   ],
    "berre_laerar": [
-    "misoppfatning"
+    "misoppfatning",
+    "djupn"
    ]
   },
   {

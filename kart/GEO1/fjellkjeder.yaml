@@ -1,0 +1,290 @@
+klynge: fjellkjeder
+namn: Deformasjon og fjellkjeder
+nodar:
+
+  # --- kap. 9: strukturgeologi ---
+
+  - id: sprott-og-plastisk
+    type: omgrep
+    nivaa: 1
+    namn: Sprø og plastisk deformasjon
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Stress er kraft per flate, og deformasjon er at fjellet endrar form eller storleik. Fjellet kan
+      svare elastisk (går tilbake når stresset forsvinn), sprø (det sprekk) eller plastisk (det blir
+      bøygd eller flyt utan å sprekke, og endringa blir verande). Kva som skjer, avheng av bergarten,
+      temperaturen, trykket, vatnet og kor fort fjellet blir deformert. Det finst inga skarp grense,
+      men ei brei overgangssone. Kvarts kan flyte ved lågare temperatur enn feltspat.
+    tekst_elev: >-
+      Grunt og kaldt sprekk fjellet. Djupt og varmt kan det flyte som leire. Mellom desse ligg ei
+      brei overgangssone, ikkje ei skarp grense.
+    doeme: >-
+      I ein granitt kan kvartsen flyte medan feltspaten framleis sprekk. Same fjell kan sprekke når
+      det blir deformert på sekund, og flyte når det blir deformert over millionar av år.
+    misoppfatning: >-
+      At det går ei bestemd djupn der fjellet slår over frå sprøtt til plastisk. Det avheng av fem
+      ting samstundes, ikkje berre av djupna.
+    djupn:
+      - >-
+        Kva er skilnaden på ein mylonitt og ein kataklasitt, og kva seier dei om djupna?
+    byggjer_paa: [litosfaere-astenosfaere]
+
+  - id: sprekk-forkasting-skjersone
+    type: omgrep
+    nivaa: 1
+    namn: Sprekk, forkasting og skjersone
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein sprekk er eit brot der sidene ikkje har flytta seg. I ei forkasting har sidene flytta seg.
+      I ei skjersone djupt nede flyt fjellet i staden for å sprekke, så ei skjersone er det same som
+      ei forkasting, men plastisk. På kart er ei forkasting ei strek, i fjellet er ho ei sone med
+      kjerne, skadesone og ytre soner. I kjernen blir fjellet knust til forkastingsmjøl, breksje eller
+      kataklasitt. Glideflater kan ha glidestriper som viser rørsleretninga. Ei gamal forkasting er
+      eit svakt plan, så fjellet bryt ofte der det alt er svakt.
+    tekst_elev: >-
+      Sprekk: ingen rørsle. Forkasting: sidene har flytta seg. Skjersone: det same, men fjellet flyt
+      i staden for å sprekke. Ei forkasting er ei sone, ikkje ei strek.
+    doeme: >-
+      Forkastingane rundt Bergen har vore aktive gong på gong sidan fjellkjeda vart bygd. Kjernen kan
+      vere tett leire som stengjer for vatn, medan skadesona leier vatn godt. I ein tunnel kan leira
+      svelle og det oppsprokne fjellet rase ut.
+    misoppfatning: >-
+      At ei forkasting er ei tynn strek slik ho er teikna på kartet. I røynda er ho ei sone frå nokre
+      centimeter til fleire hundre meter brei.
+    djupn:
+      - >-
+        Forklar kvifor ei forkasting er ei sone. Kva har det å seie for ein tunnel?
+      - >-
+        Forklar kvifor fjordar og forkastingar på Vestlandet ofte har same retning.
+    byggjer_paa: [sprott-og-plastisk]
+
+  - id: forkastingstypar
+    type: omgrep
+    nivaa: 1
+    namn: Forkastingstypar
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ved ei skrå forkasting heiter blokka over flata hengblokka og blokka under liggblokka. I ei
+      normalforkasting har hengblokka gått ned (strekking), i ei reversforkasting har ho gått opp
+      (samanpressing), og i ei sidelengs forkasting glir sidene forbi kvarandre (skjer). Ei
+      reversforkasting med slakt fall er ei skyveforkasting. Dei tre typane svarer til dei tre
+      stresstypane, og til plategrensene.
+    tekst_elev: >-
+      Normal: hengblokka går ned, fjellet blir strekt. Revers: hengblokka går opp, fjellet blir pressa
+      saman. Sidelengs: sidene glir forbi kvarandre.
+    doeme: >-
+      Der platene går frå kvarandre, får du normalforkastingar. Ved ein kollisjon, som då den
+      kaledonske fjellkjeda vart bygd, får du reversforkastingar og skyveforkastingar.
+    misoppfatning: >-
+      At alle forkastingar passar med det enkle biletet av dei tre typane. Gamle forkastingar blir
+      brukte på nytt under nytt stress, og kan ha vore fleire typar etter kvarandre.
+    byggjer_paa: [sprekk-forkasting-skjersone, plategrenser]
+
+  - id: fold
+    type: omgrep
+    nivaa: 1
+    namn: Fold
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein fold er lag eller foliasjon som er bøygd utan å sprekke. Delane er flankane, hengslet,
+      akseplanet og foldeaksen. Ein antiform bøyer opp og ein synform ned. Veit ein at det eldste
+      laget låg nedst, heiter dei antiklinal og synklinal. Folda kan vere open, tett eller liggjande.
+      Stive lag bøyer seg i store bogar, mjuke lag i små, tette foldar. For å avgjere om ein fold er
+      antiklinal eller synklinal må ein vite kva veg som var opp då laga vart avsette.
+    tekst_elev: >-
+      Ein fold er bøygde lag. Lær delane: flanke, hengsel, akseplan og foldeakse. Stive lag gir store
+      bogar, mjuke lag gir små, tette foldar.
+    doeme: >-
+      På Ulriken bøyer dei tjukke, lyse laga seg i slake bogar, medan tynne lag mellom dei er folda i
+      små, tette foldar i same blotning.
+    misoppfatning: >-
+      At foldar alltid er jamne og symmetriske, som ein duk som blir skuva saman. Foldar kan òg bli
+      til over ei forkasting eller i ei skjersone, utan at heile området blir pressa saman.
+    byggjer_paa: [sprott-og-plastisk]
+
+  - id: mylonitt-kataklasitt
+    type: omgrep
+    nivaa: 2
+    namn: Mylonitt og kataklasitt
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Kataklasitt er ein fast bergart av knuste korn som har vakse saman att, laga ved sprø
+      deformasjon nær overflata. Mylonitt er finkorna og sterkt foliert, laga i ei skjersone der
+      korna blir mindre fordi dei veks på nytt medan fjellet blir knadd. Bergarten viser kor djupt
+      og varmt deformasjonen skjedde.
+    tekst_elev: >-
+      Kataklasitt er knust fjell. Mylonitt er knadd fjell der korna har vakse på nytt. Mylonitt blir
+      til djupare og varmare.
+    doeme: >-
+      Bergensdalen følgjer ei skjersone med mjuke skifrar, og aust for Bergensbogane ligg
+      Bergensbogeskjersona, der spor etter rørsle begge vegar er tekne vare på.
+    misoppfatning: >-
+      At mylonitt er knust fjell. Det er feil: kataklasitt er knust, mylonitt er knadd og har vakse
+      på nytt.
+    byggjer_paa: [sprekk-forkasting-skjersone, foliasjon]
+
+  - id: strukturar-i-landskapet
+    type: forklaring
+    nivaa: 2
+    namn: Strukturane i landskapet
+    sfaerar: [geosfaeren, kryosfaeren]
+    km: [km06]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Landskapet følgjer ofte strukturane i fjellet. Isen grov lettast der fjellet alt var svakt:
+      langs forkastingar, sprekkesoner og mjuke bergartar, så mange fjordar og dalar har same retning
+      som forkastingane. Eit lineament er ein lang, rett struktur i landskapet. Om ei fjellside rasar
+      ut, avheng av korleis sprekker og foliasjon ligg i høve til fjellsida, ikkje berre av
+      bratthelda: loddrette vegger gir steinsprang, og under om lag 45 graders helling kan flak gli
+      ut som fjellskred.
+    tekst_elev: >-
+      Isen og elvane grov der fjellet var svakt, så fjordar og dalar følgjer ofte forkastingar og
+      sprekkesoner. Korleis sprekkene ligg avgjer òg om ei fjellside rasar.
+    doeme: >-
+      Bergensdalen følgjer ei skjersone. Ved fjellskredet i Tafjord i 1934 gjekk flodbølgja over 60 m
+      opp på motsett side av fjorden.
+    misoppfatning: >-
+      At bratthelda åleine avgjer om ei fjellside kan rase ut. Retninga på sprekker og foliasjon
+      i høve til fjellsida er like viktig.
+    byggjer_paa: [sprekk-forkasting-skjersone]
+
+  # --- kap. 10: den kaledonske fjellkjeda ---
+
+  - id: kaledonske-fjellkjeda
+    type: forklaring
+    nivaa: 1
+    namn: Den kaledonske fjellkjeda
+    sfaerar: [geosfaeren]
+    km: [km02, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Havet Iapetus var fleire basseng som vart smalare langs fleire subduksjonssoner, og det vart
+      laga havbotn og øybogar som seinare vart skuva inn i fjellkjeda. Sjølve kollisjonen mellom
+      Baltica og Laurentia skjedde for om lag 425–405 millionar år sidan, og kanten av Baltica vart
+      dregen ned under Laurentia, lokalt meir enn 100 km. Eklogitt er ein tung bergart av granat og pyroksen, laga under svært høgt trykk. Difor finst det eklogitt frå kollisjonen
+      langs kysten av Vestlandet. Eklogitten kom opp att på 5–10 millionar år ved rørsler i skorpa,
+      ikkje ved erosjon. Skilje mellom høgda på fjella, tjukna på skorpa og djupna ein bergart har
+      vore på. Forskarane er usamde om kor mange subduksjonssoner det var.
+    tekst_elev: >-
+      Iapetus vart lukka då Baltica og Laurentia kolliderte for om lag 425–405 millionar år sidan.
+      Kanten av Baltica vart dregen så djupt ned at han vart til eklogitt, og kom seinare opp att.
+    doeme: >-
+      Eklogitt langs kysten frå Bergen og nordover har vore djupare enn 120 km. Ofiolitten på
+      Gullfjellet er havbotn frå Iapetus, laga for om lag 490 millionar år sidan og skuva inn over
+      kontinentet.
+    misoppfatning: >-
+      At eklogitten hadde 100 km med fjell over seg. Han vart dregen ned i mantelen saman med
+      plata, med den andre plata over seg, ikkje ei 100 km høg fjellkjede. Og at fjellkjeda var «like
+      høg som Himalaya»: ingen har målt høgda.
+    djupn:
+      - >-
+        Forklar skilnaden på høgda på fjella, tjukna på skorpa og djupna eklogitten var på.
+      - >-
+        Kva er det me ikkje veit om kaledonidane, og kvifor er det vanskeleg å finne ut?
+    byggjer_paa: [wilsonsyklusen, metamorfose, skyvedekke]
+
+  - id: skyvedekke
+    type: omgrep
+    nivaa: 1
+    namn: Skyvedekke
+    sfaerar: [geosfaeren]
+    km: [km02, km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Eit skyvedekke er eit flak av skorpe som er skuva over andre bergartar langs ei slak
+      skyveforkasting eller skjersone i ein kollisjon. Bergartar som er flytte bort frå der dei vart
+      laga, er allokton. Mange dekke i kaledonidane er flytte fleire hundre kilometer. Dekka ligg
+      stabla som lag, men rekkjefølgja fortel kva som vart skuva først og lengst, ikkje kva som er
+      eldst. Dekke som kom frå lengst ute ligg som regel øvst, men regelen held ikkje alltid.
+    tekst_elev: >-
+      Eit skyvedekke er eit flak av fjell som er skuva langt over andre bergartar. Det som ligg øvst,
+      kan vere frå ein stad langt borte, og treng ikkje vere yngst.
+    doeme: >-
+      I Bergen ligg Lindåsdekket øvst, i kjernen av ein synform. Store Bergensbogen med bitar av
+      havbotn ligg under det, og under dekka ligg grunnfjellet til Baltica.
+    misoppfatning: >-
+      At skyvedekka ligg i den rekkjefølgja dei vart laga eller avsette i, slik lag i ei lagrekkje
+      gjer.
+    djupn:
+      - >-
+        Kvifor ligg ikkje skyvedekka i den rekkjefølgja dei vart laga i?
+    byggjer_paa: [forkastingstypar]
+
+  - id: orogen-kollaps
+    type: omgrep
+    nivaa: 1
+    namn: Orogen kollaps
+    sfaerar: [geosfaeren]
+    km: [km02]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Då kollisjonen tok slutt i devon, var skorpa under fjellkjeda tjukk og varm. Fjellkjeda vart
+      strekt ut og tynna over titals millionar år, og dette er ein orogen kollaps. Dekka gleid
+      tilbake, skorpa vart strekt langs slake skjersoner (detachment), og djup, varm skorpe steig opp
+      i kuplar, metamorfe kjernekompleks, medan det sokk ned basseng over dei. Seinare vart dei
+      svake sonene brukte på nytt då Nordsjøen og Nord-Atlanteren revna.
+    tekst_elev: >-
+      Då kollisjonen stoppa, vart den tjukke fjellkjeda strekt ut og tynna. Det tok titals millionar
+      år, og var ikkje eit raskt ras.
+    doeme: >-
+      Øygarden og Sotra er eit metamorft kjernekompleks under Bergen-detachmenten. Hornelen,
+      Kvamshesten og Solund er basseng frå devon fylte med sandstein og konglomerat. Same strukturar
+      held fram meir enn 50–100 km vestover under Nordsjøen.
+    misoppfatning: >-
+      At «kollaps» tyder at fjella raste saman på ein gong. Kollapsen var strekking over titals
+      millionar år.
+    djupn:
+      - >-
+        Korleis heng kollapsen i devon saman med at Nordsjøen og Nord-Atlanteren revna seinare?
+    byggjer_paa: [kaledonske-fjellkjeda, forkastingstypar]
+
+  - id: bergensbogane
+    type: omgrep
+    nivaa: 1
+    namn: Bergensbogane
+    sfaerar: [geosfaeren]
+    km: [km05]
+    kjerneelement: [jordsystem, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Bergensbogane er bogeforma band av skyvedekke i ei stor senke i grunnfjellet rundt Bergen.
+      Namnet skildrar forma, ikkje bergartane, og bogane er ikkje ein vulkansk øyboge. I smal bruk er
+      det Lille og Store Bergensbogen, i brei bruk er òg Lindåsdekket og Blåmannsdekket med. I aust
+      er dei avgrensa av Bergensbogeskjersona. Einingane fortel ulike delar av historia til
+      fjellkjeda: havbotn og øyboge, tidleg samanpressing, eklogitt, kollisjon og kollaps. Korleis
+      bogane fekk forma si, er ikkje forklart.
+    tekst_elev: >-
+      Bergensbogane er bogeforma skyvedekke rundt Bergen. Kvar eining fortel ein del av historia til
+      den kaledonske fjellkjeda.
+    doeme: >-
+      Ofiolitten på Gullfjellet i Store Bergensbogen er havbotn frå om lag 490 millionar år sidan.
+      Lindåsdekket på Holsnøy vart eklogitt for om lag 430 millionar år sidan. Bergensbogeskjersona
+      er truleg frå 395–400 millionar år sidan.
+    misoppfatning: >-
+      At Bergensbogane er ein vulkansk øyboge. Namnet gjeld forma på dekka, og bitar av ein gammal
+      øyboge er berre ein del av bergartane.
+    djupn:
+      - >-
+        Gabbroen på Gullfjellet var ein gong havbotn. Forklar korleis han kan ha kome dit han er i dag.
+      - >-
+        Bruk tre einingar i Bergensbogane til å fortelje kva som skjedde, og i kva rekkjefølgje.
+    byggjer_paa: [skyvedekke, kaledonske-fjellkjeda]

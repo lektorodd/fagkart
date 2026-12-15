@@ -1,0 +1,346 @@
+klynge: kart-felt
+namn: Kart, fjernanalyse og feltarbeid
+nodar:
+
+  - id: maalestokk-hogdekurver
+    type: omgrep
+    nivaa: 1
+    namn: Målestokk og høgdekurver
+    sfaerar: []
+    km: [km05, km12]
+    kjerneelement: [feltarbeid, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Målestokken fortel kor mykje mindre kartet er enn terrenget. Ein kan zoome inn på ein skjerm, men kartet
+      blir ikkje meir nøyaktig av det: det som tel, er målestokken kartet vart laga i. Ei høgdekurve er ei linje
+      gjennom punkt som ligg like høgt, og ekvidistansen er høgdeskilnaden mellom to kurver. Tette kurver er
+      bratt terreng, lukka ringar er ein topp eller ei grop, og V-forma kurver viser dal eller rygg. Høgdekurver
+      er ikkje geologiske linjer.
+    tekst_elev: >-
+      Målestokken seier kor mykje kartet er forminska. Høgdekurver er linjer gjennom like høge punkt: tett
+      mellom dei er bratt, langt mellom dei er flatt.
+    doeme: >-
+      I målestokk $1:50\,000$ er $1$ cm på kartet $500$ m i terrenget. Ein V i kurvene med spissen oppover
+      er ein dal.
+    misoppfatning: >-
+      At eit kart blir meir detaljert av å zoome inn. Eit kart laga i $1:250\,000$ viser ikkje fleire detaljar
+      fordi du forstørrar det.
+    byggjer_paa: [koordinatar]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: lage-profil
+    type: prosedyre
+    nivaa: 1
+    namn: Lage eit profil frå kart
+    sfaerar: []
+    km: [km05, km12]
+    kjerneelement: [feltarbeid, modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Eit profil er eit snitt gjennom landskapet. Ein trekkjer ei rett linje mellom to punkt, merkar av høgda der
+      linja kryssar kvar høgdekurve (til dømes langs ein papirstrimmel), teiknar akse for avstand og høgd,
+      overfører punkta og bind dei saman. Overhøging må alltid oppgjevast. Eit geologisk profil teiknar òg inn
+      bergartsgrensene med fallet frå kartet. Står linja ikkje vinkelrett på strøket, ser fallet slakare ut enn
+      det er (tilsynelatande fall), og delar utan målingar er gjetning som blir stipla.
+    tekst_elev: >-
+      Trekk ei linje på kartet, les av høgda kvar gong ho kryssar ei kurve, og teikn punkta som eit snitt. Skriv
+      alltid kor mykje høgda er overdriven.
+    doeme: >-
+      Eit profil frå Løvstakken over Store Lungegårdsvann til Fløyen og Ulriken er teikna med høgda fem gonger
+      større enn avstandane. Utan overhøging ville dalen sett mykje flatare ut.
+    misoppfatning: >-
+      At eit profil viser landskapet i same målestokk i høgd og lengd. Overhøging gjer terrenget brattare enn
+      det er.
+    byggjer_paa: [maalestokk-hogdekurver]
+    brukar: [strok-og-fall]
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: posisjon-utm
+    type: omgrep
+    nivaa: 1
+    namn: Posisjon, UTM og GPS-nøyaktigheit
+    sfaerar: []
+    km: [km12]
+    kjerneelement: [feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein posisjon kan skrivast med breidde og lengde i grader, eller i UTM, der jorda er delt i soner og posisjonen
+      blir gitt som nord- og austkoordinat i meter. Sone, og referansesystemet, må oppgivast. Mobilen finn
+      posisjonen frå satellittar. Under open himmel er feilen nokre meter, i skog, trange dalar og ved høge
+      vegger kan han bli mykje større. Mange desimalar tyder ikkje at posisjonen er nøyaktig. Skriv ned
+      nøyaktigheita appen oppgir saman med posisjonen.
+    tekst_elev: >-
+      Posisjon kan skrivast som breidd og lengd eller som UTM-koordinatar i meter. Skriv alltid sone. GPS-en i
+      mobilen kan bomme med fleire meter, spesielt i skog og mellom høge vegger.
+    doeme: >-
+      Amalie Skram vgs ligg på om lag $60{,}38566^\circ$ N og $5{,}33808^\circ$ Ø, og i UTM sone 32 på nord
+      $6\,699\,972$ m og aust $298\,199$ m.
+    misoppfatning: >-
+      At seks desimalar i appen betyr at posisjonen er nøyaktig til ein centimeter. Desimalane seier ikkje noko
+      om kor nøyaktig målinga er.
+    djupn:
+      - >-
+        Kvifor er ikkje ein posisjon fullstendig utan referansesystem og sone?
+    byggjer_paa: [koordinatar]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: kartlag-vektor-raster
+    type: omgrep
+    nivaa: 1
+    namn: Kartlag, vektor og raster
+    sfaerar: []
+    km: [km05]
+    kjerneelement: [modellering, feltarbeid]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Eit digitalt kart er bygd av kartlag som kan slåast av og på og leggjast over kvarandre i eit GIS. Data er
+      lagra som vektor (punkt, linjer og flater med opplysningar knytte til objekta) eller som raster (eit
+      rutenett der kvar rute har ein verdi, til dømes ein terrengmodell eller eit flyfoto). Mange nettkart
+      er karttenester som sender eit bilete av kartet. Vil ein rekne på dataa, må ein laste dei ned.
+    tekst_elev: >-
+      Eit digitalt kart har lag oppå kvarandre. Vektor er punkt, linjer og flater, og raster er eit rutenett der
+      kvar rute har ein verdi.
+    doeme: >-
+      Eit borehol er eit punkt, ein bekk er ei linje og eit område med morene er ei flate. Ein terrengmodell er
+      eit raster der verdien i kvar rute er høgda.
+    misoppfatning: >-
+      At eit nettkart som ser ut som flater og linjer, gir tilgang til dataa. Ofte er det berre eit bilete.
+    byggjer_paa: []
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: berggrunnskart-lausmassekart
+    type: representasjon
+    nivaa: 1
+    namn: Berggrunnskart og lausmassekart
+    sfaerar: [geosfaeren]
+    km: [km05]
+    kjerneelement: [feltarbeid, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      NGU lagar to hovudslag geologiske kart. Berggrunnskart viser det faste fjellet med bergartar, alder og
+      strukturar, og lausmassane er tenkte vekke. Lausmassekart viser det som ligg oppå fjellet. Eit geologisk
+      kart er ei tolking: geologen har sett fjellet berre i blotningar og trekt grensene mellom dei der dei mest
+      sannsynleg går. Teiknforklaringa må lesast først. Fall-symbol viser kva veg flater hallar.
+    tekst_elev: >-
+      Berggrunnskart viser fast fjell, lausmassekart viser det som ligg oppå. Begge er tolkingar, for geologen
+      har berre sett fjellet der det stikk fram.
+    doeme: >-
+      På eit berggrunnskart i $1:50\,000$ er nøyaktigheita om lag $50$ m. Mellom blotningane har geologen
+      gjetta kvar grensene går.
+    misoppfatning: >-
+      At eit geologisk kart er eit fotografi av kva som finst. Det er ei tolking av eit avgrensa tal observasjonar.
+    djupn:
+      - >-
+        Kvifor er eit geologisk kart ei tolking og ikkje eit bilete av fjellet?
+    byggjer_paa: [kartlag-vektor-raster]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: strok-og-fall
+    type: prosedyre
+    nivaa: 1
+    namn: Måle og skrive strøk og fall
+    sfaerar: [geosfaeren]
+    km: [km05, km12]
+    kjerneelement: [feltarbeid]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Strøk er retninga til ei vassrett linje på ei flate, fall er kor bratt flata hallar frå vassrett, målt
+      vinkelrett på strøket. Ei strøklinje peikar to vegar, så talpar som 030/40 er tvetydige utan ein regel.
+      Etter høgrehandsregelen vel ein strøkretninga slik at flata hallar ned til høgre, og fallretninga er
+      strøket pluss $90^\circ$. I felt vel ein ei flate som representerer det ein vil måle, målar fallet med
+      klinometer og strøket med kompasset, og skriv kva regel ein brukar. Mobil kan brukast til mange raske målingar,
+      men kompasset blir lett lurt av stål, så mål same flate fleire gonger og samanlikn.
+    tekst_elev: >-
+      Strøk er retninga til ei vassrett linje i flata, fall er kor bratt ho hallar. Skriv alltid kva regel du
+      brukar, elles kan ikkje andre lese målinga.
+    doeme: >-
+      Ei flate med strøk $030^\circ$ og fall $40^\circ$ mot søraust skriv ein som $030/40$ med høgrehandsregelen,
+      eller $120/40$ som fallretning og fall.
+    misoppfatning: >-
+      At eit tal som 120/40 åleine er eintydig. Utan å vite kva regel som er brukt, kan flata halle til to sider.
+    djupn:
+      - >-
+        To elevar har målt same flate og fått strøk som skil seg med 25°. Kva kan ha gått gale?
+    byggjer_paa: [posisjon-utm]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: fjernanalyse
+    type: omgrep
+    nivaa: 1
+    namn: Fjernanalyse
+    sfaerar: []
+    km: [km05, km06]
+    kjerneelement: [feltarbeid, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Fjernanalyse er å måle og sjå jorda utan å stå på henne, frå fly, dronar og satellittar. Ortofoto er flyfoto
+      retta opp med ein terrengmodell, så målestokken er lik over alt. Laserskanning gir terrengmodell òg under
+      skog, fordi pulsane gir fleire ekko. Satellittbilete og radar gir oversikt over store område. Frå lufta ser
+      ein overflata, ofte skog, jord eller snø, ikkje fjellet under. Bergart, mineralsamansetjing og alder må
+      ein vanlegvis finne ut i felt. Ein bør skilje det ein ser frå det ein tolkar.
+    tekst_elev: >-
+      Fjernanalyse er å sjå jorda frå fly, dronar og satellittar. Laserdata viser bakken under skogen. Men du
+      ser overflata, ikkje kva fjellet er laga av.
+    doeme: >-
+      Gamle og nye flyfoto av same stad frå Norge i bilder viser kva som er bygd ut, fylt att eller rasa ut.
+    misoppfatning: >-
+      At eit flyfoto eller satellittbilete kan seie kva bergart ein ser på. Det kan det som regel ikkje.
+    djupn:
+      - >-
+        Kva kan terrengskugge frå laserdata vise som eit flyfoto ikkje viser?
+      - >-
+        Ei InSAR-måling viser at eit fjellparti flyttar seg 5 mm i året. Kva kan du seie ut frå det, og kva må du undersøkje vidare?
+    byggjer_paa: [kartlag-vektor-raster]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: feltarbeid-planleggje
+    type: prosedyre
+    nivaa: 1
+    namn: Planleggje feltarbeid og vurdere risiko
+    sfaerar: []
+    km: [km12]
+    kjerneelement: [feltarbeid]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Eit feltarbeid byrjar med eit spørsmål, ikkje ein spasertur. Ein skriv ned kva ein vil finne ut, kva
+      målingar problemstillinga treng og kva utstyr kvar måling krev. Så følgjer ei risikovurdering: for kvar fare
+      vurderer ein sannsyn, alvor, tiltak og restrisiko, og ein bestemmer før ein går ut kva som får gruppa
+      til å snu. Vanlege farar er trafikk, vatn og strand, bratt terreng og steinsprang, hammarslag, vêr og
+      mørker. Feltnotat får stasjonsnummer, dato, posisjon med nøyaktigheit og skilje mellom observasjon og
+      tolking, slik at alt kan førast tilbake til stad og tid.
+    tekst_elev: >-
+      Byrj med eit spørsmål. Vurder kva som kan gå gale og kor alvorleg det er, og avtal før du går ut når
+      gruppa snur. Skriv feltnotat med stasjonsnummer og posisjon.
+    doeme: >-
+      Ei gruppe på tre skal måle strøk og fall på ei blotning ved ei strand. Dei vurderer glatt fjell og
+      bølgjer, tek med utstyrsliste med kompass, målband og kart, og avtalar roller.
+    misoppfatning: >-
+      At feltarbeid er å samle mest mogleg. Ein skal måle det som svarar på spørsmålet, ikkje alt ein kan måle.
+    byggjer_paa: [posisjon-utm]
+    brukar: [posisjon-utm]
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: feltdata-bearbeide
+    type: prosedyre
+    nivaa: 1
+    namn: Bearbeide, tolke og presentere feltdata
+    sfaerar: []
+    km: [km12]
+    kjerneelement: [feltarbeid, modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Etterarbeid er å sortere data, lage kart eller profil, skilje observasjon frå tolking, vurdere eigne
+      målingar og velje ut data etter kriterium som er sette på førehand og oppgitt. Eit rosediagram viser kor
+      mange sprekker som har kvar retning, og må vise talet på målingar. Eit geologisk profil frå eigne målingar
+      markerer kva som er målt og kva som er tolka. Eit godt produkt har problemstilling, kart, metode,
+      resultat utan tolking, tolking, usikkerheit og konklusjon. Ein samanliknar med eit publisert kart og
+      vurderer kvifor ein er usamd.
+    tekst_elev: >-
+      Sorter dataa, lag kart eller profil, og hald det du såg frå det du trur. Skriv kva du tok bort og kvifor,
+      og gi god plass til kva som kan vere feil.
+    doeme: >-
+      Strøk frå sprekkemålingar blir telte i sektorar på $10^\circ$ og teikna som rosediagram med $n$ oppgitt.
+      Viser diagrammet noko anna enn berggrunnskartet, er det eit resultat som skal med.
+    misoppfatning: >-
+      At ein berre skal ta med målingane som passar til det ein trudde. Kriteriet for utval må setjast før, og
+      det som er fjerna, skal oppgivast.
+    byggjer_paa: [feltarbeid-planleggje, strok-og-fall, lage-profil]
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: kartprojeksjon
+    type: omgrep
+    nivaa: 2
+    namn: Kartprojeksjon
+    sfaerar: []
+    km: [km12]
+    kjerneelement: [modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ei kuleforma jord kan ikkje leggjast flatt utan forvrenging. Kvar projeksjon bevarar noko, til dømes areal
+      eller vinklar, og gir etter på noko anna. UTM er delt i soner for å halde forvrenginga lita innanfor kvar sone,
+      og forvrenginga aukar langt frå midtlinja.
+    tekst_elev: >-
+      Eit flatt kart av ei rund jord blir alltid forvrengt. Ulike projeksjonar vel kva som skal vere rett.
+    doeme: >-
+      Bergen ligg langt utanfor UTM sone 33, så kartet er meir forvrengt der enn i sone 32.
+    misoppfatning: >-
+      At eit kart viser alt i riktig storleik. Grønland ser stort ut på nokre kart fordi areala er forvrengde.
+    byggjer_paa: [posisjon-utm]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: referansesystem
+    type: omgrep
+    nivaa: 2
+    namn: Referansesystem og høgdesystem
+    sfaerar: []
+    km: [km12]
+    kjerneelement: [modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein posisjon er alltid målt mot eit referansesystem, til dømes EUREF89 i Noreg. Høgd er eit eige system,
+      og Noreg tok i 2026 i bruk eit nytt høgdesystem. Same stad kan difor få ulike koordinatar eller høgder
+      avhengig av systemet. Oppgi alltid systemet saman med koordinatane.
+    tekst_elev: >-
+      Ein posisjon er målt mot eit system. Skriv alltid kva system og sone du brukar, elles kan same stad få
+      ulike tal.
+    doeme: >-
+      Amalie Skram vgs har ulike UTM-koordinatar i sone 32 og sone 33, begge i EUREF89.
+    misoppfatning: >-
+      At koordinatar er eintydige utan å oppgi system. Same stad kan skrivast på fleire måtar.
+    byggjer_paa: [posisjon-utm]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: insar
+    type: omgrep
+    nivaa: 2
+    namn: InSAR
+    sfaerar: [geosfaeren]
+    km: [km10, km11]
+    kjerneelement: [modellering, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      InSAR er radar frå satellitt som måler små rørsler i bakken ved å samanlikne signalet frå to tidspunkt.
+      Rørsla kan målast i millimeter. Ho er målt berre langs sikteline mellom bakken og satellitten, og relativt
+      til eit lokalt referansepunkt. Metoden verkar ikkje i område med snø og gir fleire målepunkt i byar og på
+      bar fjellside enn i skog. Tenesta InSAR Norge er open.
+    tekst_elev: >-
+      InSAR er radar frå satellitt som viser om bakken flyttar seg, målt i millimeter. Det er nyttig for hus
+      som set seg og ustabile fjellsider.
+    doeme: >-
+      Setning av hus og ustabile fjellsider er typiske bruksområde for InSAR Norge.
+    misoppfatning: >-
+      At InSAR viser heile rørsla. Han viser berre den delen som går mot eller frå satellitten.
+    brukar: []
+    doeme_paa: [fjernanalyse]
+    forvekslast_med: []
+    representerast_som: []

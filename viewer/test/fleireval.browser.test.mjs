@@ -35,63 +35,45 @@ for (const code of realMaps) {
   });
 }
 
-test('the cog opens the settings alone; "Fleire val" has no settings; the student view has no teacher section', opts, async () => {
+test('a phone: "Meny" holds every group, closed the first time; the student view has no teacher section', opts, async () => {
   const { page, errors, close } = await openMap(path.join('..', 'dist', `${realMaps.at(-1)}.json`), [], PHONE);
   try {
-    assert.equal(await page.getAttribute('#setBtn', 'aria-label'), 'Innstillingar');
-    await page.click('#setBtn');
-    assert.deepEqual((await shown(page)).filter((s) => s !== 'morefoot'), ['visningSec']);
-    assert.equal(await page.getAttribute('#setBtn', 'aria-expanded'), 'true');
-    assert.equal(await page.getAttribute('#moreBtn', 'aria-expanded'), 'false');
-    assert.equal(await visible(page, '#tekstSeg'), true, 'the text size is one tap from the cog');
-    assert.equal(await page.textContent('#moreTitle'), 'Innstillingar');
-    // the cog again closes it; "Fleire val" opens the other group
-    await page.click('#setBtn');
-    assert.equal(await visible(page, '#side'), false);
+    assert.equal(await visible(page, '#setBtn'), false, 'no cog on a phone: "Vising" is in "Meny"');
+    assert.equal(await page.textContent('#moreBtn'), 'Meny');
     await page.click('#moreBtn');
-    assert.ok(!(await shown(page)).includes('visningSec'));
-    assert.equal(await visible(page, '#tekstSeg'), false);
-    assert.equal(await page.textContent('#moreTitle'), 'Fleire val');
-    // teacher view: Markering first
-    assert.equal((await shown(page))[0], 'markering');
+    const all = await shown(page);
+    assert.equal(all[0], 'markering', 'teacher view: Markering first');
+    for (const k of ['filterSec', 'kmSec', 'allSec', 'visningSec']) assert.ok(all.includes(k), k);
+    assert.ok(all.indexOf('allSec') < all.indexOf('visningSec'), 'tools, finders, then the settings');
+    assert.equal(await page.textContent('#moreTitle'), 'Meny');
+    assert.equal(await page.getAttribute('#moreBtn', 'aria-expanded'), 'true');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('#side > details')].filter((d) => d.open).length), 0, 'a menu: every section closed');
+    await page.click('#visningSec > summary');
+    assert.equal(await visible(page, '#tekstSeg'), true, 'the text size is two taps away');
     await page.keyboard.press('Escape');
+    assert.equal(await visible(page, '#side'), false);
     await student(page);
     await page.click('#moreBtn');
     const stud = await shown(page);
     assert.equal(stud[0], 'eigenvurdering');
     assert.ok(!stud.includes('markering'), 'no teacher section in the student view');
-    await page.keyboard.press('Escape');
-    // the file buttons of the markings are under the cog in the student view
-    await page.click('#setBtn');
-    assert.deepEqual((await shown(page)).filter((s) => s !== 'morefoot'), ['visningSec', 'eigenvurdering-fil']);
-    assert.equal(await visible(page, '[data-ev-act="ned"]'), true);
-    assert.equal(await visible(page, '[data-ev-act="opne"]'), true);
+    assert.ok(stud.includes('eigenvurdering-fil'), 'the file buttons of the marks are in the menu too');
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
 
-test('a layer with group places itself without a change in the core, and `button` opens its section alone', opts, async () => {
+test('a layer with group places itself without a change in the core; on a phone its `button` gives way to "Meny"', opts, async () => {
   const { page, errors, close } = await demo(['--lag=test/lag/gruppelag.js'], PHONE);
   try {
     await page.click('#moreBtn');
     const val = await shown(page);
-    assert.ok(val.includes('gr-verktoy') && val.includes('gr-finn') && !val.includes('gr-innst'));
+    assert.ok(val.includes('gr-verktoy') && val.includes('gr-finn') && val.includes('gr-innst'));
     assert.ok(val.indexOf('gr-verktoy') < val.indexOf('filterSec'), 'tools come before the finders');
     assert.ok(val.indexOf('filterSec') < val.indexOf('gr-finn'), 'a finder comes after the core finders');
+    assert.ok(val.indexOf('visningSec') < val.indexOf('gr-innst'), 'a setting comes after "Vising"');
     await page.keyboard.press('Escape');
-    await page.click('#setBtn');
-    const inst = await shown(page);
-    assert.deepEqual(inst.filter((s) => s !== 'morefoot'), ['visningSec', 'gr-innst']);
-    await page.click('#setBtn');
-    // its own button: only that section
-    assert.equal(await page.textContent('#layerBtns [data-layer-btn="gr-verktoy"]'), 'Mitt verktøy');
-    assert.equal(await page.locator('#layerBtns [data-layer-btn="gr-finn"]').count(), 0, 'only tools get a button');
-    await page.click('[data-layer-btn="gr-verktoy"]');
-    assert.deepEqual(await shown(page), ['gr-verktoy']);
-    assert.equal(await page.textContent('#moreTitle'), 'Verktøy-lag');
-    await page.keyboard.press('Escape');
-    assert.equal(await visible(page, '#side'), false);
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.layerBtn), 'gr-verktoy', 'the focus goes back to the button');
+    assert.equal(await page.locator('#layerBtns [data-layer-btn="gr-verktoy"]').count(), 1, 'the button is made (host mode shows it)');
+    assert.equal(await visible(page, '[data-layer-btn="gr-verktoy"]'), false, 'but not on a phone');
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -109,6 +91,11 @@ test('wide screen: the rail opens the settings and a layer section alone; the st
     assert.equal(await visible(page, '#tekstSeg'), true);
     await page.click('#rail [data-rail-for="innstillingar"]');
     assert.equal(await visible(page, '#side'), false);
+    // "Finn": the finders together, a finder layer too, and no button of its own for them
+    await page.click('#rail [data-rail-for="finn"]');
+    assert.deepEqual(await shown(page), ['filterSec', 'allSec', 'gr-finn']); // the goals have "Mål" (the goal view)
+    assert.equal(await page.textContent('#moreTitle'), 'Finn');
+    for (const k of ['filterSec', 'kmSec', 'allSec', 'gr-finn']) assert.equal(await page.locator(`#rail [data-rail-for="${k}"]`).count(), 0, k);
     await page.click('#rail [data-rail-for="gr-verktoy"]');
     assert.deepEqual(await shown(page), ['gr-verktoy']);
     assert.equal(await page.textContent('#moreTitle'), 'Verktøy-lag');

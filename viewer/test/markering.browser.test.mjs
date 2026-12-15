@@ -201,7 +201,7 @@ test('the coverage table: counts per competence goal, "ingen" in red, the two ex
     await openMore(page);
     assert.match(await page.textContent('#side [data-mk-fleire]'), /\(1\).*Sett A, hausten 2027, Sett B/);
     // the card of a competence goal: the same numbers
-    const km = (id) => page.evaluate((i) => document.querySelector(`#kmList [data-km="${i}"]`).click(), id); // the list sits in a closed section
+    const km = (id) => page.evaluate((i) => { document.querySelector(`#kmList [data-km="${i}"]`).click(); document.querySelector('#malBar .mal-info').click(); }, id); // the list sits in a closed section; "Om målet" opens the card
     await km(D('km02'));
     assert.match(await page.textContent('#panel [data-mk-km]'), /Ingen er merkte/);
     await km(D('km01'));

@@ -117,7 +117,7 @@ def bygg(kart):
                for r in kart.loeyper]
     dist = clean({"format": "fagkart/1", "kode": kart.kode, "laereplan": meta["laereplan"], "namn": meta["namn"],
                   "versjon": meta["versjon"], "forkunnskapsfag": meta.get("forkunnskapsfag"),
-                  "kjerneelement": meta["kjerneelement"], "klyngjer": klyngjer, "nodar": nodes, "kantar": edges, "loeyper": loeyper,
+                  "kjerneelement": meta["kjerneelement"], "klyngjer": klyngjer, "nivaa2": meta.get("nivaa2"), "temagrupper": meta.get("temagrupper"), "nodar": nodes, "kantar": edges, "loeyper": loeyper,
                   "oversiktskantar": overview_edges(nodes, edges) if any(n.get("nivaa") == 1 for n in nodes) else None})
     jsonschema.Draft202012Validator(load_schema("fagkart")).validate(dist)
     return dist

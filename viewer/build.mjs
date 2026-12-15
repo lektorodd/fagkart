@@ -12,6 +12,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeLayouts } from './layout.mjs';
 import { texLabel } from './src/texlabel.js';
+import { createRequire } from 'node:module';
+// The TeX hyphenation patterns for nynorsk: soft hyphens in the station names of the line map (see orddeling below)
+const { hyphenateSync } = createRequire(import.meta.url)('hyphen/nn');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -53,12 +56,21 @@ const asGlobals = (file) => safeScript(read(path.join(here, 'src', file)).replac
 // Files that are left out of a copy (the open repo has no rooms and no Faglogg layer) are skipped; the list is said once, at the end of the build.
 const leftOut = [];
 const existing = (files, dir = '') => files.filter((f) => fs.existsSync(path.join(here, 'src', dir, f)) || (leftOut.push(path.posix.join(dir, f)), false));
-const modulesJs = existing(['texlabel.js', 'innspel.js', 'graph.js', 'tema.js', 'route.js', 'kartkantar.js', 'linjekart.js', 'endringar.js', 'layers.js']).map(asGlobals).join('\n;\n');
+const MODULES = existing(['texlabel.js', 'innspel.js', 'graph.js', 'tema.js', 'route.js', 'kartkantar.js', 'linjekart.js', 'endringar.js', 'layers.js']);
 // The built-in layers (src/lag/), in this order (eigenvurdering and markering after forkunnskap, so their fill colours win over the hole colours; kommentarar
 // after eigenvurdering, so its badge joins theirs), then the extra ones from --lag=<file> (e.g. a test layer). They only use registerLayer.
-const BUILTIN_LAYERS = existing(['forkunnskap.js', 'eigenvurdering.js', 'kommentarar.js', 'markering.js', 'faglogg.js', 'nestesteg.js', 'stiar.js', 'implisitte.js', 'koplingar.js', 'filter.js'], 'lag').map((f) => path.join(here, 'src', 'lag', f));
+const BUILTIN_LAYERS = existing(['forkunnskap.js', 'eigenvurdering.js', 'kommentarar.js', 'portkommentarar.js', 'markering.js', 'faglogg.js', 'nestesteg.js', 'stiar.js', 'implisitte.js', 'koplingar.js', 'filter.js'], 'lag');
 const extraLayers = args.filter((a) => a.startsWith('--lag=')).map((a) => path.resolve(a.slice(6)));
-const layersJs = [...BUILTIN_LAYERS, ...extraLayers].map((p) => safeScript(read(p))).join('\n;\n');
+// Rooms and comments (src/innspel.js, the service, and src/lag/kommentarar.js, the layer) are for dev and for the private maps behind the gate: the pages in
+// publiser/ (fagkart.lektorodd.no) are built without them, and publiser/ has no innspel/. dist/<KODE>.html and privat/<sti>/ have them.
+const ROOM_FILES = ['innspel.js', 'kommentarar.js', 'portkommentarar.js']; // portkommentarar: the comments behind the gate of a book (mattebok-2027)
+function pageCode(withRooms) {
+  const keep = (f) => withRooms || !ROOM_FILES.includes(f);
+  return {
+    modulesJs: MODULES.filter(keep).map(asGlobals).join('\n;\n'),
+    layersJs: [...BUILTIN_LAYERS.filter(keep).map((f) => path.join(here, 'src', 'lag', f)), ...extraLayers].map((p) => safeScript(read(p))).join('\n;\n'),
+  };
+}
 
 const template = read(path.join(here, 'src', 'template.html'));
 const css = read(path.join(here, 'src', 'style.css'));
@@ -68,7 +80,10 @@ const oppdatering = safeScript(read(path.join(here, 'src', 'oppdatering.js')));
 // The version of the viewer itself (package.json "version") and the build id: the first 7 hex digits of the sha1 over the code that goes into the page.
 // Not a date and not a git hash (the open repository builds with this file too), so the same code gives the same id.
 const visning = JSON.parse(read(path.join(here, 'package.json'))).version;
-const bygg = crypto.createHash('sha1').update([lib, modulesJs, app, layersJs, css, template, gjennomgang, oppdatering].join('\n\u0000\n')).digest('hex').slice(0, 7);
+// Two builds of the code: with rooms (dist/, privat/) and without (publiser/), each with its own id
+const byggOf = ({ modulesJs, layersJs }) => crypto.createHash('sha1').update([lib, modulesJs, app, layersJs, css, template, gjennomgang, oppdatering].join('\n\u0000\n')).digest('hex').slice(0, 7);
+const withRooms = pageCode(true), withoutRooms = pageCode(false);
+const bygg = byggOf(withRooms), pubBygg = byggOf(withoutRooms);
 // publisering.json in the repo root (optional): "adresse" (the web address of the published maps), "offentlege" (the codes of the maps the front page lists;
 // without the key all built maps are listed) and "blogg" (the address of the blog post, left out of the front page when it is missing).
 // Test builds override them: --adresse=<url>, --offentlege=<KODE,KODE> and --blogg=<url>; an argument with nothing after it overrides the file with "not decided".
@@ -101,14 +116,24 @@ function publishConfig() {
     if (!Array.isArray(file.private) || file.private.some((c) => typeof c !== 'string' || !c.trim())) throw new Error('publisering.json: "private" må vere ei liste med kartkodar, til dømes ["S2"]');
     private_ = file.private.map((c) => c.trim());
   }
+  // The maps that are also behind the gate of a book (publisering.json "bak_port", or --bak_port=KODE,KODE): the public page in publiser/ and a copy with
+  // rooms and comments in privat/. A private map is behind a gate anyway.
+  const rawGate = argOf('bak_port');
+  let gate = [];
+  if (rawGate !== undefined) gate = rawGate.split(',').map((c) => c.trim()).filter(Boolean);
+  else if (file.bak_port !== undefined) {
+    if (!Array.isArray(file.bak_port) || file.bak_port.some((c) => typeof c !== 'string' || !c.trim())) throw new Error('publisering.json: "bak_port" må vere ei liste med kartkodar, til dømes ["GEO1"]');
+    gate = file.bak_port.map((c) => c.trim());
+  }
   const both = (offentlege || []).filter((c) => private_.some((p) => p.toLowerCase() === c.toLowerCase()));
   if (both.length) throw new Error(`publisering.json: ${both.join(', ')} står både i "offentlege" og i "private"`);
-  return { adresse, blogg, offentlege, private: private_ };
+  return { adresse, blogg, offentlege, private: private_, gate };
 }
-const { adresse, blogg, offentlege, private: privateCodes } = publishConfig();
+const { adresse, blogg, offentlege, private: privateCodes, gate: gateCodes } = publishConfig();
 // Whether a map goes into publiser/ (the folder that is uploaded to the web): never a private map, and with "offentlege" set only the maps in that list.
 // The other maps are built all the same: dist/<KODE>.html, and the hosted layout in privat/<sti>/ (not in git, never uploaded to fagkart.lektorodd.no).
 const isPrivate = (code) => privateCodes.some((c) => c.toLowerCase() === code.toLowerCase());
+const isBehindGate = (code) => gateCodes.some((c) => c.toLowerCase() === code.toLowerCase());
 const isPublished = (code) => !isPrivate(code) && (offentlege === null || offentlege.some((c) => c.toLowerCase() === code.toLowerCase()));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
@@ -147,8 +172,19 @@ async function buildOne(jsonPath) {
   // The version log beside the map (dist/<KODE>.endringar.json), or null: "Kva er nytt" in the help box reads it
   const logPath = path.join(path.dirname(jsonPath), `${code}.endringar.json`);
   const log = fs.existsSync(logPath) ? JSON.parse(read(logPath)) : null;
+  // Where the long words of the node names may break (word -> word with soft hyphens): the page puts them in the names of the stations,
+  // since not every browser hyphenates nynorsk by itself (Vivaldi, for one); see src/linjekart.js applyHyphens
+  const orddeling = {};
+  for (const n of data.nodar || []) {
+    for (const part of String(n.namn || '').split(/(\$[^$]*\$)/)) {
+      if (part.startsWith('$')) continue;
+      for (const w of part.match(/\p{L}{7,}/gu) || []) { const hy = hyphenateSync(w, { minWordLength: 7 }); if (hy !== w) orddeling[w] = hy; }
+    }
+  }
   const layoutObj = await layoutFor(data, code);
   const layout = JSON.stringify(layoutObj).replace(/</g, '\\u003c');
+  const sti = code.toLowerCase();
+  const page = ({ modulesJs, layersJs }, bygg) => {
   let html = template;
   html = put(html, '__VISNING__', `${visning}+${bygg}`);
   html = put(html, '__TITLE__', esc(`Fagkart ${texLabel(data.namn || '')} (${code})`));
@@ -157,6 +193,7 @@ async function buildOne(jsonPath) {
   html = put(html, '/*__CSS__*/', css);
   html = put(html, '__DATA__', json);
   html = put(html, '__LAYOUT__', layout);
+  html = put(html, '__ORDDELING__', JSON.stringify(orddeling).replace(/</g, '\\u003c'));
   html = put(html, '__ENDRINGAR__', JSON.stringify(log).replace(/</g, '\\u003c'));
   html = put(html, '/*__LIB__*/', lib);
   html = put(html, '/*__MODULES__*/', modulesJs);
@@ -164,9 +201,11 @@ async function buildOne(jsonPath) {
   html = put(html, '/*__LAG__*/', layersJs);
   html = put(html, '/*__GJENNOMGANG__*/', gjennomgang);
   // The address of this map on the web: <adresse><sti>/, where sti is the map code in lowercase (fagkart.lektorodd.no/s2/)
-  const sti = code.toLowerCase();
   const mapAddress = adresse ? `${adresse}${sti}/` : '';
   html = put(html, '/*__OPPDATERING__*/', put(oppdatering, "/*__ADRESSE__*/ ''", JSON.stringify(mapAddress).replace(/</g, '\\u003c')));
+  return html;
+  };
+  const html = page(withRooms, bygg);
   fs.mkdirSync(distDir, { recursive: true });
   const out = path.join(distDir, `${code}.html`);
   fs.writeFileSync(out, html);
@@ -174,19 +213,21 @@ async function buildOne(jsonPath) {
   // Both folders of the map are made anew, so a map that was public in an earlier build does not stay in publiser/, and no old file stays behind.
   const published = isPublished(code);
   for (const d of ['publiser', 'privat']) fs.rmSync(path.join(distDir, d, sti), { recursive: true, force: true });
-  const pubDir = path.join(distDir, published ? 'publiser' : 'privat', sti);
-  fs.mkdirSync(pubDir, { recursive: true });
-  fs.writeFileSync(path.join(pubDir, 'index.html'), html);
-  fs.writeFileSync(path.join(pubDir, `${code}.versjon.json`), JSON.stringify({ kart: code, versjon: String(data.versjon ?? '?'), visning, bygg, fil: 'index.html' }) + '\n');
-  // No service worker for a private map: it is shown behind a login (the gate of mattebok.lektorodd.no), and a cached copy would outlive a removed access.
-  // The page tries ./sw.js, gets no file and carries on (oppdatering.js is quiet about it).
-  if (published) fs.copyFileSync(path.join(here, 'src', 'sw.js'), path.join(pubDir, 'sw.js'));
-  // The map data beside the page (publiser/<sti>/<KODE>.json): the page of innspel/ reads the node names from it. Public anyway, it is all in the HTML.
-  fs.copyFileSync(jsonPath, path.join(pubDir, `${code}.json`));
-  if (log) {
-    fs.copyFileSync(logPath, path.join(pubDir, `${code}.endringar.json`));
-    if (path.resolve(distDir, `${code}.endringar.json`) !== logPath) fs.copyFileSync(logPath, path.join(distDir, `${code}.endringar.json`));
+  // A public map that is also behind a gate (publisering.json "bak_port", e.g. GEO1 behind the gate of its book): a second copy in privat/<sti>/, with rooms and comments
+  const gated = published && isBehindGate(code);
+  for (const [dir, pub] of [[published ? 'publiser' : 'privat', published], ...(gated ? [['privat', false]] : [])]) {
+    const pubDir = path.join(distDir, dir, sti);
+    fs.mkdirSync(pubDir, { recursive: true });
+    fs.writeFileSync(path.join(pubDir, 'index.html'), pub ? page(withoutRooms, pubBygg) : html);
+    fs.writeFileSync(path.join(pubDir, `${code}.versjon.json`), JSON.stringify({ kart: code, versjon: String(data.versjon ?? '?'), visning, bygg: pub ? pubBygg : bygg, fil: 'index.html' }) + '\n');
+    // No service worker for a private map: it is shown behind a login (the gate of mattebok.lektorodd.no), and a cached copy would outlive a removed access.
+    // The page tries ./sw.js, gets no file and carries on (oppdatering.js is quiet about it).
+    if (pub) fs.copyFileSync(path.join(here, 'src', 'sw.js'), path.join(pubDir, 'sw.js'));
+    // The map data beside the page (<sti>/<KODE>.json): the page of innspel/ reads the node names from it. Public anyway, it is all in the HTML.
+    fs.copyFileSync(jsonPath, path.join(pubDir, `${code}.json`));
+    if (log) fs.copyFileSync(logPath, path.join(pubDir, `${code}.endringar.json`));
   }
+  if (log && path.resolve(distDir, `${code}.endringar.json`) !== logPath) fs.copyFileSync(logPath, path.join(distDir, `${code}.endringar.json`));
   console.log(`${path.relative(process.cwd(), out)}  ${(Buffer.byteLength(html) / 1024).toFixed(0)} kB`);
   // The same layout object as in the HTML (no reshaping), for readers without a browser (Faglogg, Typst export). See docs/FORMAT.md.
   const layoutOut = path.join(distDir, `${code}.layout.json`);
@@ -195,7 +236,7 @@ async function buildOne(jsonPath) {
   // The version file the pages read to see whether a newer edition is out (oppdatering.js)
   const versjon = String(data.versjon ?? '?');
   fs.writeFileSync(path.join(distDir, `${code}.versjon.json`), JSON.stringify({ kart: code, versjon, visning, bygg, fil: `${code}.html` }) + '\n');
-  return { code, sti, namn: texLabel(data.namn || data.tittel || code), versjon, published };
+  return { code, sti, namn: texLabel(data.namn || data.tittel || code), versjon, published, gated };
 }
 
 let inputs = inputArgs.map((p) => path.resolve(p));
@@ -246,18 +287,26 @@ fs.mkdirSync(pubRoot, { recursive: true });
 fs.writeFileSync(path.join(pubRoot, 'index.html'), landingPage((b) => `${b.sti}/`));
 if (fs.existsSync(heroFile)) fs.copyFileSync(heroFile, path.join(pubRoot, HERO.file));
 fs.copyFileSync(path.join(here, 'src', 'sw.js'), path.join(pubRoot, 'sw.js'));
-// The list of the maps for the page of innspel/ (the choice of map in "Nytt rom", and the check of POST rom): publiser/kart.json
-fs.writeFileSync(path.join(pubRoot, 'kart.json'), JSON.stringify(listed.map((b) => ({ kode: b.code, namn: b.namn, versjon: b.versjon, visning, bygg, sti: b.sti }))) + '\n');
-// The service for shared rooms (innspel/, PHP) goes beside the maps: publiser/innspel/ (README § Publisering, innspel/README.md). Never the real
-// config.php (it is made on the web host, outside git), no notes (README.md), and no test files or database files.
+// The list of the maps (publiser/kart.json): what is on the web. The page of innspel/ reads it (the choice of map in "Nytt rom", and the check of POST rom).
+const kartList = (maps, id) => JSON.stringify(maps.map((b) => ({ kode: b.code, namn: b.namn, versjon: b.versjon, visning, bygg: id, sti: b.sti }))) + '\n';
+fs.writeFileSync(path.join(pubRoot, 'kart.json'), kartList(listed, pubBygg));
+// The service for shared rooms (innspel/, PHP) goes beside the private maps only: privat/innspel/, with privat/kart.json (the maps behind the gate of
+// mattebok.lektorodd.no, innspel/README.md). publiser/ has none: the public pages have no rooms (pageCode). Never the real config.php (it is made on the
+// web host, outside git), no notes (README.md), and no test files or database files.
 const innspelSrc = path.resolve(here, '..', 'innspel');
-if (fs.existsSync(innspelSrc)) {
-  const innspelOut = path.join(pubRoot, 'innspel');
-  fs.rmSync(innspelOut, { recursive: true, force: true });
-  fs.cpSync(innspelSrc, innspelOut, {
-    recursive: true,
-    filter: (src) => { const n = path.basename(src); return !/^\.?config(?!\.example\.php$)/i.test(n) && n !== 'README.md' && n !== 'test' && n !== 'tests' && !/\.(test|spec)\.|\.(sqlite3?|db|log|bak|old|orig|save|swp|swo|tmp)$|~$/i.test(n); },
-  });
+const privRoot = path.join(distDir, 'privat');
+const privMaps = built.filter((b) => !b.published || b.gated);
+fs.rmSync(path.join(pubRoot, 'innspel'), { recursive: true, force: true }); // from a build before the rooms left the web
+fs.rmSync(path.join(privRoot, 'innspel'), { recursive: true, force: true });
+fs.rmSync(path.join(privRoot, 'kart.json'), { force: true });
+if (privMaps.length) {
+  fs.writeFileSync(path.join(privRoot, 'kart.json'), kartList(privMaps, bygg));
+  if (fs.existsSync(innspelSrc)) {
+    fs.cpSync(innspelSrc, path.join(privRoot, 'innspel'), {
+      recursive: true,
+      filter: (src) => { const n = path.basename(src); return !/^\.?config(?!\.example\.php$)/i.test(n) && n !== 'README.md' && n !== 'test' && n !== 'tests' && !/\.(test|spec)\.|\.(sqlite3?|db|log|bak|old|orig|save|swp|swo|tmp)$|~$/i.test(n); },
+    });
+  }
 }
 // The last check before anything can be uploaded: no folder of a private map and no file that names a private code anywhere in publiser/. On a hit the whole
 // folder is removed and the build fails, so a mistake leaves nothing to upload.
@@ -284,5 +333,6 @@ if (fs.existsSync(innspelSrc)) {
   }
 }
 const privat = built.filter((b) => !b.published);
-console.log(`${path.relative(process.cwd(), path.join(distDir, 'index.html'))}, sw.js, publiser/{${listed.map((b) => b.sti).join(',')}}${privat.length ? `, privat/{${privat.map((b) => b.sti).join(',')}} (ikkje til nettsida)` : ''}${adresse ? `  (adresse ${adresse})` : ''}`);
+const gatedMaps = built.filter((b) => b.gated);
+console.log(`${path.relative(process.cwd(), path.join(distDir, 'index.html'))}, sw.js, publiser/{${listed.map((b) => b.sti).join(',')}}${privMaps.length ? `, privat/{${privMaps.map((b) => b.sti).join(',')}} (ikkje til nettsida${gatedMaps.length ? `; ${gatedMaps.map((b) => b.code).join(', ')} òg på nettsida` : ''})` : ''}${adresse ? `  (adresse ${adresse})` : ''}`);
 if (leftOut.length) console.log(`Utan ${leftOut.join(', ')} (finst ikkje i denne kopien)`);

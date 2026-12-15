@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lineMap, lineNeighbours } from '../src/linjekart.js';
+import { lineMap, lineNeighbours, applyHyphens } from '../src/linjekart.js';
 import { makeGraph, reach } from '../src/graph.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -56,4 +56,12 @@ test('S2: every level 1 node is a station once, and the order never puts a prere
   }
   const fund = map.find((l) => l.cid === 'integrasjon').stations.find((s) => s.id === 'S2/bestemt-integral');
   assert.deepEqual(fund.deps, ['forkunnskap'], 'the definite integral builds on grenseverdi, a forkunnskap');
+});
+
+test('applyHyphens: the words of the dictionary get their soft hyphens, maths and unknown words stay as they are', () => {
+  const S = '­', dict = { Punktestimat: `Punk${S}tes${S}ti${S}mat`, Nullhypotese: `Null${S}hy${S}po${S}te${S}se` };
+  assert.equal(applyHyphens('Punktestimat', dict), `Punk${S}tes${S}ti${S}mat`);
+  assert.equal(applyHyphens('Nullhypotese og alternativ', dict), `Null${S}hy${S}po${S}te${S}se og alternativ`);
+  assert.equal(applyHyphens('Punktestimat for $\\mathrm{Punktestimat}$', dict), `Punk${S}tes${S}ti${S}mat for $\\mathrm{Punktestimat}$`);
+  assert.equal(applyHyphens('Punktestimat', null), 'Punktestimat');
 });

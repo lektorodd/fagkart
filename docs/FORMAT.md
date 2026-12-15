@@ -37,6 +37,31 @@ kompetansemaal:
 Kjerneelement-ID-ar: `utforsking`, `modellering`, `resonnering`,
 `representasjon`, `abstraksjon`.
 
+Valfritt: `temagrupper` gjev temaa farge etter meining i staden for etter id-en. Kvar gruppe har éin Fjord-farge
+(`havbla`, `tare`, `lyng`, `molte`, `tyttebaer`, `petrol` eller `blabaer`). Første klynge i gruppa får full tone, siste
+lys tone, og dei mellom blir jamt fordelte. Når feltet finst, skal kvar klynge unntatt `forkunnskap` stå i nøyaktig
+éi gruppe. Utan feltet kjem fargen frå id-en, som før.
+
+```yaml
+temagrupper:                 # Geofag 1: delane i boka
+  - {id: fra-fjell-til-sediment, namn: Frå fjell til sediment, farge: tare, klyngjer: [forvitring, is, elvar, lausmassar]}
+```
+
+Valfritt: `nivaa2` seier kva nivå 2 betyr i kartet: `detalj` (standard når feltet manglar) eller `ekstra`. I S2 er nivå 2
+detalj, ikkje valfritt stoff. Geofag 1 har `nivaa2: ekstra`: nivå 2 er då ekstrastoff, og visninga merkjer det
+(«ekstra» på flata, i lista og i linjekartet, «Kjerne» og «Ekstra» i nodekortet).
+
+```yaml
+nivaa2: ekstra               # Geofag 1: nivå 2 er ekstrastoff
+```
+
+Valfritt felt på nodar: `sfaerar`, jordsfærane noden høyrer til (`geosfaeren`, `kryosfaeren`, `hydrosfaeren`, `atmosfaeren`,
+`biosfaeren`). Rekkjefølgja tel: den første er heimesfæren, der fenomenet høyrer heime. Dei neste er sfærar noden forklarer eit
+samspel med, og dei er berre med når ein prosess i den sfæren er ein del av forklaringa (ikkje når sfæren berre står i eit
+døme). Tom liste = på tvers av sfærane, t.d. ein metode eller eit omgrep om heile systemet. Har éin node i kartet feltet, må
+alle ha det (lint). Då får oversikta ein tredje knapp, «Sfærar»: dei fem sfærane som eit jordsystemdiagram, der kvar node står
+i heimesfæren sin, med bogar mellom sfærane for samspelet. Berre Geofag 1 har feltet.
+
 ### Klyngjefil og forkunnskap.yaml
 
 ```yaml
@@ -53,6 +78,7 @@ nodar:
     tekst_elev: "…"                # kort, enkelt, direkte til eleven
     doeme: "…"
     misoppfatning: "…"
+    djupn: []                      # valfri: spørsmål som går djupare enn kjernen, ordrett frå kjelder/bok/<KODE>-djupn.md
     berre_laerar: []               # felt som ikkje skal med i elevversjonen
     byggjer_paa: [forventningsverdi]
     brukar: []
@@ -62,6 +88,10 @@ nodar:
     pos: {x: 420, y: 180}          # valfri, lagra posisjon
     utgaatt: false                 # valfri
 ```
+
+`djupn` er ei liste med spørsmål (strengar, LaTeX tillaten) frå del 2 av vivasidene i boka:
+samanhengar og ukjende situasjonar som byggjer på kjernen. Feltet høyrer til nivå 1-nodar og
+blir vist som lukka bolk «Samanhengar» i nodekortet.
 
 Ein **forkunnskapsnode** har feltet `forkunnskap` og ligg normalt i
 `forkunnskap.yaml`:
@@ -219,6 +249,9 @@ prefikset `<KODE>/` (kartkoden, ikkje læreplankoden). Visninga, layout-fila og 
 `kode` er valfritt i lesinga: bygde filer frå før feltet kom manglar det, og då er `laereplan` kartkoden. `format` er
 framleis `fagkart/1`. Felt utan verdi blir utelatne.
 
+Har `meta.yaml` `temagrupper`, står dei uendra i bygget under same namn. Det same gjeld `nivaa2` (`detalj` eller
+`ekstra`); utan feltet i `meta.yaml` er det heller ikkje i bygget.
+
 Har kartet ei `loeyper.yaml`, får bygget feltet `loeyper` (utelate når kartet ikkje har løyper). Løype-ID-en er
 slugen frå kjelda, utan prefiks; `nodar` har prefiksa node-ID-ar, i same rekkjefølgje som i kjelda:
 
@@ -345,13 +378,21 @@ Feil (stoppar bygget):
 8. Ein forkunnskapsnode som ingen node byggjer på.
 9. Ein kompetansemåltekst i `meta.yaml` som ikkje står ordrett i `kjelder/<KODE>.md`.
 10. `forkjennskap` på ein forkunnskapsnode, eller utan verdi for eit forkunnskapsfag.
+11. Eit `djupn`-spørsmål som ikkje står ordrett i `kjelder/bok/<KODE>-djupn.md`.
 
 Åtvaringar:
 - Eit kompetansemål med færre enn 3 nodar.
 - Ein node utan `doeme` eller `misoppfatning`.
 - Ein node i faget utan `forkjennskap`, når kartet elles brukar `forkjennskap` (då skal alle nodar ha eit eksplisitt val, også `{1P: nei, 1T: nei}`).
+- `djupn` på ein nivå 2-node, eller same `djupn`-spørsmål på to nodar.
 - `tekst_elev` over 300 teikn.
 - Vanlege bokmålsord og a-infinitiv «vera» i tekst (ikke, hvis, hvordan, hva, hvor, mye, noen, jeg, være, dere, mens, bruker, trekker, retter, gjentatt, vera).
+
+Temagrupper (`temagrupper` i `meta.yaml`), feil:
+- Skjemafeil (ukjend farge, manglande `id`, `namn`, `farge` eller `klyngjer`).
+- Same gruppe-ID to gonger.
+- Ei klynge som ikkje finst, `forkunnskap` i ei gruppe, eller same klynge i to grupper.
+- Ei klynge som ikkje står i nokon gruppe.
 
 Løyper (`loeyper.yaml`), feil:
 - Skjemafeil (ukjend felt, manglande `id`, `namn` eller `nodar`, ugyldig slug).

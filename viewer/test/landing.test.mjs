@@ -122,7 +122,29 @@ test('the key in publisering.json: a list is used, and anything else stops the b
     const real = JSON.parse(fs.readFileSync(path.join(viewerDir, '..', 'publisering.json'), 'utf8'));
     assert.ok(real.offentlege === undefined || (Array.isArray(real.offentlege) && real.offentlege.every((c) => typeof c === 'string')));
     assert.ok(real.private === undefined || (Array.isArray(real.private) && real.private.every((c) => typeof c === 'string')));
+    assert.ok(real.bak_port === undefined || (Array.isArray(real.bak_port) && real.bak_port.every((c) => typeof c === 'string')));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// The comment layer behind the gate is not in the open export (scripts/offentleg.py): there the page behind the gate has no rooms either.
+const harPortlag = fs.existsSync(new URL('../src/lag/portkommentarar.js', import.meta.url));
+test('a map in "bak_port" is on the web without rooms and behind the gate with them; privat/kart.json names it', { skip: harPortlag ? false : 'no src/lag/portkommentarar.js (open export)' }, () => {
+  const b = build(['--offentlege=DEMO-01', '--private=DEMO-02', '--bak_port=DEMO-01']);
+  try {
+    assert.equal(b.status, 0, b.stderr);
+    const rooms = (p) => b.html(p).includes("id: 'portkommentarar'");
+    assert.equal(rooms('publiser/demo-01/index.html'), false);
+    assert.equal(rooms('privat/demo-01/index.html'), true);
+    assert.ok(b.exists('publiser/demo-01/sw.js') && !b.exists('privat/demo-01/sw.js'), 'a service worker only on the web');
+    assert.ok(b.exists('privat/demo-01/DEMO-01.json'));
+    assert.deepEqual(JSON.parse(b.html('privat/kart.json')).map((k) => k.kode), ['DEMO-01', 'DEMO-02']);
+    assert.deepEqual(JSON.parse(b.html('publiser/kart.json')).map((k) => k.kode), ['DEMO-01']);
+    assert.ok(!b.exists('publiser/demo-02'));
+    const pv = JSON.parse(b.html('privat/demo-01/DEMO-01.versjon.json')), pb = JSON.parse(b.html('publiser/demo-01/DEMO-01.versjon.json'));
+    assert.notEqual(pv.bygg, pb.bygg);
+  } finally { b.done(); }
+  const bad = build(['--bak_port=']);
+  try { assert.equal(bad.status, 0, 'an empty list is no list'); } finally { bad.done(); }
 });
 
 test('the blog link is there when "blogg" is set and left out when it is missing or not an address', () => {
@@ -138,14 +160,12 @@ test('the blog link is there when "blogg" is set and left out when it is missing
   } finally { med.done(); utan.done(); feil.done(); }
 });
 
-test('the citation names the map, the year of its version and its address; "Kjem" has no links; no dev maps by code', () => {
+test('the citation names the map, the year of its version and its address; no "Kjem" section; no dev maps by code', () => {
   const b = build(['--offentlege=DEMO-01'], { versjon: '2026.3' });
   try {
     const html = b.html('publiser/index.html');
     assert.match(html, /Ottestad, T\. F\. \(2026\)\. <em>[^<]+<\/em> \(versjon 2026\.3\)\. https:\/\/fagkart\.example\.org\/demo-01\//);
-    const kjem = /<ul class="kjem">([\s\S]*?)<\/ul>/.exec(html)[1];
-    assert.deepEqual([...kjem.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]), ['Geofag 1']);
-    assert.ok(!/<a /.test(kjem));
+    assert.ok(!/class="kjem"|id="kjem-tittel"/.test(html), 'no "Kjem" section: Geofag 1 is out');
     assert.ok(!new RegExp('inn' + 'spel', 'i').test(html), 'the service for rooms is not linked'); // spelled in two parts: the open export forbids the word in files
     assert.ok(!/MAT1[12]-01/i.test(html));
     assert.ok(!/ · | — /.test(html.replace(/<style>[\s\S]*?<\/style>/, '')), 'no middle dot or dash as a separator in the text');

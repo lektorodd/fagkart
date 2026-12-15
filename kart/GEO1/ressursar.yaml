@@ -1,0 +1,640 @@
+klynge: ressursar
+namn: Ressursar
+nodar:
+
+  # --- kap. 18: mineral, malm, naturstein og byggeråstoff ---
+
+  - id: malm-ressurs-reserve
+    type: omgrep
+    nivaa: 1
+    namn: Malm, ressurs og reserve
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Metall finst nesten aldri som reint metall, men i mineral som magnetitt, kopparkis og rutil. Gjennomsnittsberget
+      har berre litt av kvart metall. Malm er berggrunn der geologiske prosessar har konsentrert eit metall nok til at
+      det løner seg å ta det ut. Malm er difor eit økonomisk omgrep. Gehalt, storleik, tilkomst, pris og etterspurnad
+      avgjer om ein forekomst er malm. Ein ressurs er alt som finst, også det ein berre veit om omtrent. Ein reserve er
+      den delen som er godt kjend og kan drivast lønsamt i dag.
+    tekst_elev: >-
+      Malm er berg der naturen har samla så mykje metall at det løner seg å ta det ut. Ein ressurs er det som finst.
+      Ein reserve er den delen som er godt kjend og kan drivast lønsamt no.
+    doeme: >-
+      Same forekomst kan vere malm når prisen er høg, og berre berg når prisen fell. Leksikonet oppgir thorium i
+      Fensfeltet frå $56\,500$ til $675\,000$ tonn, avhengig av kor djupt ein reknar. Så stort sprik viser at det er
+      ein ressurs, ikkje ein reserve.
+    misoppfatning: >-
+      At malm er klumpar av blankt metall inne i berget. Metallet sit i mineral, og kor mykje det er, avgjer om
+      forekomsten er malm.
+    djupn:
+      - >-
+        Kvifor kan ein forekomst med 0,5 % kopar vere malm i dag, når han ikkje var det for 50 år sidan?
+    byggjer_paa: [mineral-og-bergart]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: malmdanning
+    type: forklaring
+    nivaa: 1
+    namn: Fire måtar naturen konsentrerer metall på
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km09]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein malmforekomst er resultatet av ein prosess som har flytta metall frå mykje berg til lite berg, fordi eit
+      stoff er tyngre, løyser seg annleis eller krystalliserer annleis. Magmatisk: tunge krystallar med jern, titan eller
+      krom søkk og legg seg i lag på botnen av eit magmakammer. Hydrotermalt: varmt vatn løyser metall frå berget og
+      let dei falle ut att i sprekker når vatnet kjølest, kokar eller endrar surleik. I elvar og på strender: tunge
+      mineral som toler forvitring, som gull og rutil, blir att som placer der straumen er svak. Ved forvitring: i varmt
+      og vått klima vaskar regnet bort det meste, og det tungt løyselege blir konsentrert, som i bauxitt. Isen har
+      skrapa bort det meste av forvitringsjorda i Noreg. Engebø er eit døme på at òg metamorfose kan samle metall.
+    tekst_elev: >-
+      Naturen samlar metall på fire måtar: tunge krystallar søkk i magma, varmt vatn fell ut metall i sprekker, tunge
+      korn blir att i elvar og på strender, og forvitring vaskar bort alt anna.
+    doeme: >-
+      Ilmenitt frå Tellnes i Rogaland er magmatisk. Svovelkismalm frå Stord er hydrotermal, om lag 9 millionar tonn er
+      teke ut. Gullvasking er placergruvedrift i liten skala. Bauxitt, den viktigaste aluminiummalmen, er danna ved
+      forvitring. På Engebø vart titanet samla i rutil under høgt trykk då den kaledonske fjellkjeda vart bygd.
+    misoppfatning: >-
+      At alle fire måtane gir forekomstar overalt. Forvitringsforekomstar er sjeldne i Noreg, fordi isen har skrapa bort det
+      meste av forvitringsjorda.
+    djupn:
+      - >-
+        Kva har eklogitten på Engebø og den kaledonske fjellkjeda med kvarandre å gjere?
+      - >-
+        Kvifor finst det bauxitt i Australia, men ikkje i Noreg?
+    byggjer_paa: [malm-ressurs-reserve, sortering-rundingsgrad, kjemisk-forvitring, bowens-reaksjonsserie, metamorf-grad-facies]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: byggeraastoff
+    type: forklaring
+    nivaa: 1
+    namn: Kvifor byggeråstoff blir henta nær byen
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Byggeråstoff er det ein tek ut mest av. Råstoffet er tungt og billig, og transport er ein stor del av prisen, så
+      det må vere både godt nok og nær nok. Ikkje alt fjell held krava til vegdekke og betong, og forekomstar nær dei
+      store byane blir rekna som nasjonalt viktige. Båt er mykje billegare per tonn enn lastebil, så kystuttak kan
+      eksportere pukk. Naturstein er verd meir per tonn og kan tole lengre transport. Verda brukar om lag 50 milliardar
+      tonn sand og grus i året. Ørkensand kan ikkje brukast i betong, fordi korna er for runde og for jamne.
+    tekst_elev: >-
+      Pukk, sand og grus er tunge og billige, så det løner seg ikkje å køyre dei langt. Naturstein er dyrare per tonn og
+      kan kome langvegs frå. Ørkensand kan ikkje brukast i betong.
+    doeme: >-
+      Byggeråstoff som gjekk på bil i 2024, vart i snitt køyrt $19{,}6$ km. Kvar innbyggjar i Noreg brukar om lag 13 tonn
+      pukk, sand og grus i året. Ein del ny naturstein i Bergen kjem frå Kina, medan Domkirken er bygd av kleberstein frå
+      fire brot i nærleiken.
+    misoppfatning: >-
+      At sand finst i uendeleg mengd fordi ørkenane er fulle av han. Ørkensand er for rund og jamn til betong.
+    djupn:
+      - >-
+        Kvifor er det knapt med sand i verda, når ørkenane er fulle av sand?
+    byggjer_paa: [lausmassar-som-ressurs]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: mineralkartlegging
+    type: omgrep
+    nivaa: 1
+    namn: Kartlegging av mineralressursar og kritiske råmaterialar
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, feltarbeid, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      NGU brukar fleire metodar som utfyller kvarandre. Berggrunnskart viser kvar det kan vere verdt å leite, til dømes
+      ved kontaktar og store forkastingar. Geofysikk frå lufta brukar magnetometer, som måler magnetfeltet og er sterkare
+      over berg med magnetitt, og gammaspektrometer, som måler strålinga frå kalium, uran og thorium. Geokjemi analyserer
+      prøver av berg, jord, bekkesediment eller plantar. Til slutt må ein bore, og borekjernene viser kva som er der og
+      kor mykje. Dataa er opne. EU kallar eit råmateriale kritisk når det er viktig for økonomien og det er stor fare
+      for at tilgangen sviktar. Kritisk handlar sjeldan om at stoffet er sjeldsynt, men om kven som tek det ut og
+      foredlar det. Strategisk status betyr at EU prioriterer eit prosjekt, ikkje at det har løyve til drift.
+    tekst_elev: >-
+      NGU kartlegg frå lufta (magnetisme og stråling), med geokjemi på prøver og til slutt med boring. Eit kritisk
+      råmateriale er viktig for økonomien og har stor fare for svikt i tilgangen.
+    doeme: >-
+      I programmet MINN flaug NGU helikopter $60$ m over bakken med $200$ m mellom linjene, over om lag $126\,300$ $\mathrm{km^2}$
+      i Troms og Nordland. Grafitt er kritisk, sjølv om det finst mykje av han i jorda, fordi få land foredlar han.
+    misoppfatning: >-
+      At eit råmateriale er kritisk fordi det er sjeldsynt i jorda. Det handlar om kven som tek det ut og foredlar det.
+    djupn:
+      - >-
+        Eit helikopter måler ein sterk magnetisk anomali under ei myr. Kva kan det vere, og korleis finn du ut av det?
+      - >-
+        Fensfeltet fekk strategisk status i EU i 2026. Kva betyr det, og kva betyr det ikkje?
+    byggjer_paa: [malm-ressurs-reserve, berggrunnskart-lausmassekart]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: gruvekonflikt
+    type: forklaring
+    nivaa: 1
+    namn: Konflikt om gruvedrift
+    sfaerar: [geosfaeren, hydrosfaeren, biosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Ei gruve tek ut mykje meir berg enn metall. Det som blir att etter oppreinsking, er avgang, finmalt berg ofte med
+      restar av kjemikaliar. Han må lagrast, på land eller i sjøen (sjødeponi). Engebø i Førdefjorden og Nussir i
+      Repparfjorden er to norske konfliktar. Selskapa meiner avgang i djupt vatn ligg trygt, utan fare for dammskred.
+      Motstandarane legg vekt på livet i fjorden og på kor langt partiklane spreier seg. Det er fagleg usemje om kor
+      langt dei spreier seg, og kor fort botnen kjem seg att. Gjenvinning kan ikkje erstatte gruvedrift no.
+    tekst_elev: >-
+      Ei gruve gir mykje avgang, og han må lagrast ein stad. Engebø i Førdefjorden og Repparfjorden handlar om sjødeponi,
+      fiske, reindrift og behovet for kritiske mineral.
+    doeme: >-
+      Engebø fekk i 2015 løyve til opptil $250$ millionar tonn avgang i Førdefjorden, seinare sett ned til $170$ millionar
+      tonn. I juni 2026 kom Høgsterett til at løyvet var ugyldig etter vassforskrifta. Drifta starta likevel i 2025, og i september
+      2026 fekk selskapet nytt løyve til $4{,}5$ millionar tonn avgang i tre år. Nussir fekk løyve til $30$ millionar
+      tonn avgang i Repparfjorden. Sametinget meiner drifta vil uroe reindrifta og fjordfisket.
+    misoppfatning: >-
+      At gjenvinning kan erstatte nye gruver. IEA reknar med at gjenvinninga av viktige energimineral berre aukar frå
+      om lag 10 % til nær 20 % i 2040, og etterspurnaden veks fortare.
+    djupn:
+      - >-
+        Kvifor kallar EU grafitt kritisk, når Noreg har ei grafittgruve?
+    byggjer_paa: [malm-ressurs-reserve]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  # --- kap. 19: petroleum og CO2-lagring ---
+
+  - id: petroleum-danning
+    type: forklaring
+    nivaa: 1
+    namn: Korleis olje og gass blir danna
+    sfaerar: [geosfaeren, biosfaeren, hydrosfaeren]
+    km: [km09]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Olje og gass kjem mest frå planteplankton og algar. Der botnvatnet har lite oksygen, blir det organiske stoffet
+      liggjande i slammet og blir begravd. Når slammet blir djupare begravd og blir leirstein, blir stoffet omdanna til
+      kerogen, ein fast, voksaktig masse av karbon og hydrogen. Ein bergart med mykje kerogen er ein kjeldebergart.
+      Temperaturen, ikkje trykket, gjer kerogenet om til olje og gass. Oljevindauget er temperaturområdet der olje blir
+      danna, om lag 60–130 °C. Mellom 130 og 180 °C blir det danna gass, og ved 180 °C er all olja broten ned til gass.
+      Kjeldene set grensene litt ulikt. I Nordsjøen aukar temperaturen med 30–40 °C per kilometer, så oljedanninga byrjar
+      ved om lag 2 km djup.
+    tekst_elev: >-
+      Olje kjem frå plankton som vart begravd utan oksygen og blei til kerogen. Varme, ikkje trykk, gjer kerogenet om
+      til olje (60–130 °C, oljevindauget) og seinare gass.
+    doeme: >-
+      Temperaturen ved havbotnen i Nordsjøen er om lag 5 °C og aukar med 35 °C per km. Då når ein 60 °C ved om lag
+      $1{,}6$ km og 130 °C ved om lag $3{,}6$ km. Ved 180 °C er all olja broten ned til gass.
+    misoppfatning: >-
+      At olje kjem frå dinosaurar, eller at høgt trykk lagar olje. Olja kjem frå milliardar av mikroskopiske algar og
+      plankton, og det er temperaturen som styrer omdanninga.
+    berre_laerar: [doeme]
+    djupn:
+      - >-
+        Kvifor er det olje i Nordsjøen, men ikkje under fastlandet på Vestlandet?
+      - >-
+        Kvifor finn ein gass og ikkje olje i nokre basseng?
+    byggjer_paa: [sedimentaere-bergartar, diagenese]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: reservoarbergart
+    type: omgrep
+    nivaa: 1
+    namn: Reservoarbergart
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein reservoarbergart er ein bergart med mange og godt samanhengande hol, oftast sandstein. Olja ligg ikkje i ein
+      sjø eller eit holrom, men i porene mellom korna, saman med vatn. Porøsiteten er kor stor del av bergarten som er hol.
+      Permeabiliteten er kor lett væska renn gjennom. Ein god reservoarsandstein kan ha over 30 % porøsitet og liknar meir
+      på ein svamp enn ein tank. I ei felle legg væskene seg etter tettleik, med gass øvst, olje i midten og vatn nedst.
+      Same type bergart kan lagre $\mathrm{CO_2}$.
+    tekst_elev: >-
+      Ein reservoarbergart, oftast sandstein, har mange hol som heng saman. Olja ligg i porene mellom korna, saman med
+      vatn, ikkje i ein sjø under jorda.
+    doeme: >-
+      Sandsteinar i Brent-gruppa frå mellomjura er reservoar i nordlege Nordsjøen. Troll har Sognefjord-formasjonen, ein
+      sandstein avsett nær kysten i seinjura. Ei felle har gass øvst, olje i midten og vatn nedst.
+    misoppfatning: >-
+      At olje ligg i store sjøar eller holrom under havbotnen. Ho ligg i porene mellom korna i sandsteinen, saman med vatn.
+    byggjer_paa: [sedimentaere-bergartar]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: petroleumssystem
+    type: omgrep
+    nivaa: 1
+    namn: Petroleumssystemet
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      For at det skal finnast olje og gass, må fem delar vere på plass. Kjeldebergart: leirstein med kerogen som har vore
+      i oljevindauget. Migrasjon: olje og gass er lettare enn vatn og vandrar oppover gjennom porøse lag. Reservoarbergart:
+      bergart med mange og samanhengande hol. Takbergart: tett bergart over reservoaret, oftast leirstein. Felle: ein form
+      på laga som samlar olja. Fella må vere der før olja vandrar, elles lekk olja ut. I nordlege Nordsjøen er kjeldebergarten
+      Draupne-formasjonen, ein mørk leirstein frå seinjura avsett i hav utan oksygen ved botnen. Reservoaret er ofte
+      sandstein i Brent-gruppa. Fellene er for det meste roterte forkastingsblokker som er dekte av tett leirstein.
+    tekst_elev: >-
+      Eit petroleumssystem har fem delar: kjeldebergart, migrasjon, reservoarbergart, takbergart og felle. Alle må vere
+      på plass, og fella må vere der før olja vandrar.
+    doeme: >-
+      I nordlege Nordsjøen er Draupne-formasjonen kjeldebergart og Brent-sandstein reservoar. Skorpa vart dregen ut og
+      brotna opp i blokker langs forkastingar. Blokkene rotarte, og toppen vart slitt ned og dekt av leirstein. Der den
+      skeive sandsteinen møter leirsteinen, blir olja fanga.
+    misoppfatning: >-
+      At eit oljefelt berre treng ein sandstein med olje. Utan tett tak, felle og kjeldebergart i rett rekkjefølgje
+      finst det ikkje olje. Ein god sandstein med berre vatn kan vise at noko i systemet svikta.
+    djupn:
+      - >-
+        Ein leitebrønn finn ein god sandstein med berre vatn i porene. Kva kan ha gått gale i petroleumssystemet?
+    byggjer_paa: [petroleum-danning, reservoarbergart, forkastingstypar]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: leite-petroleum
+    type: forklaring
+    nivaa: 1
+    namn: Leiting etter petroleum og kva han betyr for Noreg og Europa
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Selskapa brukar seismikk: eit skip slepar ei lydkjelde og lange kablar med mikrofonar. Lyden blir kasta tilbake frå
+      laggrenser, og ut frå tida teiknar geologane lag, forkastingar og feller i tre dimensjonar. Seismikken viser kvar
+      det kan vere ei felle, men ikkje om det er olje der. Det finn ein berre ut ved å bore ein leitebrønn. Sokkeldirektoratet
+      har opne data om brønnar og felt. Noreg eksporterte i 2025 gass som svarar til over 30 % av gassforbruket i EU og
+      Storbritannia, mest i røyr. Inntektene går inn i Statens pensjonsfond utland. Troll utanfor Vestland har om lag 40 %
+      av gassreservane på sokkelen.
+    tekst_elev: >-
+      Ein leitar med seismikk (lyd som blir kasta tilbake frå laga) og må bore for å vite om det er olje. Norsk gass
+      dekkjer over 30 % av gassforbruket i EU og Storbritannia.
+    doeme: >-
+      Frå 2010 til 2024 vart det bora 468 leitebrønnar på norsk sokkel, og 229 gjorde funn, om lag 50 %. Gassen frå Troll
+      går i røyr til Kollsnes i Øygarden, og olje og kondensat til Mongstad. Ved utgangen av 2025 var 97 felt i drift.
+    misoppfatning: >-
+      At seismikk viser kvar det er olje. Han viser lag og feller, og berre ein leitebrønn viser om fella har olje eller gass.
+    byggjer_paa: [petroleumssystem]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: utslepp-olje-gass
+    type: forklaring
+    nivaa: 1
+    namn: Utslepp frå produksjon og forbrenning av olje og gass
+    sfaerar: [atmosfaeren, geosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Produksjonen på sokkelen gav om lag 10,8 millionar tonn $\mathrm{CO_2}$-ekvivalentar i 2025, om lag ein firedel av
+      dei norske utsleppa, og utsleppa er reduserte med 27 % sidan 2015, mest fordi plattformer får straum frå land. Det
+      meste av utsleppa kjem likevel når olja og gassen blir brende, og det skjer i andre land og blir rekna dit. Eit fat
+      olje gir om lag 419 kg $\mathrm{CO_2}$ når det blir brent. Forbrenninga gir mykje større utslepp enn produksjonen.
+    tekst_elev: >-
+      Produksjonen av norsk olje og gass gav 10,8 millionar tonn $\mathrm{CO_2}$-ekvivalentar i 2025. Mykje større utslepp kjem når
+      olja og gassen blir brend i andre land.
+    doeme: >-
+      Noreg produserte om lag $106$ millionar $\mathrm{Sm^3}$ olje i 2025. Eitt $\mathrm{Sm^3}$ olje er $6{,}29$ fat, og eitt fat gir
+      om lag $419$ kg $\mathrm{CO_2}$ ved forbrenning.
+    misoppfatning: >-
+      At utsleppa frå norsk olje er dei som står i det norske klimarekneskapen. Forbrenninga skjer i andre land og blir
+      rekna til dei.
+    berre_laerar: [doeme]
+    djupn:
+      - >-
+        Kvifor er utsleppa frå norsk olje og gass mykje større enn det som står i det norske klimarekneskapen?
+      - >-
+        Kvifor kjem forskarar til ulike svar på om mindre norsk produksjon hjelper klimaet?
+    byggjer_paa: [drivhuseffekt]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: co2-lagring
+    type: forklaring
+    nivaa: 1
+    namn: $\mathrm{CO_2}$-lagring i berggrunnen
+    sfaerar: [geosfaeren, atmosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      $\mathrm{CO_2}$-handtering (CCS) har tre steg: fange $\mathrm{CO_2}$ der han blir sleppt ut, frakte han med skip eller
+      røyr, og pumpe han ned i berggrunnen. Ein god lagerstad treng det same som eit oljefelt: ein porøs sandstein med
+      salt vatn i porene, ein tett takbergart over og nok djupn. Djupare enn om lag 800 m er trykket så høgt at
+      $\mathrm{CO_2}$ er tett og tek lite plass. Geologien må også overvakast. Det finst plass til mykje, men farten på
+      utbygginga er problemet.
+    tekst_elev: >-
+      $\mathrm{CO_2}$ blir fanga, frakta og pumpa ned i ein porøs sandstein med tett tak over, djupare enn om lag 800 m. Det
+      krev same geologi som eit oljefelt.
+    doeme: >-
+      Sleipner har sidan 1996 lagra $\mathrm{CO_2}$ i Utsira-formasjonen, ein porøs sandstein 800–1100 m under havflata. Northern
+      Lights tek imot $\mathrm{CO_2}$ med skip i Øygarden og sender han i røyr til Aurora, 2600 m under havbotnen.
+    misoppfatning: >-
+      At det berre er å finne plass. Det finst plass til om lag 1000 milliardar tonn, men anlegga kunne berre fange om lag 64
+      millionar tonn i året.
+    djupn:
+      - >-
+        Kva har eit oljefelt og eit CO₂-lager til felles, og kva er skilnaden?
+      - >-
+        Kvifor er det viktig å overvake eit CO₂-lager, når Sleipner har gått bra i tretti år?
+    byggjer_paa: [petroleumssystem]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  # --- kap. 20: jordvarme ---
+
+  - id: geotermisk-gradient
+    type: omgrep
+    nivaa: 1
+    namn: Varme frå jordas indre og geotermisk gradient
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Jorda tapar om lag 47 TW varme gjennom overflata. Varmen har to kjelder: radiogen varme frå nedbryting av uran,
+      thorium og kalium i mantelen og skorpa, og restvarme frå då jorda vart danna. Kor stor del som er radiogen, er
+      usikkert. Varmestraum er kor mykje varme som strøymer ut per kvadratmeter. Han gjer at temperaturen stig nedover,
+      og stigninga per kilometer er den geotermiske gradienten. Gradienten er låg i Noreg, langt frå plategrensene. Han
+      varierer med bergarten, fordi granitt har meir radioaktive stoff, og med istida, som kjølte berget ned.
+    tekst_elev: >-
+      Varmen i jordas indre kjem frå radioaktiv nedbryting og frå då jorda vart danna. Temperaturen stig nedover, og
+      stigninga per kilometer er den geotermiske gradienten.
+    doeme: >-
+      NGU har målt $10$–$17$ °C per km på Vestlandet, til dømes $16{,}5$ °C/km i Fyllingsdalen i Bergen og $10{,}4$ °C/km på
+      Alstein. Ved vulkanar på Island kan temperaturen stige fleire hundre grader på nokre få kilometer.
+    misoppfatning: >-
+      At gradienten er lik overalt. Han er $10{,}4$ °C/km på Alstein og $16{,}5$ °C/km i Fyllingsdalen.
+    djupn:
+      - >-
+        Kvifor stig temperaturen raskare med djupna i granitt enn i mange andre bergartar?
+      - >-
+        Holet i Fyllingsdalen var kaldare enn venta. Korleis kan istida og grunnvatnet forklare det?
+      - >-
+        Kvifor kan Island lage straum av jordvarme, men ikkje Bergen?
+      - >-
+        Ein brønn i Bergen og ein i Oslo er like djupe, men gir ulik varme. Kva kan forklare det?
+    byggjer_paa: [halveringstid, lag-i-jorda]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: energibronn-varmepumpe
+    type: forklaring
+    nivaa: 1
+    namn: Energibrønn og varmepumpe
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ein energibrønn er eit borehol i fjell, vanlegvis 100–300 m djupt, med ei slange med frostfri væske som tek opp varme
+      frå berget. Varmen er mest lagra solvarme. Varmestraumen frå djupet er berre eit lite tilskot, og under 10–20 m
+      merkar ein ikkje årstidene. Difor er bergvarme eit betre ord enn jordvarme. Ei varmepumpe hevar temperaturen, som eit
+      kjøleskap snudd på hovudet. Kuldemedium går gjennom fordampar, kompressor, kondensator og strupeventil. I eit godt
+      anlegg kjem om lag 70 % av varmen frå grunnen og 30 % frå straumen. Brønnane blir meldte inn til GRANADA, den
+      nasjonale brønndatabasen til NGU, så ein veit kvar dei er.
+    tekst_elev: >-
+      Ein energibrønn hentar varme frå berget, men varmen er mest lagra sol. Varmepumpa hevar temperaturen med straum.
+      Brønnane står i NGU sin database GRANADA.
+    doeme: >-
+      Sola sender om lag $1500$ kWh per $\mathrm{m^2}$ i året, og varmestraumen frå djupet er i snitt om lag $0{,}6$ kWh i Sverige. I Bergen ligg
+      det $1661$ energibrønnar i databasen, i snitt $200$ m djupe. Akershus universitetssjukehus har $228$ brønnar.
+    misoppfatning: >-
+      At energibrønnen hentar varme frå jordas glødande indre. Varmen er mest solvarme lagra i berget, og pumpa treng straum.
+    djupn:
+      - >-
+        Kvifor må ein lage sprekker i berget for konstruert jordvarme, og kva er risikoen?
+      - >-
+        Kva har teknikken i konstruert jordvarme til felles med olje- og gassutvinning?
+    byggjer_paa: [geotermisk-gradient]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: energibronn-marin-grense
+    type: forklaring
+    nivaa: 1
+    namn: Energibrønn under marin grense
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Boringa grip inn i berggrunnen og grunnvatnet. Går ein brønn gjennom marin leire og sprekkesoner i fjellet under,
+      kan grunnvatnet renne ut gjennom brønnen. Trykket i leira fell, leira blir pressa saman, og bakken søkk. Marin
+      leire finst berre under marin grense, men under marin grense tyder at det kan vere leire, ikkje at det er det. I
+      Noreg ligg 73 % av energibrønnane under marin grense, i Bergen 47 %, og der er det meste bart fjell eller tynn
+      morene. Andre skadar er boreslam i vassdrag, lekkasje av frostvæske og at tette brønnar stel varme frå kvarandre.
+    tekst_elev: >-
+      Under marin grense kan det liggje marin leire. Renn grunnvatn ut gjennom ein brønn, søkk bakken, og hus kan sprekke.
+      I Sandefjord måtte eit hus rivast.
+    doeme: >-
+      I Sandefjord gjekk ein $200$ m djup brønn gjennom marin leire og sprekkesoner. Bakken seig, og eit nabohus måtte rivast.
+      I desember 2023 slo Høgsterett fast at både brønneigaren og borefirmaet hadde ansvaret.
+    misoppfatning: >-
+      At alt under marin grense er leire. Det tyder at det kan vere leire, og i Bergen er det meste bart fjell eller tynn morene.
+    byggjer_paa: [energibronn-varmepumpe, marin-grense, marin-leire-kvikkleire]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  # --- kap. 21: kjernekraft ---
+
+  - id: uran-thorium
+    type: forklaring
+    nivaa: 1
+    namn: Uran og thorium i berget
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km09]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Uran løyser seg i vatn som har oksygen og fell ut som uraninitt når vatnet møter noko som tek oksygenet, til dømes
+      plantemateriale, svovelkis eller olje. Uran kan difor vandre med grunnvatnet og hope seg opp. Thorium er nesten ikkje
+      løyseleg og blir verande i mineral som monazitt, og blir samla i magmatiske bergartar og tungmineralsand. Rullfront:
+      regnvatn med oksygen løyser uran i sandstein, og uranet fell ut der oksygenet er brukt opp. Grensa flyttar seg sakte og
+      får boga form. Diskordansførekomstar, som i Athabasca-bassenget, er langt rikare. Ein leitar med gammaspektrometer frå
+      lufta, og så må ein bore. Uran blir henta i dagbrot, underjordsgruve eller med in situ-utlekking, der væske blir pumpa
+      gjennom sandsteinen. Noreg har ingen kjende uranførekomstar som det løner seg å bryte, og thoriumet i Fensfeltet er ein
+      ressurs, ikkje malm.
+    tekst_elev: >-
+      Uran løyser seg i oksygenrikt vatn og fell ut der oksygenet er brukt opp, i ein rullfront. Thorium løyser seg ikkje og
+      blir liggjande. Ein leitar med gammastråling, og uranet blir ofte pumpa opp med væske.
+    doeme: >-
+      Kasakhstan produserte $39\,\%$ av uranet i 2025, mest frå rullfrontar med in situ-utlekking, som stod for $59\,\%$ av
+      uranet. Canada henta $20\,\%$, frå rike diskordansførekomstar under jorda, nokre med rundt $20\,\%$ uran.
+    misoppfatning: >-
+      At uran og thorium oppfører seg likt fordi begge er radioaktive. Uran flyttar seg med grunnvatnet, medan thorium blir
+      liggjande der det krystalliserte.
+    djupn:
+      - >-
+        Kvifor kunne naturen lage eit kjernekraftverk i Oklo for to milliardar år sidan, men ikkje i dag?
+      - >-
+        Kvifor finst det ikkje rullfrontar før lufta fekk oksygen?
+      - >-
+        Eit helikopter måler mykje thorium, men lite uran, over eit område. Kva slags bergart kan det vere?
+      - >-
+        Kvifor blir Kasakhstan og Canada store på uran på kvar sin måte?
+    byggjer_paa: [malmdanning, diskordans, mineralkartlegging]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: djupt-lager
+    type: omgrep
+    nivaa: 1
+    namn: Djupt lager og fleirbarriereprinsippet
+    sfaerar: [geosfaeren, hydrosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Brukt brensel må haldast borte frå menneske og natur i om lag 100 000 år, så ein kan ikkje lite på at nokon passar på.
+      Det som kan føre radioaktive stoff opp, er grunnvatnet. Fleirbarriereprinsippet betyr at fleire barrierar utfyller
+      kvarandre. Brenselet er keramiske pellets. Kapselen er kopar med 5 cm tjukke veggar. Bentonitt er ein leire som sveller
+      og blir tett når han blir våt. Fjellet held grunnvatnet stilt og oksygenfritt. Fjellet må vere stabilt over lang tid,
+      ha få opne sprekker og ha oksygenfritt vatn. Det som gjer eit fjell godt for eit lager, gjer det dårleg for ein
+      brønn.
+    tekst_elev: >-
+      Eit djupt lager har fleire barrierar: brenselet, ein koparkapsel, bentonitt og fjellet. Fjellet må vere stabilt, ha få
+      sprekker og oksygenfritt grunnvatn.
+    doeme: >-
+      Onkalo i Finland ligg i $1{,}9$ milliardar år gammal gneis, og Forsmark i Sverige blir om lag $500$ m djupt. Fjellet ved
+      Forsmark har mykje biotitt og svovelkis som tek opp oksygen. Finske geologar har kartlagt kvar sprekk i tunnelane.
+    misoppfatning: >-
+      At avfallet ligg trygt berre fordi fjellet er tett. Tryggleiken kjem av fleire barrierar saman, og fjellet må i tillegg
+      vere stabilt og ha oksygenfritt vatn.
+    djupn:
+      - >-
+        Kva gjer ei istid med eit lager 430 m nede?
+      - >-
+        Bør Noreg leggje sitt eige brukte brensel i fjellet, eller sende det til eit anna land? Kva kan geologien svare på, og kva kan han ikkje svare på?
+    byggjer_paa: [uran-thorium, halveringstid, istid-og-mellomistid]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  # --- nivå 2: «Vil du djupare?» ---
+
+  - id: petroleum-klimausemje
+    type: forklaring
+    nivaa: 2
+    namn: Hjelper det klimaet om Noreg produserer mindre?
+    sfaerar: [atmosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, modellering]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Forskarane er usamde. Rystad Energy rekna for Olje- og energidepartementet ut at mindre norsk produksjon har liten
+      klimaeffekt, fordi andre land vil produsere meir og auka norsk gass kan erstatte kol, men dei skriv sjølv at uvissa er
+      stor. Forskarar i SSB kom til at kutta bør skje ved at ein produserer mindre olje, fordi det gir minst lekkasje av
+      utslepp til andre land. Svaret avheng av kva modellane går ut frå om korleis andre land og marknaden reagerer. Klimapanelet
+      skriv at fossil infrastruktur som finst og er planlagd, gir meir utslepp enn 1,5 °C-banen tillett.
+    tekst_elev: >-
+      Rystad og SSB-forskarane kjem til ulike svar. Det kjem av at modellane går ut frå ulike reaksjonar frå andre land og
+      marknaden.
+    doeme: >-
+      Klimapanelet skriv at olje fell med om lag $60\,\%$ og gass med om lag $45\,\%$ fram til 2050 i baner under 1,5 °C. Både
+      tilhengjarar og motstandarar av ny leiting viser til IEA.
+    misoppfatning: >-
+      At det finst eitt fasitsvar. Svaret avheng av modellføresetnadene, og kjeldene seier det sjølve.
+    byggjer_paa: [utslepp-olje-gass]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: co2-lager-erfaring
+    type: forklaring
+    nivaa: 2
+    namn: Tretti år med $\mathrm{CO_2}$ under Nordsjøen
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, modellering]
+    verbnivaa: vurdere
+    tekst_laerar: >-
+      Sleipner tok til i 1996, og selskapet har teke seismikk av lageret mange gonger sidan 1994. Bileta viser at
+      $\mathrm{CO_2}$ ikkje ligg som éi boble. Han har stige og lagt seg i opptil ni lag under tynne slamsteinslag i sanden, og
+      har vandra opp gjennom minst éin skorstein. Modellar må ha med slamsteinslaga og skorsteinane for å stemme med bileta.
+      Overvakinga viser at $\mathrm{CO_2}$ oppfører seg om lag som venta og blir under takbergarten. På Snøhvit steig trykket
+      raskare enn venta, og i 2011 bytte dei til ein grunnare formasjon så takbergarten ikkje skulle sprekke. Modellane
+      stemmer ikkje alltid, så eit lager må overvakast heile tida.
+    tekst_elev: >-
+      Seismikk viser at $\mathrm{CO_2}$ i Sleipner ligg i ni lag, ikkje i éi boble. På Snøhvit steig trykket for fort, så dei
+      bytte formasjon.
+    doeme: >-
+      Fram til 2020 vart det lagra om lag $18{,}5$ millionar tonn i Utsira. Snøhvit tok til i 2008 og bytte formasjon i 2011.
+    misoppfatning: >-
+      At eit lager er trygt fordi modellen seier det. Snøhvit viste at modellane ikkje alltid stemmer.
+    byggjer_paa: [co2-lagring]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []
+
+  - id: djup-jordvarme
+    type: forklaring
+    nivaa: 2
+    namn: Djup jordvarme og konstruert jordvarme
+    sfaerar: [geosfaeren]
+    km: [km09]
+    kjerneelement: [mennesket, jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      På Island ligg magmaen nær overflata, og kraftverk lagar straum og fjernvarme. Jordvarme dekkjer meir enn 60 % av
+      primærenergien der, men under 1 % av energibehovet i verda, fordi det dei fleste stader er for kaldt nær overflata. Norsk
+      berggrunn er for kald til å lage straum, men djupe brønnar kan gi varme. I konstruert jordvarme (EGS) lagar ein sprekker i
+      varmt, tett berg ved å pumpe ned vatn under høgt trykk. Kaldt vatn går ned i éin brønn, gjennom sprekkene og opp varmt
+      i ein annan. Teknikken kjem frå oljeindustrien. Å pumpe vatn ned i djupt berg kan få gamle forkastingar til å gli og gi
+      utløyste jordskjelv.
+    tekst_elev: >-
+      Island kan lage straum av jordvarme fordi magma ligg nær overflata. Norsk berg er for kaldt, men djupe brønnar kan gi
+      varme. Konstruert jordvarme lagar sprekker i varmt, tett berg, og kan utløyse jordskjelv.
+    doeme: >-
+      Ein brønn på $2000$ m ved Rennesøy skule i Stavanger skal gi $32$–$36$ °C i botnen. Fervo i Utah byrja å levere straum i
+      september 2026. I Pohang i Sør-Korea kom eit jordskjelv med magnitude $5{,}4$ i 2017, utløyst av eit forsøkskraftverk.
+    misoppfatning: >-
+      At jordvarme betyr vulkansk varme overalt. Dei fleste stader er berget for kaldt og for tett, og då må ein lage sprekkene sjølv.
+    byggjer_paa: [energibronn-varmepumpe, geotermisk-gradient]
+    brukar: []
+    doeme_paa: []
+    forvekslast_med: []
+    representerast_som: []

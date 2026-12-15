@@ -153,6 +153,18 @@
               "type": "string"
             }
           },
+          "djupn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sfaerar": {
+            "type": "array",
+            "items": {
+              "enum": ["geosfaeren", "kryosfaeren", "hydrosfaeren", "atmosfaeren", "biosfaeren"]
+            }
+          },
           "forkunnskap": {
             "type": "object",
             "additionalProperties": {
@@ -252,6 +264,50 @@
           },
           "namn": {
             "type": "string"
+          }
+        }
+      }
+    },
+    "nivaa2": {
+      "enum": [
+        "detalj",
+        "ekstra"
+      ]
+    },
+    "temagrupper": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "namn",
+          "farge",
+          "klyngjer"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "namn": {
+            "type": "string"
+          },
+          "farge": {
+            "enum": [
+              "havbla",
+              "tare",
+              "lyng",
+              "molte",
+              "tyttebaer",
+              "petrol",
+              "blabaer"
+            ]
+          },
+          "klyngjer": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

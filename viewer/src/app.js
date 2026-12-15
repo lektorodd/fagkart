@@ -25,6 +25,7 @@
   // Positions of the map, computed by build.mjs (layout.mjs). null when the map has no nodes to draw.
   // A layout carries the one without the forkunnskap tema as `utanForkunnskap` (null when the map has no forkunnskap), and the wide one
   // carries the pair packed for a tall stage as `smal` (a phone held upright): pickLayouts() takes the pair that fits the screen.
+  const ORDDELING = (() => { try { return JSON.parse($('fagkart-orddeling').textContent); } catch (e) { return null; } })(); // build.mjs: soft hyphens for the station names
   const LAYOUT_RAW = (() => { try { return JSON.parse($('fagkart-layout').textContent); } catch (e) { return null; } })();
   const PORTRAIT = window.matchMedia('(max-aspect-ratio: 19/20)');
   let LAYOUT_FULL = LAYOUT_RAW, LAYOUT_NOFK = null;
@@ -97,6 +98,9 @@
   const hasKart = !!(LAYOUT_RAW && LAYOUT_RAW.nodes && LAYOUT_RAW.areas && Object.keys(LAYOUT_RAW.nodes).length);
   const hasFk = nodes.some(isFk);
   // "Berre kjernen": the map has level 2 nodes (nivaa, and not every node is level 1); the switch shows only then. A flat map is all level 1.
+  // nivaa2: ekstra (meta.yaml): level 2 is extra material, not "detail": the nodes, the list, the line map and the card say so. Other maps: nothing changes.
+  const EKSTRA = data.nivaa2 === 'ekstra';
+  const isEk = (n) => EKSTRA && !isKm(n) && n.nivaa !== 1;
   const hasL2 = (data.oversiktskantar || []).length > 0 && nodes.some((n) => !isKm(n) && n.nivaa !== 1);
   // The choice is remembered per map; ?kjerne=1 | 0 in the URL wins over it.
   const KJ_KEY = `fagkart.${KODE}.kjerne`;
@@ -234,8 +238,8 @@
   const OVER_KEY = 'fagkart.oversikt';
   function loadOver() {
     if (HOST) return 'kart';
-    try { const q = (new URLSearchParams(location.search).get('oversikt') || '').trim().toLowerCase(); if (q === 'kart' || q === 'linjer') return q; } catch (e) { /* no URL access */ }
-    try { if (localStorage.getItem(OVER_KEY) === 'kart') return 'kart'; } catch (e) { /* storage blocked: default */ }
+    try { const q = (new URLSearchParams(location.search).get('oversikt') || '').trim().toLowerCase(); if (q === 'kart' || q === 'linjer' || q === 'sfaerar') return q; } catch (e) { /* no URL access */ }
+    try { const v = localStorage.getItem(OVER_KEY); if (v === 'kart' || v === 'sfaerar') return v; } catch (e) { /* storage blocked: default */ }
     return 'linjer';
   }
   function saveOver(v) { try { localStorage.setItem(OVER_KEY, v); } catch (e) { /* storage blocked: the choice lasts for this visit */ } }
@@ -254,11 +258,12 @@
     alt: loadShowAll(), // true: all nodes at every zoom; the level (buttons, hint) still follows the zoom
     showFk: loadShowFk(), // false: the forkunnskap nodes, all their edges and their tema are left out everywhere
     kjerne: loadKjerne(), // "Berre kjernen": the level 2 nodes and their edges are left out everywhere (setKjerne); the tema view takes layout.temaKjerne
-    oversikt: loadOver(), // linjer | kart: the overview while no tema is open (setOversikt)
+    oversikt: loadOver(), // linjer | kart | sfaerar (only a map whose nodes have sfaerar): the overview while no tema is open (setOversikt)
     les: false, // "Les stort": the card of the chosen node over the whole window (setLes); never stored
     rom: null, // the room the page is open in ({ id, namn, kart, kategoriar?, merknad? } from the service), or null: set by start(), read by the layer kommentarar
     sel: null,
-    km: null,
+    km: null, // the chosen competence goal: the goal view (Mål) while the overview is Linjer, the goal bar (#malBar) everywhere
+    kmInfo: false, // the card of the chosen goal is open beside the map ("Om målet" in the goal bar)
     q: '',
   };
 
@@ -280,7 +285,33 @@
   // "Berre kjernen" hides every node that is not level 1 in the same way.
   const visNode = (n) => (state.showFk || !isFk(n)) && (!state.kjerne || n.nivaa === 1 || isKm(n));
   const activeClusters = () => (state.showFk ? CLUSTERS : CLUSTERS.filter((c) => c !== 'forkunnskap'));
-  const metaPairs = () => [...metaCount].filter(([key]) => state.showFk || !key.split('|').includes('forkunnskap'));
+  // The arrows between the tema boxes in the overview, "A|B" -> count: the outline of the map, from all the ties, so it is the same
+  // with "Berre kjernen" and "Alt" (fewer ties would mean more arrows, since the indirect ones are left out; the boxes count the
+  // ekstra). Only the direct ties are drawn: no arrows from Forkunnskapar (the box says what it is), of a two-way pair the stronger
+  // way only, and A -> C is left out when A reaches C through another tema. The tema view and the cards still have every tie.
+  function metaPairs() {
+    const count = new Map();
+    for (const k of kantar) {
+      if (k.type !== 'byggjer_paa' || k.implisitt) continue;
+      const a = byId.get(k.fra), b = byId.get(k.til);
+      if (!a || !b || isKm(a) || isKm(b)) continue;
+      const ga = groupOf(a), gb = groupOf(b);
+      if (ga === gb || ga === 'forkunnskap' || gb === 'forkunnskap') continue;
+      count.set(ga + '|' + gb, (count.get(ga + '|' + gb) || 0) + 1);
+    }
+    for (const [key, n] of [...count]) {
+      const [a, b] = key.split('|'), back = count.get(b + '|' + a) || 0;
+      if (back > n) count.delete(key);
+    }
+    const next = new Map();
+    for (const key of count.keys()) { const [a, b] = key.split('|'); if (!next.has(a)) next.set(a, []); next.get(a).push(b); }
+    const reaches = (from, to, skip) => {
+      const seen = new Set(), todo = (next.get(from) || []).filter((x) => x !== skip);
+      while (todo.length) { const x = todo.pop(); if (x === to) return true; if (seen.has(x)) continue; seen.add(x); todo.push(...(next.get(x) || [])); }
+      return false;
+    };
+    return [...count].filter(([key]) => { const [a, b] = key.split('|'); return !reaches(a, b, b); });
+  }
 
   // ---------- Tiny DOM helper ----------
   function h(tag, props, ...kids) {
@@ -383,7 +414,7 @@
     const css = getComputedStyle(document.documentElement);
     const t = (k) => css.getPropertyValue(k).trim();
     return {
-      ink: t('--lo-ink'), inkStrong: t('--lo-ink-strong'), surface: t('--lo-surface'), white: t('--lo-white'), cream: t('--lo-cream'),
+      ink: t('--lo-ink'), inkStrong: t('--lo-ink-strong'), surface: t('--lo-surface'), white: t('--lo-white'), cream: t('--lo-cream'), subtle: t('--lo-subtle'),
       muted: t('--lo-muted'), borderStrong: t('--lo-border-strong'), red: t('--lo-red'), warn: t('--lo-warn'),
       mint: t('--lo-mint'), mintDeep: t('--lo-mint-deep'), blue: t('--lo-blue'), blueDark: t('--lo-blue-dark'), green: t('--lo-green'), violet: t('--lo-violet'),
       tavle: t('--lo-tavle'), accent: t('--lo-accent'), blabaer: t('--lo-blabaer'),
@@ -397,10 +428,14 @@
   }
   // The colour of a tema: the Lektorodd palette, picked by the id alone (temaSlot in tema.js), so it is the same on the tema box,
   // the area and the poster, in every map and on every visit. Forkunnskap is always the quiet grey.
+  // With temagrupper in the map, the group decides the colour and the place in the group the tone (groupTone in tema.js).
   function temaColor(cid, c) {
     c = c || tokens();
     if (cid === 'forkunnskap') return c.muted;
-    return [c.blue, c.green, c.violet, c.warn, c.red, c.accent, c.blabaer, ...c.lys][temaSlot(cid)]; // Fjord: havblå, tare, lyng, molte, tyttebær, petrol, blåbær, then the same seven in a light tone
+    const full = [c.blue, c.green, c.violet, c.warn, c.red, c.accent, c.blabaer]; // Fjord: havblå, tare, lyng, molte, tyttebær, petrol, blåbær
+    const g = groupTone(data.temagrupper, cid);
+    if (g) { const k = FJORD.indexOf(g.farge); return g.w >= 1 ? full[k] : g.w <= 0 ? c.lys[k] : mix(full[k], c.lys[k], g.w); }
+    return [...full, ...c.lys][temaSlot(cid)]; // then the same seven in a light tone
   }
 
   const SANS = '"Inter", system-ui, sans-serif';
@@ -482,6 +517,8 @@
       ...Object.keys(typeCol).map((t) => ({ selector: `node[?kart][lvl=2][type="${t}"]`, style: mark(t, 12) })),
       { selector: 'node[?kart][lvl=2]', style: { 'font-weight': 500, 'border-style': 'solid', shape: 'round-rectangle', color: c.ink, 'background-color': c.surface, 'border-color': mix(c.ink, c.surface, 0.2) } },
       { selector: 'node[?kart][lvl=2][?fk]', style: { 'background-color': c.cream, 'border-style': 'dashed' } },
+      // nivaa2: ekstra: thin, quiet nodes (cream paper, thin solid border, muted name) with "ekstra" under the name; the dashed border stays with the nodes of other temaa
+      { selector: 'node[?kart][?ek]', style: { 'text-margin-y': 'data(tmy)', color: c.muted, 'background-color': c.subtle, 'border-width': 1, 'border-style': 'solid', 'border-color': mix(c.muted, c.surface, 0.6) } },
       // the tema: a box far out that opens into its area, in one colour all the way
       { selector: 'node[kind="carea"][bgop]', style: {
         shape: 'round-rectangle', 'corner-radius': 'data(cr)', width: 'data(cw)', height: 'data(ch)', padding: 0, events: 'no',
@@ -509,6 +546,8 @@
       ...Object.keys(typeCol).map((t) => ({ selector: `node[?tv][kind="node"][lvl=2][type="${t}"]`, style: mark(t, 13, c.surface) })),
       { selector: 'node[?tv][kind="node"][lvl=2]', style: { 'font-weight': 500, 'border-width': 1.3, 'background-color': c.surface, 'border-color': mix(c.ink, c.surface, 0.2), color: c.ink } },
       { selector: 'node[?tv][kind="node"][lvl=2][?fk]', style: { 'background-color': c.cream } },
+      { selector: 'node[?tv][?ek]', style: { 'text-margin-y': 'data(tmy)', color: c.muted, 'background-color': c.subtle, 'border-width': 1, 'border-style': 'solid', 'border-color': mix(c.muted, c.surface, 0.6) } },
+      { selector: 'node.ghost[role="ek"]', style: { 'font-family': SANS, 'font-size': 'data(cfs)', 'font-weight': 500, 'font-style': 'italic', color: c.muted, 'min-zoomed-font-size': 3 } },
       { selector: 'node[kind="tframe"]', style: {
         shape: 'round-rectangle', 'corner-radius': 40, width: 'data(w)', height: 'data(h)', padding: 0, events: 'no',
         'background-color': (e) => mix(areaCol(e.data('cid')), c.surface, e.data('cid') === 'forkunnskap' ? 0.05 : 0.07), 'background-opacity': strek ? 0 : 1, 'border-width': 1.6, 'border-color': (e) => areaLine(e.data('cid'), 0), 'border-style': 'solid',
@@ -664,7 +703,8 @@
       if (!n || !visNode(n)) continue;
       els.push({ group: 'nodes', data: {
         id, kind: 'node', kart: true, lvl: p.l, label: p.lines.join('\n'), type: n.type, fk: isFk(n), grp: groupOf(n), km: n.km || [],
-        w0: p.w, h0: p.h, w: p.w, h: p.h, cw: p.w, ch: p.h, cr: 9, bw: 1.6, fs: p.l === 1 ? 14 : 12, lop: 1, op: 1, opd: 0.45, opf: 0.12 }, position: { x: p.x, y: p.y } });
+        w0: p.w, h0: p.h, w: p.w, h: p.h, cw: p.w, ch: p.h, cr: 9, bw: 1.6, fs: p.l === 1 ? 14 : 12, lop: 1, op: 1, opd: 0.45, opf: 0.12, ek: EKSTRA && p.l === 2, tmy: EKSTRA && p.l === 2 ? -6 : 0 }, position: { x: p.x, y: p.y } });
+      if (EKSTRA && p.l === 2) els.push(ghost(id, 'ek', 'ekstra', p.w, 11, 0, p.lines.length * 7.5 + 0.5, { kart: true, cfs: 9, nh: p.lines.length * 15, op: 1, opd: 0.45, opf: 0.12 }));
     }
     // The arrows of the map (src/kartkantar.js): the overview arrows of level 1, drawn from the prerequisite to what builds on it (in a
     // flat map all the arrows), and all the real arrows between the nodes; the ones an overview arrow already shows only keep that arrow
@@ -698,7 +738,9 @@
       const cw = Math.min(a.w - 28, (nar ? 128 : 230) * sp), pad = Math.min(11 * sp, cw * 0.07), gap = 5 * sp, room = a.h - 16, tw = cw - pad * 2;
       const name = klyngeLabel(cid), mfs = (nar ? 12 : 13) * sp, kfs = (nar ? 10.5 : 11.5) * sp;
       // the name, and under it one line: how many omgrep and metodar (forkunnskap: what it is). The km codes are in «Mål» and the card.
-      const metaLine = isF ? 'det faget føreset' : summaryText(list);
+      // the count follows "Berre kjernen"; with "Alt" a map with ekstra stoff says how much of it there is ("10 omgrep og metodar, 2 ekstra")
+      const shown = list.filter(visNode), extra = EKSTRA && !state.kjerne ? shown.filter((n) => n.nivaa !== 1 && (n.type === 'omgrep' || n.type === 'prosedyre')).length : 0;
+      const metaLine = isF ? 'det faget føreset' : summaryText(EKSTRA ? shown.filter((n) => n.nivaa === 1) : shown) + (extra ? `, ${extra} ekstra` : '');
       // what the box holds, from the most to the least; the first that fits the area wins (a small area on a narrow screen holds the name only)
       const ladder = [{ meta: 1 }, { meta: 0 }];
       let res = null;
@@ -878,8 +920,13 @@
           n.toggleClass('zoff', nodeIn * f < 0.02);
         } else {
           const sc = lerp(0.55, 1, s2);
-          n.data({ cw: w0 * sc, ch: h0 * sc, cr: 8, bw: 1.1, lop: smooth(s2, 0.5, 1) * f, op: s2 * f, opd: s2 * 0.45 * f, opf: s2 * 0.12 * f });
+          n.data({ cw: w0 * sc, ch: h0 * sc, cr: 8, bw: 1, lop: smooth(s2, 0.5, 1) * f, op: s2 * f, opd: s2 * 0.45 * f, opf: s2 * 0.12 * f });
           n.toggleClass('zoff', s2 * f < 0.02);
+          if (n.data('ek')) { // "ekstra" under the name follows the size of the node
+            n.data('tmy', -6 * sc);
+            const g = cy.getElementById(`g:${n.id()}:ek`);
+            if (g.nonempty()) { g.data({ cfs: 9 * sc, w: w0 * sc, h: 11 * sc, dx: 0, dy: (g.data('nh') / 2 + 0.5) * sc }); g.position({ x: n.position('x'), y: n.position('y') + g.data('dy') }); }
+          }
         }
       });
       // while the map glides, the ends of an edge can lie on top of each other: Cytoscape cannot draw that, so the edge waits
@@ -921,7 +968,7 @@
       const p = cy.getElementById(g.data('of'));
       if (p.empty()) return;
       const area = !!g.data('area');
-      const op = area ? p.data('top') : p.data('op') * smooth(KART.s1, 0.7, 1);
+      const op = area ? p.data('top') : g.data('role') === 'ek' ? p.data('lop') : p.data('op') * smooth(KART.s1, 0.7, 1);
       g.data({ op, opd: op * 0.45, opf: op * 0.12 });
       g.toggleClass('zoff', op < 0.02 || p.hasClass('zoff'));
     });
@@ -984,7 +1031,7 @@
   function checkLost() {
     const btn = $('homeBtn');
     if (!cy || !btn) return;
-    if (linjerOn()) { btn.hidden = true; return; } // the line map is in front: nothing is lost
+    if (linjerOn() || sfaerOn()) { btn.hidden = true; return; } // the line map or the spheres are in front: nothing is lost
     const b = state.tema ? (temaLayout(state.tema) || {}).bounds : LAYOUT && LAYOUT.bounds;
     if (!b) { btn.hidden = true; return; }
     const e = cy.extent();
@@ -1042,7 +1089,8 @@
       has.add(id);
       els.push({ group: 'nodes', classes: grey ? 'grey' : '', data: {
         id, kind: 'node', tv: true, grey, lvl: p.l, label: p.lines.join('\n'), type: n.type, fk: isFk(n), grp: groupOf(n), km: n.km || [],
-        w0: p.w, h0: p.h, w: p.w, h: p.h, fs: grey ? 12 : p.l === 1 ? 16 : 14, tmy: grey ? -(p.capH + 3) / 2 : 0 }, position: { x: p.x, y: p.y } });
+        w0: p.w, h0: p.h, w: p.w, h: p.h, fs: grey ? 12 : p.l === 1 ? 16 : 14, tmy: grey ? -(p.capH + 3) / 2 : EKSTRA && p.l === 2 ? -7 : 0, ek: EKSTRA && !grey && p.l === 2 }, position: { x: p.x, y: p.y } });
+      if (EKSTRA && !grey && p.l === 2) els.push(ghost(id, 'ek', 'ekstra', p.w, 12, 0, p.lines.length * 8.5 + 1, { tv: true, cfs: narrow() ? 12 : 10 }));
       if (grey) els.push(ghost(id, 'cap', p.cap.join('\n'), p.w, p.capH, 0, (p.nameH + 3) / 2, { tv: true, cfs: narrow() ? 12 : 10 })); // 12 on a phone: 12 px at its lowest zoom
     }
     // the arrows (src/kartkantar.js, the same list the build routed): between the nodes of the tema, and byggjer_paa to and from the grey ones
@@ -1165,7 +1213,7 @@
     finishTween();
     if (anim) {
       TV.fading = !state.tema; // on the surface until the swap
-      if (!state.tema && !linjerOn()) { const a = LAYOUT.areas[cid]; cy.resize(); glide(Z.k, { x: a.x, y: a.y }, 230); await sleep(120); }
+      if (!state.tema && !linjerOn() && !sfaerOn()) { const a = LAYOUT.areas[cid]; cy.resize(); glide(Z.k, { x: a.x, y: a.y }, 230); await sleep(120); }
       if (my !== TV.token) return;
       await fadeStage(0, 110, my);
       if (my !== TV.token) return;
@@ -1184,6 +1232,7 @@
     if (anim) { await fadeStage(1, 130, my); if (my !== TV.token) return; }
     if (opts.then) { opts.then(); return; }
     if (linjerOn()) { revealStation(cid); return; } // back on the line map, at the line of the tema
+    if (sfaerOn()) { syncSurface(); renderSfaerar(); return; }
     const level = opts.level || 'tema';
     if (level !== 'tema') goLevel(level); else if (anim) goTema(); else fitKart();
   }
@@ -1317,7 +1366,11 @@
       if (state.tema) { state.oversikt = 'linjer'; saveOver('linjer'); leaveTema(); } else setOversikt('linjer');
       return;
     }
-    if (state.oversikt === 'linjer' && LINJER && !HOST) { state.oversikt = 'kart'; saveOver('kart'); syncSurface(); if (!state.tema) { cy.resize(); refreshAnchors(); fitKart(); update(); } }
+    if (level === 'sfaerar') { // the earth spheres (Geofag 1): from a tema back to the spheres
+      if (state.tema) { state.oversikt = 'sfaerar'; saveOver('sfaerar'); leaveTema(); } else setOversikt('sfaerar');
+      return;
+    }
+    if (state.oversikt !== 'kart' && (LINJER || SFAERAR) && !HOST) { state.oversikt = 'kart'; saveOver('kart'); syncSurface(); if (!state.tema) { cy.resize(); refreshAnchors(); fitKart(); update(); } }
     if (state.tema) { leaveTema({ level }); return; } // the buttons are the way back from a tema to the surface
     if (TV.fading) { TV.token++; TV.fading = false; resetStage(); } // a tema that is about to open is let go: you asked for a level of the surface
     finishTween();
@@ -1583,7 +1636,7 @@
     panel.replaceChildren();
     // Element.append() would write a missing part (null) as the text "null"
     const add = (...kids) => panel.append(...kids.filter((k) => k != null && k !== false));
-    const open = !!(state.sel || state.km);
+    const open = !!(state.sel || (state.km && state.kmInfo)); // the goal itself is in the goal bar; its card opens from "Om målet"
     if (state.les && !state.sel) { state.les = false; delete $('app').dataset.les; overlayChanged(); } // "Les stort" is for the card of a node
     const les = !!state.les;
     panel.classList.toggle('open', open);
@@ -1598,7 +1651,7 @@
       add(
         h('h2', null, 'Detaljar'),
         h('p', { class: 'empty' }, 'Vel eit omgrep eller ein metode i kartet for å sjå forklaring, døme og kva han heng saman med. Du kan òg søkje på namn.'),
-        h('p', { class: 'empty' }, 'Vel eit kompetansemål i lista for å sjå kva omgrep og metodar som tener det.'),
+        HOST ? h('p', { class: 'empty' }, 'Vel eit kompetansemål i lista for å sjå kva omgrep og metodar som tener det.') : kmNodes.length ? h('p', { class: 'empty' }, 'Trykk på «Mål» for å bla i kompetansemåla: kartet viser det som høyrer til eitt mål om gongen.') : null,
       );
       return;
     }
@@ -1635,14 +1688,17 @@
       add(h('div', { class: 'lesbar' }, h('button', { type: 'button', class: 'btn lesback', 'data-les-ut': '', onclick: () => setLes(false), title: 'Esc' }, '‹ Tilbake til kartet'), h('span', { class: 'grow' }), fs));
     }
     const lesBtn = !les ? h('button', { type: 'button', class: 'btn small lesbtn', 'data-les': '', onclick: () => setLes(true), title: 'Kortet over heile vindauget, med større tekst' }, 'Les stort') : null;
-    const kmNames = (n.km || []).map((id) => byId.get(id)).filter(Boolean).map((k) => k.namn);
-    const meta = [kmNames.join(' '), n.verbnivaa ? `nivå: ${(VERB_LABEL[n.verbnivaa] || n.verbnivaa).toLowerCase()}` : null].filter(Boolean).join(', ');
+    // the codes of the goals: each one goes to the goal view of that goal (the text of the goal is its tooltip)
+    const kmCodes = (n.km || []).map((id) => byId.get(id)).filter(Boolean).map((k) => h('button', { type: 'button', class: 'kmcode', title: `${k.namn}: ${k.tekst || ''}`.trim(), 'aria-label': `Vis ${k.namn}`, onclick: () => enterGoal(k.id) }, k.namn));
+    const verb = n.verbnivaa ? `nivå: ${(VERB_LABEL[n.verbnivaa] || n.verbnivaa).toLowerCase()}` : null;
+    const meta = kmCodes.length || verb ? [...kmCodes, verb ? h('span', null, (kmCodes.length ? ', ' : '') + verb) : null] : null;
     add(
       h('div', { class: 'head' },
-        h('div', { class: 'grow pills' }, h('span', { class: 'pill' }, dotFor(n.type), TYPE_LABEL[n.type] || n.type), homeBtn, isFk(n) ? h('span', { class: 'pill' }, 'Forkunnskap') : null),
+        h('div', { class: 'grow pills' }, h('span', { class: 'pill' }, dotFor(n.type), TYPE_LABEL[n.type] || n.type), homeBtn, isFk(n) ? h('span', { class: 'pill' }, 'Forkunnskap') : null, nivaMark(n)),
         lesBtn, les ? null : closeBtn),
       h('h2', null, rich(n.namn)),
-      meta && !state.elev ? h('p', { class: 'cardmeta mono' }, meta) : null, // the codes of the goals and the level are for the teacher
+      // the codes of the goals and the level are for the teacher; the spheres of the node (the home sphere filled, the interplay as rings) are for everyone
+      h('div', { class: 'cardrow' }, meta && !state.elev ? h('p', { class: 'cardmeta mono' }, ...meta) : null, sfMarks(n)),
     );
     add(...LAYERS.cards(mode(), 'top', n, api));
     if (!state.elev) add(placeBox(n));
@@ -1659,8 +1715,10 @@
       if (ex) add(h('section', { class: 'cardsec' }, h('h3', null, 'Døme'), ex));
       add(placeBox(n, { student: !les }));
       const mis = bare(n.misoppfatning, 'misoppfatning');
+      const dj = djupnBlock(n);
       if (les) { // the room for it: "Pass på" and the curriculum open, nothing folded but the other ties
         if (mis) add(h('section', { class: 'passpaa' }, h('span', { class: 'pp-ico', 'aria-hidden': 'true' }, '!'), h('div', null, h('h3', null, 'Pass på'), mis)));
+        if (dj) add(h('section', { class: 'cardsec' }, h('h3', null, 'Samanhengar'), dj));
         if (kmList || kjerne) add(h('section', { class: 'cardsec' }, h('h3', null, 'Læreplanen'), kmList, kjerne));
         const kf = koplingarFold(n);
         if (kf) add(h('div', { class: 'folds' }, kf));
@@ -1668,7 +1726,7 @@
       const pp = mis && !les ? fold('misoppfatning', [h('span', { class: 'pp-ico', 'aria-hidden': 'true' }, '!'), 'Pass på'], mis) : null;
       if (pp) pp.classList.add('fold-pp');
       const basis = relIn('byggjer_paa', n.id);
-      const folds = les ? [] : [pp, fold('opnar', 'Opnar for', basis.length ? h('div', { class: 'pchips' }, basis.map((id) => placeChip(id))) : null, basis.length),
+      const folds = les ? [] : [pp, fold('djupn', 'Samanhengar', dj), fold('opnar', 'Opnar for', basis.length ? h('div', { class: 'pchips' }, basis.map((id) => placeChip(id))) : null, basis.length),
         fold('km', 'Læreplanen', [kmList, kjerne].filter(Boolean)), koplingarFold(n)].filter(Boolean);
       if (folds.length) add(h('div', { class: 'folds' }, folds));
     } else {
@@ -1680,6 +1738,14 @@
     if (!state.elev && !HOST) add(copyLinkButton());
     const foot = LAYERS.cards(mode(), 'foot', n, api);
     if (foot.length) add(h('div', { class: 'cardfoot' }, foot));
+  }
+
+  // nivaa2: ekstra: the mark of the card, "Kjerne" (level 1) or "Ekstra" (level 2), for the student and the teacher; nothing in other maps
+  const nivaMark = (n) => (EKSTRA && !isKm(n) ? h('span', { class: 'pill pill-niva ' + (n.nivaa === 1 ? 'kjerne' : 'ekstra') }, n.nivaa === 1 ? 'Kjerne' : 'Ekstra') : null);
+  // "Samanhengar": the questions of `djupn` (vivapart 2: connections and unknown situations) as a numbered list; nothing when the field is missing or empty
+  function djupnBlock(n) {
+    const qs = hiddenForStudent(n, 'djupn') ? [] : (n.djupn || []).filter((q) => typeof q === 'string' && q.trim());
+    return qs.length ? h('ol', { class: 'djupn' }, qs.map((q) => h('li', null, rich(q)))) : null;
   }
 
   // A button for another node in the card: chooses that node. In the student view with "Kva kan eg?" on, it carries the mark of the student (✓ ~ ○).
@@ -1745,6 +1811,7 @@
       ['forklaring', 'Forklaring', forklaring()],
       ['doeme', 'Døme', n.doeme && !hiddenForStudent(n, 'doeme') ? h('div', { class: 'callout' }, h('span', { class: 't' }, 'Døme', tag('doeme')), bare(n.doeme, 'doeme')) : null],
       ['misoppfatning', 'Misoppfatning', n.misoppfatning && !hiddenForStudent(n, 'misoppfatning') ? h('div', { class: 'callout warn' }, h('span', { class: 't' }, 'Vanleg misoppfatning', tag('misoppfatning')), bare(n.misoppfatning, 'misoppfatning')) : null],
+      ['djupn', 'Samanhengar', (() => { const dj = djupnBlock(n); return dj ? [h('div', { class: 'callout' }, h('span', { class: 't' }, 'Samanhengar', tag('djupn')), dj)] : null; })()],
       ['laereplan', 'Læreplan', kmList || kjerne || n.verbnivaa ? [
         kmList ? [h('h3', null, 'Kompetansemål'), kmList] : null,
         kjerne ? [h('h3', null, 'Kjerneelement'), kjerne] : null,
@@ -1780,7 +1847,7 @@
     for (const k of kmNodes) {
       const b = h('button', { class: 'kmitem', type: 'button', 'aria-pressed': 'false', 'data-km': k.id },
         h('span', { class: 'kmid' }, k.namn), rich(k.tekst), h('span', { class: 'kmcount' }));
-      b.addEventListener('click', () => selectKm(k.id, true));
+      b.addEventListener('click', () => { if (state.km === k.id) { leaveGoal(); return; } closeMore(); enterGoal(k.id); });
       list.append(h('li', null, b));
     }
     if (!kmNodes.length) list.append(h('li', { class: 'note' }, 'Ingen kompetansemål i dette kartet.'));
@@ -1790,7 +1857,7 @@
     const order = new Map(CLUSTERS.map((c, i) => [c, i]));
     const items = nodes.filter((n) => !isKm(n)).sort((a, b) => (order.get(groupOf(a)) ?? 99) - (order.get(groupOf(b)) ?? 99) || lab(a.namn).localeCompare(lab(b.namn), 'nn'));
     for (const n of items) {
-      const b = h('button', { type: 'button', 'data-id': n.id }, dotFor(n.type), rich(n.namn), hasTema ? h('span', { class: 'rescl' }, klyngeLabel(groupOf(n))) : null);
+      const b = h('button', { type: 'button', 'data-id': n.id }, dotFor(n.type), rich(n.namn), isEk(n) ? h('span', { class: 'ek-word' }, 'ekstra') : null, hasTema ? h('span', { class: 'rescl' }, klyngeLabel(groupOf(n))) : null);
       b.addEventListener('click', () => { if (!docked()) closeMore(); select(n.id, { center: true }); });
       all.append(h('li', { 'data-q': norm(lab(n.namn)) + ' ' + norm(n.namn) + ' ' + norm(klyngeLabel(groupOf(n))) }, b));
     }
@@ -1882,6 +1949,8 @@
     });
     $('swFk').checked = state.showFk;
     $('swImpl').checked = state.showImplicit;
+    if (state.alt || state.showImplicit || state.showKoplingar) $('vFold').open = true; // a rare switch that is on is never folded away
+    $('vFold').hidden = ![...$('vFold').querySelectorAll('label.switch')].some((l) => !l.hidden);
     renderLegend();
     // the status of a layer stands by the summary of its own section; a layer without a section (forkunnskap: its choice is in "Vising")
     // has its status by "Vising"
@@ -1891,7 +1960,6 @@
       if (own) own.textContent = value || '';
       else if (value && value !== 'alle') viewStatus.push(value);
     }
-    if (state.kjerne) viewStatus.unshift('berre kjernen');
     $('stView').textContent = viewStatus.join(', ');
     $('stKm').textContent = `${kmNodes.length} mål`;
     document.querySelectorAll('#modeSeg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === mode())));
@@ -1904,7 +1972,7 @@
     renderAll();
     // a dot on "Fleire val" while a filter is on, and on the cog while "Vising" is not the plain one (the marks of a layer do not count)
     $('moreDot').hidden = !$('stFilter').textContent.replace('ingen', '');
-    $('setDot').hidden = !($('stView').textContent || state.showImplicit || state.showKoplingar || state.alt || state.kjerne || (hasFk && !state.showFk));
+    $('setDot').hidden = !($('stView').textContent || state.showImplicit || state.showKoplingar || state.alt || (hasFk && !state.showFk));
     // the button of a layer shows while the layer is available in this mode
     document.querySelectorAll('#layerBtns [data-layer-btn]').forEach((b) => { b.hidden = !on.has(b.dataset.layerBtn); });
     renderRail();
@@ -1918,17 +1986,25 @@
   function computeLinjer() {
     if (HOST || !LAYOUT || !hasTema) { LINJER = null; return; }
     const l1 = (id) => LAYOUT.nodes[id] && LAYOUT.nodes[id].l === 1;
-    const lines = activeClusters().map((cid) => ({ cid, ids: clusterNodes.get(cid).filter((n) => visNode(n) && l1(n.id)).map((n) => n.id) })).filter((l) => l.ids.length);
-    if (lines.length < 2) { LINJER = null; return; }
+    // the goal view: every node that serves the goal is a station (level 2 too), and the forkunnskap line holds what they build on directly
+    const goal = goalLines() ? state.km : null;
+    const serves = (n) => (n.km || []).includes(goal);
+    const fkNeed = goal ? new Set(kantar.filter((k) => k.type === 'byggjer_paa' && !k.implisitt && serves(byId.get(k.fra) || {})).map((k) => k.til)) : null;
+    const onLine = (n) => (goal ? LAYOUT.nodes[n.id] && (serves(n) || (isFk(n) && fkNeed.has(n.id))) : l1(n.id));
+    const lines = activeClusters().map((cid) => ({ cid, ids: clusterNodes.get(cid).filter((n) => visNode(n) && onLine(n)).map((n) => n.id) })).filter((l) => l.ids.length);
+    if (lines.length < (goal ? 1 : 2)) { LINJER = goal ? { map: [], deep: new Map(), stations: new Set(), goal, key: '' } : null; return; }
     const before = new Map();
     const map = lineMap(lines, (id) => { if (!before.has(id)) before.set(id, new Set(reach(GRAPH, [id]))); return before.get(id); }, LN_PRE, (id) => groupOf(byId.get(id)));
-    const deep = new Map(lines.map(({ cid }) => [cid, clusterNodes.get(cid).filter((n) => visNode(n) && LAYOUT.nodes[n.id] && !l1(n.id)).length]));
-    LINJER = { map, deep, stations: new Set(map.flatMap((l) => l.stations.map((st) => st.id))), key: '' };
+    const deep = new Map(lines.map(({ cid }) => [cid, goal ? 0 : clusterNodes.get(cid).filter((n) => visNode(n) && LAYOUT.nodes[n.id] && !l1(n.id)).length]));
+    LINJER = { map, deep, goal, stations: new Set(map.flatMap((l) => l.stations.map((st) => st.id))), key: '' };
   }
+  // the goal view is on: a goal is chosen while the overview is Linjer and no tema is open (not linjerOn(): that reads LINJER, made from this)
+  const goalLines = () => !HOST && !!state.km && state.oversikt === 'linjer' && !state.tema;
   const isStation = (id) => !!(LINJER && LINJER.stations.has(id));
   function buildLinjer() {
     const root = $('linjer');
     root.replaceChildren();
+    root.classList.toggle('ln-goal', !!(LINJER && LINJER.goal));
     if (!LINJER) return;
     const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('class', 'ln-links');
@@ -1941,35 +2017,42 @@
       name.addEventListener('click', () => openTema(cid));
       const stations = h('ol', { class: 'ln-stations' }, line.stations.map((st) => {
         const n = byId.get(st.id);
-        const b = h('button', { type: 'button', class: 'ln-st', 'data-id': st.id, 'aria-pressed': 'false' },
+        const ek = LINJER.goal && LAYOUT.nodes[st.id] && LAYOUT.nodes[st.id].l !== 1;
+        const b = h('button', { type: 'button', class: 'ln-st' + (ek ? ' ln-ek' : ''), 'data-id': st.id, 'aria-pressed': 'false' },
           h('span', { class: 'ln-deps', 'aria-hidden': 'true' }, st.deps.map((g) => h('span', { class: 'ln-dep', style: `--dc:${temaColor(g)}`, title: `Byggjer på ${klyngeLabel(g)}` }))),
           h('span', { class: 'ln-dot', 'aria-hidden': 'true' }, h('span', { class: 'ln-sym' })),
-          h('span', { class: 'ln-label' }, rich(n.namn)),
+          h('span', { class: 'ln-label' }, rich(applyHyphens(n.namn, ORDDELING)), ek && EKSTRA ? h('span', { class: 'ln-ekw' }, ' ekstra') : null),
           h('span', { class: 'ln-badge', hidden: true }),
           st.deps.length ? h('span', { class: 'sr' }, `, byggjer på ${st.deps.map(klyngeLabel).join(' og ')}`) : null);
         b.addEventListener('click', () => { if (state.sel === st.id) clearFocus(); else select(st.id, { center: false }); });
         return h('li', null, b);
       }));
       const end = h('div', { class: 'ln-end' },
-        more ? h('button', { type: 'button', class: 'ln-more', 'aria-label': `${more} til i ${klyngeLabel(cid)}: opne temaet`, title: 'Meir i djupna: opne temaet' }, `+${more}`) : null,
-        cid === 'forkunnskap' ? h('span', { class: 'ln-km' }, 'det faget føreset') : kms.length ? h('span', { class: 'ln-km mono' }, kms.join(' ')) : null);
+        more ? h('button', { type: 'button', class: 'ln-more', 'aria-label': EKSTRA ? `${more} ekstra i ${klyngeLabel(cid)}: opne temaet` : `${more} til i ${klyngeLabel(cid)}: opne temaet`, title: EKSTRA ? `${more} ekstra i djupna: opne temaet` : 'Meir i djupna: opne temaet' }, `+${more}`, EKSTRA ? h('span', { class: 'ln-more-ek', 'aria-hidden': 'true' }, ' ekstra') : null) : null,
+        LINJER.goal ? (cid === 'forkunnskap' ? h('span', { class: 'ln-km' }, 'målet byggjer på') : null)
+          : cid === 'forkunnskap' ? h('span', { class: 'ln-km' }, 'det faget føreset') : kms.length ? h('span', { class: 'ln-km mono' }, kms.join(' ')) : null);
       const mb = end.querySelector('.ln-more');
       if (mb) mb.addEventListener('click', () => openTema(cid));
       const col = temaColor(cid);
       list.append(h('li', { class: 'ln-line' + (cid === 'forkunnskap' ? ' ln-fk' : ''), 'data-cid': cid, style: `--lc:${col};--lb:${mix(col, tokens().surface, 0.3)}` }, name, stations, end));
     }
-    root.style.setProperty('--nmax', String(Math.max(...LINJER.map.map((l) => l.stations.length))));
+    root.style.setProperty('--nmax', String(Math.max(1, ...LINJER.map.map((l) => l.stations.length))));
+    if (LINJER.goal) { // the goal view: no legend of the overview, and a word when the goal has nothing in the map yet
+      root.append(svg, LINJER.map.length ? list : h('p', { class: 'empty ln-empty' }, 'Ingen omgrep eller metodar i kartet er knytte til dette målet enno.'));
+      if (!root.dataset.lnWired) { root.dataset.lnWired = '1'; root.addEventListener('scroll', scheduleLinks, { passive: true, capture: true }); if (window.ResizeObserver) new ResizeObserver(scheduleLinks).observe(root); }
+      return;
+    }
     const deepAny = [...LINJER.deep.values()].some(Boolean), fkLine = LINJER.map.some((l) => l.cid === 'forkunnskap');
     root.append(svg, list,
       h('p', { class: 'ln-legend' }, h('span', { class: 'ln-legdot', 'aria-hidden': 'true' }), 'Prikk over ein stasjon: han byggjer på eit anna tema, i fargen til det temaet.',
-        deepAny ? [' ', h('span', { class: 'mono' }, '+N'), ': meir i djupna, i temaet.'] : null, fkLine ? ' Stipla line: forkunnskap.' : null));
+        deepAny ? [' ', h('span', { class: 'mono' }, '+N'), EKSTRA ? ': ekstrastoff, i temaet.' : ': meir i djupna, i temaet.'] : null, fkLine ? ' Stipla line: forkunnskap.' : null));
     if (!root.dataset.lnWired) { root.dataset.lnWired = '1'; root.addEventListener('scroll', scheduleLinks, { passive: true, capture: true }); if (window.ResizeObserver) new ResizeObserver(scheduleLinks).observe(root); }
   }
   const TONE_OF = { new: 'new', rep: 'ok', ok: 'ok', part: 'part', hole: 'hole' };
   function renderLinjer(specs) {
     syncSurface();
     if (!LINJER) return;
-    const key = [state.showFk, mode(), state.tekst].join('|');
+    const key = [state.showFk, state.kjerne, mode(), state.tekst, goalLines() ? state.km : ''].join('|');
     if (key !== LINJER.key) { computeLinjer(); if (!LINJER) { $('linjer').replaceChildren(); return; } LINJER.key = key; buildLinjer(); }
     if (!linjerOn()) return;
     const sel = state.sel && isStation(state.sel) ? state.sel : null;
@@ -1982,7 +2065,7 @@
       if (id === sel) cls.push('ln-sel');
       else if (nb && nb.pre.includes(id)) cls.push('ln-pre');
       else if (nb && nb.post.includes(id)) cls.push('ln-post');
-      const hit = state.km ? (n.km || []).includes(state.km) : q ? nameHit(n, q) : null;
+      const hit = LINJER.goal ? null : state.km ? (n.km || []).includes(state.km) : q ? nameHit(n, q) : null;
       if (hit) cls.push('ln-hit');
       if ((sel && !s.keep && id !== sel && !nb.pre.includes(id) && !nb.post.includes(id)) || hit === false) cls.push('ln-dim');
       b.className = cls.join(' ');
@@ -2020,33 +2103,58 @@
     if (!sel || narrow()) return;
     const ns = 'http://www.w3.org/2000/svg', r0 = root.getBoundingClientRect();
     svg.setAttribute('width', root.scrollWidth); svg.setAttribute('height', root.scrollHeight);
+    // a station: the centre of its dot, the radius of the dot with its ring, and the foot of the station (under the name)
     const at = (id) => {
-      const d = root.querySelector(`.ln-st[data-id="${CSS.escape(id)}"] .ln-dot`);
+      const st = root.querySelector(`.ln-st[data-id="${CSS.escape(id)}"]`), d = st && st.querySelector('.ln-dot');
       if (!d) return null;
-      const r = d.getBoundingClientRect(), row = d.closest('.ln-stations').getBoundingClientRect();
+      const r = d.getBoundingClientRect(), row = d.closest('.ln-stations').getBoundingClientRect(), f = st.getBoundingClientRect();
       if (r.right < row.left || r.left > row.right) return null; // scrolled out of its line: no line to it
-      return { x: r.left + r.width / 2 - r0.left + root.scrollLeft, y: r.top + r.height / 2 - r0.top + root.scrollTop };
+      const ring = parseFloat(getComputedStyle(d).boxShadow.match(/(\d+(?:\.\d+)?)px(?![^(]*\))\s*$/)?.[1] || 0);
+      return { id, x: r.left + r.width / 2 - r0.left + root.scrollLeft, y: r.top + r.height / 2 - r0.top + root.scrollTop, r: r.width / 2 + Math.max(ring, 3) + 2, w: f.width, foot: f.bottom - r0.top + root.scrollTop + 2 };
     };
     const colOf = (id) => temaColor(groupOf(byId.get(id)));
     const nb = lineNeighbours(LINJER.map, sel, LN_PRE), b = at(sel);
     if (!b) return;
-    const curve = (a, c, col, cls) => {
+    // Every link ends at the edge of a station, never in the middle of the dot or through a name. At the chosen station: a link to a line
+    // higher up arrives at the top of the ring, in the middle; a link along the same line leaves the ring on the side of the other station
+    // (left or right, the nearest lowest); a link to a line further down leaves the ring sideways, towards the other station, and bends down
+    // past the name. Several on one side are spread a little. At the other station: the top of the ring, or under its name when it lies higher up.
+    const links = [...nb.pre.map((id) => ({ o: at(id), pre: true })), ...nb.post.map((id) => ({ o: at(id), pre: false }))].filter((l) => l.o);
+    const sameLine = (o) => Math.abs(o.y - b.y) < 4;
+    const groupOf2 = (o) => (o.y > b.y + 4 ? 'foot' : sameLine(o) ? (o.x < b.x ? 'left' : 'right') : 'top');
+    const ringAt = (s, a) => ({ x: s.x + s.r * Math.sin(a), y: s.y - s.r * Math.cos(a), dx: Math.sin(a), dy: -Math.cos(a) }); // dx, dy: straight out from the centre
+    // sideways out of the ring towards x (to the right when it is straight below), a little lower for each further link (i)
+    const sideAt = (s, x, i = 0) => { const sg = x < s.x - 12 ? -1 : 1; return { ...ringAt(s, sg * (Math.PI / 2 + i * 0.3)), h: Math.max(40, s.w) }; };
+    const footAt = (s) => ({ x: s.x, y: s.foot, dx: 0, dy: 1 }); // under the name of the other station, when the chosen one lies below it
+    for (const g of ['top', 'left', 'right', 'foot']) {
+      const here = links.filter((l) => groupOf2(l.o) === g);
+      if (g === 'top' || g === 'foot') {
+        here.sort((p, q) => p.o.x - q.o.x || p.o.y - q.o.y).forEach((l, i) => { const k = i - (here.length - 1) / 2; l.at = g === 'top' ? ringAt(b, k * 0.4) : sideAt(b, l.o.x, i); });
+      } else {
+        // the nearest station on the line gets the lowest point on that side, the ones further away come in higher up
+        here.sort((p, q) => Math.abs(p.o.x - b.x) - Math.abs(q.o.x - b.x)).forEach((l, i) => { l.at = ringAt(b, (g === 'left' ? -1 : 1) * Math.max(0.45, 0.9 - i * 0.25)); });
+      }
+    }
+    const ends = (l) => {
+      const o = l.o, po = o.y < b.y - 4 ? footAt(o) : ringAt(o, 0);
+      return l.pre ? [po, l.at] : [l.at, po]; // from the prerequisite to the one that builds on it
+    };
+    for (const l of links) {
+      const [a, c] = ends(l), col = l.pre ? colOf(l.o.id) : colOf(sel);
       const p = document.createElementNS(ns, 'path');
-      // the same line: an arc over the stations; another line: an S between the two rows
-      const d = Math.abs(a.y - c.y) < 4 ? `M${a.x} ${a.y - 10} C${a.x} ${a.y - 46}, ${c.x} ${c.y - 46}, ${c.x} ${c.y - 10}`
-        : `M${a.x} ${a.y} C${a.x} ${(a.y + c.y) / 2}, ${c.x} ${(a.y + c.y) / 2}, ${c.x} ${c.y}`;
-      p.setAttribute('d', d);
-      p.setAttribute('class', cls);
+      // leave and arrive straight out from the centre of the station (a ray of the ring, or down from under the name); the same line gives an arc
+      const same = Math.abs(a.y - c.y) < 4 && a.dy < 0 && c.dy < 0;
+      const h = same ? Math.max(36, Math.abs(c.x - a.x) * 0.3) : Math.max(24, Math.abs(c.y - a.y) / 2);
+      const cp = (q) => `${q.x + q.dx * (q.h || h)} ${q.y + q.dy * (q.h || h)}`;
+      p.setAttribute('d', `M${a.x} ${a.y} C${cp(a)}, ${cp(c)}, ${c.x} ${c.y}`);
+      p.setAttribute('class', l.pre ? 'ln-l-pre' : 'ln-l-post');
       p.style.stroke = col;
       svg.append(p);
       const end = document.createElementNS(ns, 'circle');
-      const e = Math.abs(a.y - c.y) < 4 ? { x: c.x, y: c.y - 10 } : c;
-      end.setAttribute('cx', e.x); end.setAttribute('cy', e.y); end.setAttribute('r', 4.5);
+      end.setAttribute('cx', c.x); end.setAttribute('cy', c.y); end.setAttribute('r', 4);
       end.style.fill = col;
       svg.append(end);
-    };
-    for (const id of nb.pre) { const a = at(id); if (a) curve(a, b, colOf(id), 'ln-l-pre'); }
-    for (const id of nb.post) { const c = at(id); if (c) curve(b, c, colOf(sel), 'ln-l-post'); }
+    }
   }
   // bring a station (or the line of a tema) into view
   function revealStation(id) {
@@ -2056,18 +2164,183 @@
     });
   }
 
+  // ---------- Sfærar: the map ordered by the earth spheres (only a map whose nodes have `sfaerar`, Geofag 1) ----------
+  // Left (above on a phone) the earth system as a diagram: the five spheres as circles, sized by their nodes, and a band between two
+  // spheres for the nodes that belong to both, as thick as they are many; in the middle the nodes of three spheres or more. Right (below)
+  // the nodes of what you chose, by tema, each with the dots of all its spheres. A node without spheres goes across them (methods, tools).
+  const SF = [['geosfaeren', 'Geosfæren'], ['kryosfaeren', 'Kryosfæren'], ['hydrosfaeren', 'Hydrosfæren'], ['atmosfaeren', 'Atmosfæren'], ['biosfaeren', 'Biosfæren']];
+  const SF_NAMN = new Map(SF);
+  const SFAERAR = !HOST && nodes.some((n) => (n.sfaerar || []).length);
+  const sfaerOn = () => SFAERAR && state.oversikt === 'sfaerar' && !state.tema;
+  const sfOf = (n) => (n.sfaerar || []).filter((k) => SF_NAMN.has(k)); // the home sphere first, then the spheres the node explains an interplay with
+  const sfLink = (n, a, b) => { const s = sfOf(n); return (s[0] === a && s.includes(b)) || (s[0] === b && s.includes(a)); }; // on the arc between a and b: at home in one of them, in interplay with the other
+  let sfVal = { kind: 'fleire' }; // what the list shows: { kind: 'sf', a } | { kind: 'par', a, b } | { kind: 'fleire' } | { kind: 'tvers' }
+  // the spheres of a node in its card: one letter in a circle each, the home sphere filled, the spheres it interplays with as rings
+  function sfMarks(n) {
+    const s = SFAERAR ? sfOf(n) : [];
+    if (!s.length) return null;
+    const c = tokens();
+    const text = `Høyrer heime i ${SF_NAMN.get(s[0]).toLowerCase()}` + (s.length > 1 ? `, i samspel med ${s.slice(1).map((k) => SF_NAMN.get(k).toLowerCase()).join(', ')}` : '');
+    // each letter is placed by its ink (measured on a canvas in the font of the page), so it sits in the exact middle of its circle
+    const fam = getComputedStyle(document.body).fontFamily, ctx = sfMarks.ctx || (sfMarks.ctx = document.createElement('canvas').getContext('2d'));
+    ctx.font = `700 12px ${fam}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const capH = ctx.measureText('H').actualBoundingBoxAscent;
+    const ns = 'http://www.w3.org/2000/svg';
+    const E = (tag, attrs, ...kids) => { const el = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.append(...kids); return el; };
+    return h('span', { class: 'sf-marks', role: 'img', 'aria-label': text, title: text }, ...s.map((k, i) => {
+      const col = sfColor(k, c), ch = SF_NAMN.get(k)[0], m = ctx.measureText(ch);
+      const x = 11 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, y = 11 + capH / 2; // sideways by the ink of the letter, in height by the capital height (round letters overshoot it evenly)
+      return E('svg', { class: i ? 'sf-mark' : 'sf-mark home', viewBox: '0 0 22 22', width: 22, height: 22, 'aria-hidden': 'true' },
+        E('circle', { cx: 11, cy: 11, r: 10.25, fill: i ? 'none' : col, stroke: col, 'stroke-width': 1.5 }),
+        E('text', { x: x.toFixed(2), y: y.toFixed(2), fill: i ? col : c.cream, style: `font: 700 12px ${fam}` }, ch));
+    }));
+  }
+  function sfColor(k, c) { c = c || tokens(); return { atmosfaeren: c.warn, kryosfaeren: c.violet, hydrosfaeren: c.blue, geosfaeren: c.red, biosfaeren: c.green }[k]; }
+  const sfNodes = () => nodes.filter((n) => !isKm(n) && visNode(n) && (state.showFk || !isFk(n)));
+  function sfMatch(n, v) {
+    const s = sfOf(n);
+    if (v.kind === 'sf') return s.includes(v.a);
+    if (v.kind === 'par') return sfLink(n, v.a, v.b);
+    if (v.kind === 'fleire') return s.length >= 3;
+    return s.length === 0;
+  }
+  const sfTitle = (v) => (v.kind === 'sf' ? SF_NAMN.get(v.a) : v.kind === 'par' ? `${SF_NAMN.get(v.a)} og ${SF_NAMN.get(v.b).toLowerCase()}` : v.kind === 'fleire' ? 'Tre sfærar eller fleire' : 'På tvers av sfærane');
+  const sfSame = (a, b) => a.kind === b.kind && a.a === b.a && a.b === b.b;
+  function sfChoose(v) { sfVal = v; renderSfaerar(); const n = sfNodes().filter((x) => sfMatch(x, v)).length; say(`${sfTitle(v)}: ${n}`); }
+  function renderSfaerar() {
+    const root = $('sfaerar');
+    if (!root || !sfaerOn()) return;
+    const c = tokens(), list = sfNodes();
+    const count = new Map(SF.map(([k]) => [k, list.filter((n) => sfOf(n)[0] === k).length])); // every node is counted once, in its home sphere
+    const max = Math.max(1, ...count.values());
+    const ns = 'http://www.w3.org/2000/svg';
+    const S = (tag, attrs, ...kids) => { const el = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v); el.append(...kids); return el; };
+    // the spheres in a row (in the order of the curriculum text), the bands between them as curved arcs over the row: an arc diagram.
+    // On a narrow column the row stands upright and the arcs go out to the right. u runs along the row, v away from it (arcs at v < 0).
+    // a phone: the same row, drawn small, so the names are short and the text is drawn larger to come out readable
+    const figW = root.clientWidth <= 760 ? root.clientWidth : root.clientWidth * 0.535; // the diagram column (style.css: 1.15fr of 2.15fr, all of it on a phone)
+    const upright = false, compact = figW > 0 && figW < 600;
+    const SHORT = { geosfaeren: 'Geo', kryosfaeren: 'Kryo', hydrosfaeren: 'Hydro', atmosfaeren: 'Atmo', biosfaeren: 'Bio' };
+    const rad = (k) => (compact ? 40 : 52) + 38 * Math.sqrt(count.get(k) / max); // never smaller than the name inside
+    const GAP = upright ? 18 : 30;
+    let u0 = 0;
+    const along = new Map(SF.map(([k]) => { const u = u0 + rad(k); u0 += 2 * rad(k) + GAP; return [k, u]; }));
+    const at = (u, v) => (upright ? { x: -v, y: u } : { x: u, y: v });
+    const pos = new Map(SF.map(([k]) => [k, at(along.get(k), 0)]));
+    const sel = state.sel && byId.get(state.sel) ? sfOf(byId.get(state.sel)) : null; // the spheres of the chosen node are ringed
+    // the view box hugs the circles (4 px of air), so the diagram sits flush in its column at any size
+    const svg = S('svg', { class: compact ? 'sf-diagram compact' : 'sf-diagram', role: 'group', 'aria-label': 'Jordsystemet: dei fem sfærane med omgrepa og metodane som høyrer heime i kvar, og samspelet mellom sfærane' });
+    const pairs = [];
+    for (let i = 0; i < SF.length; i++) for (let j = i + 1; j < SF.length; j++) {
+      const a = SF[i][0], b = SF[j][0], both = list.filter((x) => sfLink(x, a, b));
+      const two = both.filter((x) => sfOf(x).length === 2).length;
+      if (both.length) pairs.push({ a, b, n: both.length, two }); // n: all the nodes of both; two: the ones of only these two
+    }
+    const pmax = Math.max(1, ...pairs.map((p) => p.n));
+    const btn = (v, label, el) => {
+      el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button'); el.setAttribute('aria-label', label);
+      el.setAttribute('aria-pressed', String(sfSame(v, sfVal)));
+      el.classList.add('sf-btn');
+      if (sfSame(v, sfVal)) el.classList.add('on');
+      el.addEventListener('click', () => sfChoose(v));
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sfChoose(v); } });
+      return el;
+    };
+    const bands = S('g', { class: 'sf-bands' }), pills = S('g', { class: 'sf-pills' });
+    // where each arc leaves its circle: straight out from the centre, the longest arcs nearest the top, the short ones more to the side
+    const idx = new Map(SF.map(([k], i) => [k, i]));
+    const ends = new Map(); // "k|other" -> angle (radians from the +u axis, -π/2 = straight away from the row)
+    for (const [k] of SF) {
+      const mine = pairs.filter((p) => p.a === k || p.b === k).map((p) => ({ o: p.a === k ? p.b : p.a })).map((q) => ({ ...q, d: idx.get(q.o) - idx.get(k) }));
+      const right = mine.filter((q) => q.d > 0).sort((x, y) => y.d - x.d), left = mine.filter((q) => q.d < 0).sort((x, y) => x.d - y.d);
+      right.forEach((q, i) => ends.set(k + '|' + q.o, -Math.PI / 2 + 0.2 + i * 0.27));
+      left.forEach((q, i) => ends.set(k + '|' + q.o, -Math.PI / 2 - 0.2 - i * 0.27));
+    }
+    const ext = [];
+    for (const p of pairs) {
+      const span = Math.abs(idx.get(p.b) - idx.get(p.a));
+      const ta = ends.get(p.a + '|' + p.b), tb = ends.get(p.b + '|' + p.a), ra = rad(p.a), rb = rad(p.b);
+      const ua = along.get(p.a), ub = along.get(p.b);
+      const a0 = { u: ua + ra * Math.cos(ta), v: ra * Math.sin(ta) }, b0 = { u: ub + rb * Math.cos(tb), v: rb * Math.sin(tb) };
+      const hgt = compact ? 24 + span * 74 : 20 + span * 58; // how far the arc reaches out: one step further for every sphere it passes over
+      const a1 = { u: a0.u + hgt * Math.cos(ta), v: a0.v + hgt * Math.sin(ta) }, b1 = { u: b0.u + hgt * Math.cos(tb), v: b0.v + hgt * Math.sin(tb) };
+      const P = (q) => { const r = at(q.u, q.v); return `${r.x.toFixed(1)} ${r.y.toFixed(1)}`; };
+      const d = `M${P(a0)} C${P(a1)}, ${P(b1)}, ${P(b0)}`;
+      const on = sfSame({ kind: 'par', a: p.a, b: p.b }, sfVal);
+      const w = 2 + 12 * (p.n / pmax);
+      const g = S('g', { class: 'sf-band' + (sel && sfLink(byId.get(state.sel), p.a, p.b) ? ' mine' : '') },
+        S('path', { d, class: 'sf-hit', fill: 'none' }),
+        S('path', { d, class: 'sf-line', fill: 'none', 'stroke-width': w.toFixed(1), stroke: on ? mix(c.accent, c.cream, 0.45) : mix(c.ink, c.cream, 0.2) }),
+        // the core of the arc: the share of the nodes that belong to only these two spheres, darker, in the middle of the band
+        p.two ? S('path', { d, class: 'sf-core', fill: 'none', 'stroke-width': Math.max(1.5, (w * p.two) / p.n).toFixed(1), stroke: on ? c.accent : mix(c.ink, c.cream, 0.55) }) : '');
+      bands.append(btn({ kind: 'par', a: p.a, b: p.b }, `Samspel mellom ${SF_NAMN.get(p.a).toLowerCase()} og ${SF_NAMN.get(p.b).toLowerCase()}: ${p.n}`, g));
+      // the count at the middle of the arc (the cubic at t = 1/2)
+      // the count: every node of both spheres (the dark core of the arc shows how many of them belong to only these two)
+      const m = at((a0.u + 3 * a1.u + 3 * b1.u + b0.u) / 8, (a0.v + 3 * a1.v + 3 * b1.v + b0.v) / 8), t = String(p.n), ph = compact ? 40 : 22, pw = (compact ? 22 : 14) + t.length * (compact ? 13.6 : 8.4);
+      ext.push([m.x - pw / 2 - 4, m.y - ph / 2 - 4, m.x + pw / 2 + 4, m.y + ph / 2 + 4]);
+      const pg = S('g', { class: 'sf-pill' + (on ? ' on' : ''), transform: `translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})` },
+        S('rect', { x: (-pw / 2).toFixed(1), y: -ph / 2, width: pw.toFixed(1), height: ph, rx: ph / 2 }),
+        S('text', { x: 0, y: 0, 'dominant-baseline': 'central', 'text-anchor': 'middle' }, t));
+      pills.append(btn({ kind: 'par', a: p.a, b: p.b }, `Samspel mellom ${SF_NAMN.get(p.a).toLowerCase()} og ${SF_NAMN.get(p.b).toLowerCase()}: ${p.n}`, pg));
+    }
+    svg.append(bands);
+    for (const [k, namn] of SF) {
+      const p = pos.get(k), r = rad(k), col = sfColor(k, c), on = sfSame({ kind: 'sf', a: k }, sfVal);
+      const g = S('g', { class: 'sf-sphere' + (sel && sel.includes(k) ? ' mine' : ''), transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` },
+        S('circle', { r: r.toFixed(1), fill: mix(col, c.cream, on ? 0.3 : 0.14), stroke: col, 'stroke-width': on ? 3 : 2 }),
+        S('text', { class: 'sf-name', x: 0, y: compact ? -14 : -8, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, compact ? SHORT[k] : namn),
+        S('text', { class: 'sf-count', x: 0, y: compact ? 20 : 13, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, String(count.get(k))));
+      if (sel && sel.includes(k)) g.prepend(S('circle', { r: (r + 7).toFixed(1), class: 'sf-ring', stroke: c.accent }));
+      svg.append(btn({ kind: 'sf', a: k }, `${namn}: ${count.get(k)}`, g));
+    }
+    svg.append(pills);
+    for (const [k, q] of pos) ext.push([q.x - rad(k) - 8, q.y - rad(k) - 8, q.x + rad(k) + 8, q.y + rad(k) + 8]);
+    const vx = Math.min(...ext.map((e) => e[0])), vy = Math.min(...ext.map((e) => e[1])), vw = Math.max(...ext.map((e) => e[2])) - vx, vh = Math.max(...ext.map((e) => e[3])) - vy;
+    svg.setAttribute('viewBox', `${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`); // the view box hugs the circles and the counts
+    // the nodes of three spheres or more, and the ones across the spheres: two buttons under the diagram
+    const nf = list.filter((n) => sfOf(n).length >= 3).length;
+    const fleire = nf ? h('button', { type: 'button', class: 'sf-tvers' + (sfSame({ kind: 'fleire' }, sfVal) ? ' on' : '') + (sel && sel.length >= 3 ? ' mine' : ''), 'aria-pressed': String(sfSame({ kind: 'fleire' }, sfVal)), onclick: () => sfChoose({ kind: 'fleire' }) }, h('span', null, `Tre sfærar eller fleire: ${nf}`), h('span', { class: 'sf-tvers-s' }, 'der fleire sfærar verkar saman')) : null;
+    const nt = list.filter((n) => !sfOf(n).length).length;
+    const tvers = nt ? h('button', { type: 'button', class: 'sf-tvers' + (sfSame({ kind: 'tvers' }, sfVal) ? ' on' : ''), 'aria-pressed': String(sfSame({ kind: 'tvers' }, sfVal)), onclick: () => sfChoose({ kind: 'tvers' }) }, h('span', null, `På tvers av sfærane: ${nt}`), h('span', { class: 'sf-tvers-s' }, 'metodar, verktøy og omgrep om heile systemet')) : null;
+    // the list: the nodes of the choice, by tema in the order of the map, each with the dots of its spheres
+    const chosen = list.filter((n) => sfMatch(n, sfVal));
+    const chip = (n) => h('button', { type: 'button', class: 'sf-chip' + (n.id === state.sel ? ' on' : '') + (isEk(n) ? ' ek' : ''), 'aria-pressed': String(n.id === state.sel), onclick: () => select(n.id) },
+      h('span', { class: 'sf-chip-n' }, rich(n.namn)),
+      h('span', { class: 'sf-dots', 'aria-label': sfOf(n).map((k) => SF_NAMN.get(k)).join(', ') || 'på tvers' }, ...sfOf(n).map((k, i) => h('span', { class: i ? 'sf-dot' : 'sf-dot home', style: `background:${sfColor(k, c)}`, title: SF_NAMN.get(k) }))));
+    const head = h('div', { class: 'sf-head' },
+      h('h3', { class: 'sf-title' }, ...(sfVal.kind === 'sf' || sfVal.kind === 'par' ? [sfVal.a, sfVal.b].filter(Boolean).map((k) => h('span', { class: 'sf-dot big', style: `background:${sfColor(k, c)}` })) : []), sfTitle(sfVal)),
+      h('span', { class: 'sf-n' }, `${chosen.length} omgrep og metodar`));
+    const byTema = (l) => CLUSTERS.map((cid) => [cid, l.filter((n) => groupOf(n) === cid)]).filter(([, x]) => x.length).map(([cid, x]) => h('section', { class: 'sf-group' },
+      h('h4', { class: 'sf-tema', style: `--tc:${temaColor(cid, c)}` }, klyngeLabel(cid)),
+      h('div', { class: 'sf-chips' }, ...x.map(chip))));
+    // a sphere or a band: first what belongs to only that sphere (or only those two), then what belongs to other spheres as well
+    const only = sfVal.kind === 'par' ? (n) => sfOf(n).length === 2 : null;
+    const home = (n) => sfOf(n)[0] === sfVal.a;
+    const part = (title, l) => (l.length ? h('div', { class: 'sf-part' }, h('h4', { class: 'sf-part-t' }, title, h('span', { class: 'sf-n' }, String(l.length))), ...byTema(l)) : null);
+    // a sphere: what is at home there (alone, then in interplay), then what comes in from the other spheres. A band: only those two first.
+    const body = h('div', { class: 'sf-list' }, ...(sfVal.kind === 'sf'
+      ? [part('Høyrer heime her', chosen.filter((n) => home(n) && sfOf(n).length === 1)), part('Høyrer heime her, i samspel med andre sfærar', chosen.filter((n) => home(n) && sfOf(n).length > 1)), part('Høyrer heime i ein annan sfære, i samspel med denne', chosen.filter((n) => !home(n)))]
+      : only ? [part('Berre desse to sfærane', chosen.filter(only)), part('Òg i samspel med andre sfærar', chosen.filter((n) => !only(n)))]
+      : byTema(chosen)));
+    const scroll = root.querySelector('.sf-side');
+    const top = scroll ? scroll.scrollTop : 0;
+    root.replaceChildren(h('div', { class: 'sf-fig' }, svg, h('div', { class: 'sf-more' }, fleire, tvers)), h('div', { class: 'sf-side' }, head, body));
+    if (scroll && root.dataset.sfKey === JSON.stringify(sfVal)) root.querySelector('.sf-side').scrollTop = top;
+    root.dataset.sfKey = JSON.stringify(sfVal);
+  }
+
   // ---------- Level buttons and hint ----------
   function renderLevelButtons() {
-    const lin = linjerOn();
-    document.querySelectorAll('#levelBtns button').forEach((b) => b.setAttribute('aria-pressed', String(!state.tema && (b.dataset.level === 'linjer' ? lin : !lin && b.dataset.level === (KART.level === 'detalj' ? 'kart' : KART.level)))));  // one "Kart" button: Detalj is the same map zoomed in
+    const on = linjerOn() ? 'linjer' : sfaerOn() ? 'sfaerar' : 'kart';
+    document.querySelectorAll('#levelBtns button').forEach((b) => b.setAttribute('aria-pressed', String(!state.tema && b.dataset.level === on)));  // one "Kart" button: Tema, Kart and Detalj are the same surface zoomed
   }
   // The overview of all the temaa: the line map or the zoom surface (the surface is drawn underneath all the time, so it keeps its size)
   function syncSurface() {
-    const v = linjerOn() ? 'linjer' : 'kart';
+    const v = linjerOn() ? 'linjer' : sfaerOn() ? 'sfaerar' : 'kart';
     if ($('app').dataset.over !== v) $('app').dataset.over = v;
   }
   function setOversikt(v) {
-    if (HOST || !LINJER) v = 'kart';
+    if (HOST || (v === 'linjer' && !LINJER) || (v === 'sfaerar' && !SFAERAR)) v = 'kart';
     if (v === state.oversikt) { syncSurface(); return; }
     state.oversikt = v;
     saveOver(v);
@@ -2080,22 +2353,92 @@
   function renderHint() {
     let t = {
       tema: 'Trykk på eit tema for å sjå berre det, eller zoom inn. Tala på pilene er kor mange «byggjer på»-piler som går mellom temaa.',
-      kart: (state.showFk ? 'Stipla ramme er forkunnskap. ' : '') + 'Pilene går frå det du må kunne til det som byggjer på det. ' + (state.kjerne ? 'Berre kjernen er vist: utdjupinga er skjult (slå av under Vising). Trykk på temanamnet for å sjå berre det temaet.' : 'Zoom inn for utdjuping, eller trykk på temanamnet for å sjå berre det temaet.'),
+      kart: (state.showFk ? 'Stipla ramme er forkunnskap. ' : '') + 'Pilene går frå det du må kunne til det som byggjer på det. ' + (state.kjerne ? 'Berre kjernen er vist: utdjupinga er skjult (vel «Alt» over kartet). Trykk på temanamnet for å sjå berre det temaet.' : 'Zoom inn for utdjuping, eller trykk på temanamnet for å sjå berre det temaet.'),
       detalj: 'Utdjuping er synleg. Trykk på eit omgrep eller ein metode for forklaring og kva han heng saman med.',
     }[KART.level];
     if (linjerOn()) t = 'Kvar line er eit tema, og stasjonane er omgrepa og metodane i den rekkjefølgja dei byggjer på kvarandre. Ein prikk over ein stasjon: han byggjer på eit anna tema (fargen viser kva for eit). Trykk på namnet til eit tema for å sjå heile temaet.';
+    if (sfaerOn()) t = 'Kvar sirkel er ein av jordsfærane, og talet er kor mange omgrep og metodar som høyrer til han. Banda mellom sirklane er omgrepa og metodane som høyrer til begge: samspelet mellom sfærane. Trykk på ein sfære, eit band eller midten for å sjå kva det er, og på eit omgrep for å lese om det.';
     if (state.tema) t = 'Omgrepa og metodane i temaet står i ramma. Dei grå boksane høyrer til andre tema og heng saman med dette: trykk på ein for å opne temaet hans. Pilene går frå det du må kunne til det som byggjer på det.';
     if (state.km) {
       const k = byId.get(state.km);
       t = state.tema || KART.level !== 'tema' ? `${k.namn}: omgrepa og metodane som tener målet er utheva.` : `${k.namn}: temaa som dekkjer målet er utheva. Trykk på eit tema for å sjå omgrepa.`;
     }
+    // nivaa2: ekstra: say what the thin nodes with "ekstra" are (not in the line map, which has its own legend)
+    if (EKSTRA && sfaerOn() && !state.km) t += ' Grå namn er ekstrastoff. «Berre kjernen» skjuler dei.';
+    else if (EKSTRA && !linjerOn() && !state.km) t += ' Tynne nodar med «ekstra» er ekstrastoff. «Berre kjernen» under Vising skjuler dei.';
     $('hint').textContent = t;
     $('helpLaerar').hidden = HOST || state.elev; // the lines for the teacher
     // a competence goal is chosen: say so on the map, with one click to clear it
     const chip = $('focusChip');
-    chip.hidden = !state.km;
+    chip.hidden = true; // the goal bar (#malBar) says it now
     if (state.km) $('focusChipText').textContent = `Kompetansemål ${byId.get(state.km).namn}`;
   }
+
+  // ---------- The goal bar (#malBar) ----------
+  // A chosen competence goal sits over the map: ‹ and › go to the goal before and after (the order of the curriculum), the code opens the
+  // list of all the goals, the text is the goal word for word, "Om målet" opens its card, × lets it go. In the line map it is the goal view:
+  // the lines hold only what serves the goal (computeLinjer).
+  const kmIndex = (id) => kmNodes.findIndex((k) => k.id === id);
+  const kmServed = (id) => nodes.filter((n) => !isKm(n) && visNode(n) && (n.km || []).includes(id));
+  function stepGoal(d) {
+    if (!kmNodes.length) return;
+    const i = kmIndex(state.km), j = i < 0 ? 0 : i + d;
+    if (j < 0 || j >= kmNodes.length) return;
+    enterGoal(kmNodes[j].id);
+  }
+  // into the goal view: the line map (when the map has one), the goal chosen, the panel beside the map closed
+  function enterGoal(id) {
+    id = id || state.km || (kmNodes[0] && kmNodes[0].id);
+    if (!id) return;
+    setMalPop(false);
+    if (state.tema) { state.km = id; state.sel = null; state.kmInfo = false; leaveTema({ then: () => enterGoal(id) }); return; }
+    if (LINJER !== null || state.oversikt === 'linjer') { if (state.oversikt !== 'linjer') { state.oversikt = 'linjer'; saveOver('linjer'); syncSurface(); } }
+    selectKm(id, false, HOST); // a host (Faglogg) has no goal view: the card of the goal, as before
+    const root = $('linjer'); if (root && linjerOn()) root.scrollTop = 0;
+  }
+  function renderMalBar() {
+    const bar = $('malBar');
+    if (!bar) return;
+    const k = state.km && byId.get(state.km);
+    bar.hidden = !k;
+    $('stage').classList.toggle('hasmal', !!k);
+    if (!k) { bar.replaceChildren(); return; }
+    const i = kmIndex(k.id), n = kmNodes.length;
+    const served = kmServed(k.id), temaa = new Set(served.map(groupOf));
+    const btn = (cls, label, title, on, dis) => { const b = h('button', { type: 'button', class: 'btn ' + cls, 'aria-label': title, title }, label); if (dis) b.disabled = true; b.addEventListener('click', on); return b; };
+    const pick = h('button', { type: 'button', class: 'mal-pick', id: 'malPick', 'aria-expanded': 'false', 'aria-controls': 'malPop', title: 'Alle kompetansemåla' },
+      h('span', { class: 'mal-kode' }, k.namn), h('span', { class: 'mal-av' }, `${i + 1} av ${n}`), h('span', { class: 'mal-caret', 'aria-hidden': 'true' }));
+    pick.addEventListener('click', () => setMalPop($('malPop').hidden));
+    const pop = h('div', { class: 'kmpop malpop', id: 'malPop', role: 'group', 'aria-label': 'Alle kompetansemåla', hidden: '' },
+      kmNodes.map((g) => h('button', { class: 'kmchip', type: 'button', 'aria-pressed': String(g.id === k.id), onclick: () => enterGoal(g.id) },
+        h('span', { class: 'kmkode' }, g.namn), h('span', { class: 'kmtxt' }, lab(g.tekst)), h('span', { class: 'mal-n mono' }, String(kmServed(g.id).length)))));
+    const nav = h('div', { class: 'mal-nav' },
+      btn('mal-step', '‹', 'Førre mål', () => stepGoal(-1), i <= 0), h('div', { class: 'mal-pickwrap' }, pick, pop), btn('mal-step', '›', 'Neste mål', () => stepGoal(1), i >= n - 1));
+    const info = btn('small mal-info', 'Om målet', 'Kortet for målet: tema som dekkjer det, og meir', () => { state.kmInfo = !state.kmInfo; state.sel = null; update(); });
+    info.setAttribute('aria-pressed', String(!!state.kmInfo));
+    const close = btn('close mal-close', '×', 'Lukk målet (Esc)', leaveGoal);
+    bar.replaceChildren(nav,
+      h('div', { class: 'mal-body' }, h('p', { class: 'mal-tekst' }, rich(k.tekst)),
+        h('p', { class: 'mal-meta' }, served.length ? `${countText(served)} i ${temaa.size} ${temaa.size === 1 ? 'tema' : 'tema'}` : 'Ikkje knytt til omgrep eller metodar enno')),
+      h('div', { class: 'mal-act' }, info, close));
+  }
+  function setMalPop(open) {
+    const pop = $('malPop'), btn = $('malPick');
+    if (!pop || !btn) return;
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) { const on = pop.querySelector('[aria-pressed="true"]') || pop.querySelector('button'); on.focus(); on.scrollIntoView({ block: 'nearest' }); }
+  }
+  document.addEventListener('pointerdown', (e) => { const w = document.querySelector('.mal-pickwrap'); if (w && !w.contains(e.target)) setMalPop(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('malPop') && !$('malPop').hidden) { e.stopPropagation(); setMalPop(false); $('malPick').focus(); return; }
+    // ← and → go between the goals while one is chosen and no card, field or list has the keys
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !state.km || state.sel || state.les || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const t = e.target;
+    if (t && (t.closest('input, textarea, select, [role="tablist"], .kmpop') || panel.contains(t) || $('side').contains(t))) return;
+    e.preventDefault();
+    stepGoal(e.key === 'ArrowLeft' ? -1 : 1);
+  }, true);
 
   // ---------- Search ----------
   const qInput = $('q'), resultsEl = $('results');
@@ -2110,7 +2453,7 @@
     if (!resIds.length) resultsEl.append(h('li', { class: 'none', role: 'presentation' }, 'Ingen treff'));
     resIds.forEach((id, i) => {
       const n = byId.get(id);
-      const b = h('button', { type: 'button', role: 'option', id: 'res-' + i, tabindex: '-1', 'aria-selected': String(i === resIdx) }, dotFor(n.type), rich(n.namn),
+      const b = h('button', { type: 'button', role: 'option', id: 'res-' + i, tabindex: '-1', 'aria-selected': String(i === resIdx) }, dotFor(n.type), rich(n.namn), isEk(n) ? h('span', { class: 'ek-word' }, 'ekstra') : null, 
         hasTema && !isKm(n) ? h('span', { class: 'rescl' }, klyngeLabel(groupOf(n))) : null);
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => pickResult(id));
@@ -2135,13 +2478,22 @@
   });
   qInput.addEventListener('focus', renderResults);
   qInput.addEventListener('blur', () => { resultsEl.hidden = true; });
+  // A phone: the search box opens from the icon in the top bar and closes again when it is left empty
+  function setSok(on) {
+    if (on) { $('app').dataset.sok = ''; qInput.focus(); } else delete $('app').dataset.sok;
+    $('sokBtn').setAttribute('aria-expanded', String(on));
+  }
+  $('sokBtn').addEventListener('click', () => setSok(!('sok' in $('app').dataset)));
+  qInput.addEventListener('blur', () => setTimeout(() => { if (!qInput.value && document.activeElement !== qInput && 'sok' in $('app').dataset) setSok(false); }, 150));
+  qInput.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !qInput.value && 'sok' in $('app').dataset) { setSok(false); $('sokBtn').focus(); } });
 
   // ---------- Actions ----------
   // "Fleire val": closed at the start; a click on the button, Escape or a click outside closes it
   const moreOpen = () => $('app').dataset.more === 'open';
   // `which`: 'val' ("Fleire val": tools and finders), 'innstillingar' (the cog, or "Vising" on the rail), { sec: key } (one section alone: a rail
   // button or a chip; key is the id of a core section or the id of a layer) or { layer: id } (the same for the section of a layer)
-  const showOf = (which) => (which && (which.layer || which.sec) ? 'sec' : which || 'val');
+  // 'finn' (the finn group: "Finn" on the rail) and 'alle' (every group: "Meny" on a phone) too
+  const showOf = (which) => (which && (which.layer || which.sec) ? 'sec' : which || (!HOST && narrow() ? 'alle' : 'val'));
   const secKey = (el) => el.dataset.layer || el.id;
   const secOf = (key) => $('side').querySelector(`.sec[data-layer="${key}"]`) || (/^[a-zA-Z][\w-]*$/.test(key) ? $('side').querySelector(`.sec#${key}`) : null);
   const pickOf = (which) => (which && (which.layer || which.sec)) || null;
@@ -2152,15 +2504,16 @@
       side.querySelectorAll('[data-pick]').forEach((e) => e.removeAttribute('data-pick'));
       const pick = want ? secOf(want) : null;
       if (pick) { pick.dataset.pick = ''; pick.open = true; }
-      $('moreTitle').textContent = show === 'innstillingar' ? (narrow() || HOST ? 'Innstillingar' : 'Vising') : pick ? (pick.dataset.title || pick.querySelector('summary').firstChild.textContent || 'Fleire val') : 'Fleire val';
+      if (show === 'alle' && !menyOpened) { menyOpened = true; side.querySelectorAll(':scope > details').forEach((d) => { d.open = false; }); } // a menu: every section closed the first time
+      $('moreTitle').textContent = show === 'innstillingar' ? (narrow() || HOST ? 'Innstillingar' : 'Vising') : show === 'finn' ? 'Finn' : show === 'alle' ? 'Meny' : pick ? (pick.dataset.title || pick.querySelector('summary').firstChild.textContent || 'Fleire val') : 'Fleire val';
       side.setAttribute('aria-label', $('moreTitle').textContent);
       side.scrollTop = 0;
     }
     $('app').dataset.more = open ? 'open' : 'closed';
-    $('moreBtn').setAttribute('aria-expanded', String(open && show === 'val'));
+    $('moreBtn').setAttribute('aria-expanded', String(open && (show === 'val' || show === 'alle')));
     $('setBtn').setAttribute('aria-expanded', String(open && show === 'innstillingar'));
     document.querySelectorAll('#layerBtns [data-layer-btn]').forEach((b) => b.setAttribute('aria-expanded', String(open && show === 'sec' && want === b.dataset.layerBtn)));
-    document.querySelectorAll('#rail [data-rail-for]').forEach((b) => b.setAttribute('aria-expanded', String(open && (b.dataset.railFor === 'innstillingar' ? show === 'innstillingar' : show === 'sec' && want === b.dataset.railFor))));
+    document.querySelectorAll('#rail [data-rail-for]').forEach((b) => b.setAttribute('aria-expanded', String(open && (b.dataset.railFor === 'innstillingar' || b.dataset.railFor === 'finn' ? show === b.dataset.railFor : show === 'sec' && want === b.dataset.railFor))));
     $('backdrop').hidden = !(open && narrow());
     if (cy) requestAnimationFrame(() => cy.resize());
     // on a narrow screen "Fleire val" is a sheet over the map: a modal dialog, the focus goes in and stays in until it is closed
@@ -2173,7 +2526,7 @@
     sheetOpen = modal;
     overlayChanged();
   }
-  let sheetOpen = false;
+  let sheetOpen = false, menyOpened = false;
   // inside a closed <details> (other than its own summary): Tab skips it, although Chromium still gives it boxes
   function inClosedDetails(el) {
     for (let d = el.parentElement && el.parentElement.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) {
@@ -2205,16 +2558,28 @@
   // ---------- The rail (wide screen) ----------
   // One button per section of #side, in its order: the tools of the layers, the finders, then "Vising" (the settings group) at the bottom.
   // A layer names its button with `rail` (else `button`, else `label`); a core section with data-rail. Built once all sections are in.
+  // "Mål" in the top bar of a phone (the rail has its own): into the goal view, or out of it
+  if (!HOST && kmNodes.length) { $('malBtn').hidden = false; $('malBtn').addEventListener('click', () => (state.km ? leaveGoal() : enterGoal())); }
   function buildRail() {
     const rail = $('rail');
     rail.replaceChildren();
     const btn = (key, label) => {
       const b = h('button', { type: 'button', 'data-rail-for': key, 'aria-expanded': 'false', 'aria-controls': 'side' }, label, h('span', { class: 'dot-on', hidden: true, 'aria-hidden': 'true' }));
-      b.addEventListener('click', () => toggleMore(key === 'innstillingar' ? 'innstillingar' : { sec: key }));
+      b.addEventListener('click', () => toggleMore(key === 'innstillingar' || key === 'finn' ? key : { sec: key }));
       return b;
     };
+    let finn = false;
     for (const sec of $('side').querySelectorAll(':scope > .sec')) {
       if (sec.dataset.group === 'innstillingar') continue;
+      if (sec.dataset.group === 'mal') { // the goals: "Mål" goes straight into the goal view, its bar holds the list
+        if (kmNodes.length) { const b = h('button', { type: 'button', 'data-rail-mal': '', 'aria-pressed': 'false', title: 'Bla i kompetansemåla: kartet viser det som høyrer til eitt mål om gongen' }, 'Mål'); b.addEventListener('click', () => (state.km ? leaveGoal() : enterGoal())); rail.append(b); }
+        continue;
+      }
+      if (sec.dataset.group === 'finn') { // filter, goals and the list: one button, the three together
+        sec.dataset.title = sec.querySelector('summary').firstChild.textContent.trim();
+        if (!finn) { finn = true; rail.append(btn('finn', 'Finn')); }
+        continue;
+      }
       const l = sec.dataset.layer ? LAYERS.get(sec.dataset.layer) : null;
       const label = l ? l.rail || l.button || l.label || l.id : sec.dataset.rail || sec.querySelector('summary').firstChild.textContent;
       sec.dataset.title = l ? l.label || l.id : sec.querySelector('summary').firstChild.textContent.trim();
@@ -2226,10 +2591,11 @@
   function renderRail() {
     document.querySelectorAll('#rail [data-rail-for]').forEach((b) => {
       const key = b.dataset.railFor;
-      if (key !== 'innstillingar') { const sec = secOf(key); b.hidden = !sec || sec.hidden; }
+      if (key !== 'innstillingar' && key !== 'finn') { const sec = secOf(key); b.hidden = !sec || sec.hidden; }
       const dot = b.querySelector('.dot-on');
-      if (dot) dot.hidden = key === 'filterSec' ? $('moreDot').hidden : key === 'innstillingar' ? $('setDot').hidden : true;
-    });
+      if (dot) dot.hidden = key === 'finn' ? $('moreDot').hidden : key === 'innstillingar' ? $('setDot').hidden : true;
+    });  const mb = document.querySelector('#rail [data-rail-mal]');
+    if (mb) mb.setAttribute('aria-pressed', String(!!state.km));
   }
 
   // ---------- Chips over the map ----------
@@ -2244,10 +2610,10 @@
     if (key === chipKey) return;
     chipKey = key;
     $('layerChips').replaceChildren(...items.map((it) => {
-      const own = secOf(it.sec), which = own && own.dataset.group !== 'innstillingar' ? { sec: secKey(own) } : 'innstillingar';
+      const own = secOf(it.sec), which = !own || own.dataset.group === 'innstillingar' ? 'innstillingar' : own.dataset.group === 'finn' && docked() ? 'finn' : { sec: secKey(own) };
       const [lead, ...rest] = it.text.split(': ');
       const b = h('button', { type: 'button', class: 'lchip', 'data-chip': it.id, title: 'Opne innstillinga' }, rest.length ? [lead + ': ', h('b', null, rest.join(': '))] : h('b', null, lead));
-      b.addEventListener('click', () => setMore(true, which));
+      b.addEventListener('click', () => { setMore(true, which); if (own && which === 'finn') own.open = true; });
       return b;
     }));
   }
@@ -2256,11 +2622,11 @@
   function setEv(on) { state.ev = on; saveEv(on); setStrek(state.elev && on); update(); say(on ? 'Kva kan eg? er på' : 'Kva kan eg? er av'); }
   // "Berre kjernen": the level 2 nodes leave every view; the tema view swaps to its own layout. persist false: for this visit only.
   function setKjerne(on, persist) {
-    if (!hasL2 || on === state.kjerne) { $('swKjerne').checked = state.kjerne; return; }
+    if (!hasL2 || on === state.kjerne) { renderKjSeg(); return; }
     finishTween();
     state.kjerne = on;
     if (persist !== false) saveKjerne(on);
-    $('swKjerne').checked = on;
+    renderKjSeg();
     syncKjerne();
     if (on && state.sel && !visNode(byId.get(state.sel))) state.sel = null;
     if (!cy) { update(); return; }
@@ -2269,6 +2635,10 @@
     update();
     if (state.tema) fitTemaView();
     else if (KART.level === 'detalj') goLevel('kart');
+  }
+  // "Berre kjernen | Alt" over the map
+  function renderKjSeg() {
+    document.querySelectorAll('#kjSeg button').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.kjerne === '1') === state.kjerne)));
   }
   // What follows the switch beside the map: no "Detalj" level and no "Vis alle omgrep og metodar" while only the core shows
   function syncKjerne() {
@@ -2303,7 +2673,9 @@
     refreshAnchors();
     goLevel(lv);
   }
+  // --stor: the line map and the card follow the text size too (style.css zooms them)
   function renderTextSize() {
+    $('app').style.setProperty('--stor', String(textScale()));
     document.querySelectorAll('#tekstSeg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.tekst === state.tekst)));
   }
 
@@ -2355,7 +2727,9 @@
     if (state.q && document.activeElement !== qInput) { state.q = ''; qInput.value = ''; resIdx = -1; renderResults(); } // a search left behind does not dim the map
     LAYERS.call(mode(), 'onSelect', node, api);
     ensureShown(id);
-    state.sel = id; state.km = null;
+    state.sel = id; // a chosen goal stays: closing the card goes back to it
+    if (state.km && !(byId.get(id).km || []).includes(state.km) && !(LINJER && LINJER.goal && isStation(id))) state.km = null; // a node outside the goal lets it go
+    state.kmInfo = false;
     update();
     if (opts.center) focusKartNode(id);
     else if (linjerOn()) revealStation(id);
@@ -2363,14 +2737,15 @@
     say(`${lab(node.namn)} opna`);
     if (opts.center) focusCard(from); // center: a choice from the search, a list or a link; a tap on the map keeps the focus where it is
   }
-  function selectKm(id, toggle) {
+  // card: the card of the goal opens beside the map (a goal chosen from a card, a table or a link); the goal view itself (enterGoal) leaves it closed
+  function selectKm(id, toggle, card = true) {
     const from = document.activeElement;
-    if (toggle && state.km === id && !state.sel) { clearFocus(); return; }
-    state.km = id; state.sel = null;
+    if (toggle && state.km === id && !state.sel) { leaveGoal(); return; }
+    state.km = id; state.sel = null; state.kmInfo = !!card;
     if (!docked()) closeMore();
     say(`Kompetansemål ${byId.get(id).namn} opna`);
     // a goal the open tema does not cover is shown on the surface, where the temaa that cover it are lit
-    if (state.tema && !clusterKm.get(state.tema).has(id)) { leaveTema({ then: () => selectKm(id) }); return; }
+    if (state.tema && !clusterKm.get(state.tema).has(id)) { leaveTema({ then: () => selectKm(id, false, card) }); return; }
     update();
     if (from && from.closest && from.closest('button')) focusCard(from);
     if (state.tema || linjerOn()) return; // the nodes of the tema (or the stations) that serve the goal are lit in the view
@@ -2402,7 +2777,13 @@
       else { const el = document.documentElement; const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (p && p.catch) p.catch(() => {}); }
     } catch (e) { /* refused: the reading view is there anyway */ }
   }
-  function clearFocus() { cardFrom = null; const had = state.sel || state.km; state.sel = null; state.km = null; update(); if (had) say('Valet fjerna'); }
+  // a card over a chosen goal: it closes, and the goal stays (the goal bar, or Escape once more, lets it go)
+  function clearFocus() {
+    cardFrom = null;
+    if (state.km && (state.sel || state.kmInfo)) { state.sel = null; state.kmInfo = false; update(); say(`Kompetansemål ${byId.get(state.km).namn}`); return; }
+    leaveGoal();
+  }
+  function leaveGoal() { const had = state.sel || state.km; state.sel = null; state.km = null; state.kmInfo = false; setMalPop(false); update(); if (had) say('Valet fjerna'); }
 
   // Frame a set of nodes at a readable zoom
   function frame(eles) {
@@ -2448,8 +2829,10 @@
     renderLevelButtons();
     renderHint();
     renderTemaBar();
+    renderMalBar();
     renderChips();
     renderLinjer(specs);
+    renderSfaerar();
     if (HOST) hostNotify();
     syncPlace();
     if (opts.refit && KART.level === 'tema' && !state.tema) fitKart(); // a change of the filters keeps your place unless the whole map is in view
@@ -2485,7 +2868,7 @@
       renderLevels(0, true);
     }
     $('posterTitle').textContent = `Fagkart ${lab(data.namn || '')} (${KODE})`.replace('  ', ' ');
-    $('posterNote').textContent = `Versjon ${data.versjon || '?'}. Pila går frå det du må kunne til det som byggjer på det. Raud stipla line: blir ofte forveksla.${hasFk && !state.showFk ? ' Utan forkunnskap.' : ''}${state.kjerne ? ' Berre kjernen.' : ''}`;
+    $('posterNote').textContent = `Versjon ${data.versjon || '?'}. Pila går frå det du må kunne til det som byggjer på det. Raud stipla line: blir ofte forveksla.${hasFk && !state.showFk ? ' Utan forkunnskap.' : ''}${state.kjerne ? ' Berre kjernen.' : ''}${EKSTRA && !state.kjerne ? ' Nodar merkte «ekstra» er ekstrastoff.' : ''}`;
     $('posterImg').src = uri;
     $('poster').classList.add('ready');
     return true;
@@ -2571,7 +2954,10 @@
     if (!LINJER) state.oversikt = 'kart';
     const linBtn = document.querySelector('#levelBtns [data-level="linjer"]');
     if (linBtn) linBtn.hidden = !LINJER; // host mode and a map without temaa have no line map
-    if (narrow()) qInput.placeholder = 'Søk'; // the search box is short on a phone
+    const sfBtn = document.querySelector('#levelBtns [data-level="sfaerar"]');
+    if (sfBtn) sfBtn.hidden = !SFAERAR; // only a map whose nodes have sfaerar (Geofag 1)
+    if (!SFAERAR && state.oversikt === 'sfaerar') state.oversikt = 'kart';
+    if (narrow() && HOST) qInput.placeholder = 'Søk'; // the search box is short on a phone in host mode (elsewhere it opens over the whole width)
     syncSurface();
 
     let swallowTap = false;
@@ -2606,19 +2992,21 @@
     $('swFk').addEventListener('change', (e) => setShowFk(e.target.checked));
     $('swAlt').checked = state.alt;
     $('swAlt').addEventListener('change', (e) => setShowAll(e.target.checked));
-    $('swKjerneRow').hidden = !hasL2;
-    $('swKjerne').checked = state.kjerne;
-    $('swKjerne').addEventListener('change', (e) => setKjerne(e.target.checked));
+    $('kjSeg').hidden = !hasL2;
+    renderKjSeg();
+    document.querySelectorAll('#kjSeg button').forEach((b) => b.addEventListener('click', () => setKjerne(b.dataset.kjerne === '1')));
     syncKjerne();
-    $('modeSeg').hidden = HOST || ELEV_LINK; // the host picks the text field (fagkart:vising); the student link stays the student view
+    $('modeRow').hidden = HOST || ELEV_LINK; // the host picks the text field (fagkart:vising); the student link stays the student view
     document.querySelectorAll('#modeSeg button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode === 'elev')));
     $('evBtn').addEventListener('click', () => setEv(!state.ev));
-    document.querySelectorAll('#levelBtns button').forEach((b) => b.addEventListener('click', () => goLevel(b.dataset.level)));
+    // "Kart" opens the surface at its top, the temaa as boxes; zooming in opens them (one button for Tema, Kart and Detalj)
+    document.querySelectorAll('#levelBtns button').forEach((b) => b.addEventListener('click', () => goLevel(b.dataset.level === 'kart' ? 'tema' : b.dataset.level)));
     for (const [k, label] of TEXT_SIZES) {
       const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === state.tekst), 'data-tekst': k }, label);
       b.addEventListener('click', () => setTextSize(k));
       $('tekstSeg').append(b);
     }
+    renderTextSize();
     const zoomBy = (k) => {
       cy.stop();
       cy.animate({ zoom: { level: clamp(cy.zoom() * k, cy.minZoom(), cy.maxZoom()), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } } }, { duration: reduceMotion() ? 0 : 200 });
@@ -2639,7 +3027,8 @@
     cy.on('viewport', scheduleViewport); // a pan or a zoom, also while the map glides
     cy.on('viewport', scheduleLost);
     $('homeBtn').addEventListener('click', showWhole);
-    $('moreBtn').addEventListener('click', () => toggleMore('val'));
+    $('moreBtn').addEventListener('click', () => toggleMore(HOST ? 'val' : 'alle')); // a phone: "Meny" has it all (host mode keeps "Fleire val" and the cog)
+    if (!HOST) $('moreBtn').firstChild.textContent = 'Meny';
     $('setBtn').addEventListener('click', () => toggleMore('innstillingar'));
     $('side').addEventListener('keydown', trapSheet);
     // "Les stort" is a dialog over the page: Tab stays inside it
@@ -2654,7 +3043,7 @@
     // the first link of the page: straight to the list of everything (a text way into the map for a keyboard or a screen reader)
     $('skipLink').addEventListener('click', (e) => {
       e.preventDefault();
-      setMore(true, docked() ? { sec: 'allSec' } : 'val');
+      setMore(true, docked() ? 'finn' : HOST ? 'val' : 'alle');
       const sec = $('allQ').closest('details');
       if (sec) sec.open = true;
       $('allQ').focus({ preventScroll: true });
@@ -2707,7 +3096,7 @@
     });
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const restyle = () => { cy.style(buildStyle()); renderLevels(0, true); renderTemaBar(); if (LINJER) { LINJER.key = ''; update(); } }; // the line map takes the colours of the theme in again
+    const restyle = () => { cy.style(buildStyle()); renderLevels(0, true); renderTemaBar(); if (LINJER) { LINJER.key = ''; update(); } renderSfaerar(); }; // the line map takes the colours of the theme in again
     if (mq.addEventListener) mq.addEventListener('change', restyle);
     // the box sizes depend on the screen width (the narrow layout), so take them in again when the breakpoint is crossed
     const nq = window.matchMedia('(max-width: 1000px)');

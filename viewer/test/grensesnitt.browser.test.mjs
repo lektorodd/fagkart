@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir, openSide, closeSide, sideOpen, railShown } from './browser.mjs';
+import { openMap, skip, viewerDir, openSide, closeSide, sideOpen, railShown, pickMode, modeShown } from './browser.mjs';
 
 const S2 = path.join('..', 'dist', 'S2.json');
 const DEMO = 'fixtures/DEMO-01.json';
@@ -44,15 +44,18 @@ test('the rail: one button per section in the teacher view, and the student view
     assert.equal(await railShown(page), true);
     let keys = await railKeys(page);
     // one button for every section of the panel that is on show in this view, and "Vising" last
-    const secs = await page.evaluate(() => [...document.querySelectorAll('#side > .sec')].filter((s) => !s.hidden && s.dataset.group !== 'innstillingar').map((s) => s.dataset.layer || s.id));
+    // (the finders, the finn group, share one button: "Finn")
+    const secs = await page.evaluate(() => [...new Set([...document.querySelectorAll('#side > .sec')].filter((s) => !s.hidden && s.dataset.group !== 'innstillingar' && s.dataset.group !== 'mal').map((s) => (s.dataset.group === 'finn' ? 'finn' : s.dataset.layer || s.id)))]);
     assert.deepEqual(keys.filter((k) => k !== 'innstillingar'), secs);
     assert.equal(keys.at(-1), 'innstillingar');
-    for (const k of ['markering', 'filterSec', 'kmSec', 'allSec']) assert.ok(keys.includes(k), `teacher: ${k} in ${keys}`);
+    for (const k of ['markering', 'finn']) assert.ok(keys.includes(k), `teacher: ${k} in ${keys}`);
+    for (const k of ['filterSec', 'kmSec', 'allSec']) assert.ok(!keys.includes(k), `teacher: ${k} has no button of its own`);
+    assert.equal(await page.locator('#rail [data-rail-mal]').count(), 1, 'the goals have "Mål", which goes into the goal view');
     for (const k of ['eigenvurdering', 'nestesteg']) assert.ok(!keys.includes(k), `teacher: no ${k}`);
-    await page.click('#modeSeg [data-mode="elev"]');
+    await pickMode(page, 'elev');
     await evOn(page);
     keys = await railKeys(page);
-    for (const k of ['eigenvurdering', 'nestesteg', 'stiar', 'filterSec', 'kmSec', 'allSec', 'innstillingar']) assert.ok(keys.includes(k), `student: ${k} in ${keys}`);
+    for (const k of ['eigenvurdering', 'nestesteg', 'stiar', 'finn', 'innstillingar']) assert.ok(keys.includes(k), `student: ${k} in ${keys}`);
     assert.ok(!keys.includes('markering'), 'student: no Markering');
     assert.deepEqual(errors, []);
   } finally { await close(); }
@@ -64,7 +67,7 @@ for (const mode of ['laerar', 'elev']) {
     try {
       if (mode === 'elev') await evOn(page);
       const keys = await railKeys(page);
-      assert.ok(keys.length >= 5, String(keys));
+      assert.ok(keys.length >= (mode === 'elev' ? 5 : 4), String(keys));
       for (const key of keys) {
         await openSide(page, key);
         assert.equal(await sideOpen(page), true, key);
@@ -73,6 +76,9 @@ for (const mode of ['laerar', 'elev']) {
         if (key === 'innstillingar') {
           assert.equal(await page.getAttribute('#side', 'data-show'), 'innstillingar');
           assert.ok((await shownSecs(page)).includes('visningSec'), 'Vising shows');
+        } else if (key === 'finn') {
+          assert.equal(await page.getAttribute('#side', 'data-show'), 'finn');
+          assert.deepEqual(await shownSecs(page), ['filterSec', 'allSec'], 'Finn: the finders together (the goals have "Mål")');
         } else {
           assert.equal(await page.getAttribute('#side', 'data-show'), 'sec', key);
           assert.deepEqual(await shownSecs(page), [key], `${key}: the section alone`);
@@ -95,9 +101,9 @@ for (const mode of ['laerar', 'elev']) {
       assert.equal(await sideOpen(page), true, 'a click in the map does not close the panel');
       await shot(page, `rail-${mode}-brei.png`);
       // the same button closes it, so does Escape
-      await page.click('#rail [data-rail-for="allSec"]');
+      await page.click('#rail [data-rail-for="finn"]');
       assert.equal(await sideOpen(page), false);
-      assert.equal(await page.getAttribute('#rail [data-rail-for="allSec"]', 'aria-expanded'), 'false');
+      assert.equal(await page.getAttribute('#rail [data-rail-for="finn"]', 'aria-expanded'), 'false');
       await openSide(page, 'innstillingar');
       await closeSide(page);
       assert.equal(await sideOpen(page), false);
@@ -208,7 +214,7 @@ test('Linjer: "Kart" in the stage bar changes to the zoom surface, and the choic
     await wait(page, 700);
     assert.equal(await page.getAttribute('#app', 'data-over'), 'kart');
     assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('cy')).visibility), 'visible');
-    assert.equal(await page.evaluate(() => window.__fk.KART.level), 'kart');
+    assert.equal(await page.evaluate(() => window.__fk.KART.level), 'tema', '"Kart" opens the surface at its top: the temaa');
     assert.equal(await page.evaluate(() => localStorage.getItem('fagkart.oversikt')), 'kart');
     await page.reload();
     await ready(page);
@@ -237,6 +243,61 @@ test('Linjer: a "+N" opens the tema, and the lines work on a phone', opts, async
     await wait(page, 800);
     assert.equal(await page.evaluate(() => window.__fk.state.tema), more);
     assert.equal(await visible(page, '#linjer'), false);
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+// a laptop (about 1370 px) with the card open beside the line map: the lines still run across, no line scrolls sideways, every dot on its track
+test('Linjer: with the card open on a laptop the lines stay across', opts, async () => {
+  const { page, errors, close } = await openMap(S2, [], { linjer: true, viewport: { width: 1373, height: 900 } });
+  try {
+    await page.locator('#linjer .ln-st').nth(3).click();
+    await wait(page, 800);
+    assert.equal(await page.getAttribute('#app', 'data-panel'), 'open');
+    const m = await page.evaluate(() => {
+      const lists = [...document.querySelectorAll('#linjer .ln-stations')];
+      const off = [];
+      for (const l of lists) for (const li of l.children) {
+        const d = li.querySelector('.ln-dot').getBoundingClientRect(), t = getComputedStyle(li, '::before'), r = li.getBoundingClientRect();
+        const trackMid = r.top + parseFloat(t.top) + parseFloat(t.height) / 2;
+        if (Math.abs(d.top + d.height / 2 - trackMid) > 1) off.push(li.textContent.trim());
+      }
+      return { dirs: [...new Set(lists.map((l) => getComputedStyle(l).flexDirection))], scroll: lists.filter((l) => l.scrollWidth > l.clientWidth + 1).length, off };
+    });
+    assert.deepEqual(m.dirs, ['row']);
+    assert.equal(m.scroll, 0, 'no line scrolls sideways');
+    assert.deepEqual(m.off, [], 'every dot sits on its track');
+    await shot(page, 'linjekart-med-kort-1373.png');
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+// a busy station: the lines from it end on the edge of a ring or under a name, never in the middle of a dot or on a name, and not two in one point
+test('Linjer: the lines of a chosen station end on the edge of the stations, not on the dots or the names', opts, async () => {
+  const { page, errors, close } = await openMap(S2, [], { linjer: true, viewport: { width: 1440, height: 900 } });
+  try {
+    // the station with the most ties
+    const id = await page.evaluate(() => { window.__fk.select('S2/bestemt-integral', { center: false }); return window.__fk.state.sel; });
+    await wait(page, 800);
+    const m = await page.evaluate(() => {
+      const root = document.getElementById('linjer'), r0 = root.getBoundingClientRect();
+      const rel = (r) => ({ x1: r.left - r0.left + root.scrollLeft, y1: r.top - r0.top + root.scrollTop, x2: r.right - r0.left + root.scrollLeft, y2: r.bottom - r0.top + root.scrollTop });
+      const dots = [...root.querySelectorAll('.ln-dot')].map((d) => rel(d.getBoundingClientRect()));
+      const labels = [...root.querySelectorAll('.ln-label')].map((d) => rel(d.getBoundingClientRect()));
+      const ends = [];
+      for (const p of root.querySelectorAll('.ln-links path')) {
+        const n = p.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number);
+        ends.push([n[0], n[1]], [n[n.length - 2], n[n.length - 1]]);
+      }
+      const inside = (q, r, pad = 0) => q[0] > r.x1 + pad && q[0] < r.x2 - pad && q[1] > r.y1 + pad && q[1] < r.y2 - pad;
+      return { n: ends.length, inDot: ends.filter((q) => dots.some((r) => inside(q, r))).length, onLabel: ends.filter((q) => labels.some((r) => inside(q, r))).length,
+        same: ends.filter((q, i) => ends.some((o, j) => j < i && Math.hypot(o[0] - q[0], o[1] - q[1]) < 3)).length };
+    });
+    assert.equal(id, 'S2/bestemt-integral');
+    assert.ok(m.n >= 6, `some lines (${m.n / 2})`);
+    assert.equal(m.inDot, 0, 'no line ends inside a dot');
+    assert.equal(m.onLabel, 0, 'no line ends on a name');
+    assert.equal(m.same, 0, 'no two lines end in the same point');
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
@@ -280,7 +341,7 @@ test('the teacher card has tabs, the chosen tab is remembered after a reload; th
     await selectId(page, id);
     assert.deepEqual(await activeTab(page), ['misoppfatning'], 'the tab is remembered after a reload');
     // the student
-    await page.click('#modeSeg [data-mode="elev"]');
+    await pickMode(page, 'elev');
     assert.equal(await page.locator('#panel .cardtabs').count(), 0, 'no tabs');
     assert.equal(await page.locator('#panel .fold-pp[data-fold="misoppfatning"]').count(), 1, '"Pass på", folded');
     assert.equal(await page.locator('#panel .cardmeta').count(), 0, 'no codes for the student');

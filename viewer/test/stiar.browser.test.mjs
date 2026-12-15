@@ -131,7 +131,7 @@ test('a løype is chosen in "Fleire val" and followed with Førre / Neste on a p
     page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errors.push(m.text()); });
     await page.goto(base(first.page) + '?vising=elev');
     await ready(page);
-    await page.tap('#moreBtn');
+    await openSide(page, 'stiar', { tap: true });
     const text = await page.textContent('#side [data-layer="stiar"]');
     // the description is in the title of the button, not in the panel
     for (const l of DATA.loeyper) assert.ok(text.includes(l.namn) && !text.includes(l.skildring) && (await page.getAttribute(`#side [data-loeype="${l.id}"]`, 'title')) === l.skildring, l.id);

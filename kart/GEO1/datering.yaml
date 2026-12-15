@@ -1,0 +1,268 @@
+klynge: datering
+namn: Datering
+nodar:
+
+  - id: relativ-og-absolutt-datering
+    type: omgrep
+    nivaa: 1
+    namn: Relativ og absolutt datering
+    sfaerar: [geosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Relativ datering set hendingar i rekkjefølgje ut frå korleis bergartar og strukturar ligg i høve
+      til kvarandre. Absolutt (numerisk) datering gir ein alder i år med uvisse, og byggjer på
+      radioaktive stoff som blir brotne ned med kjend fart. Dei to treng kvarandre: ein alder i år
+      seier lite før feltrelasjonane har fortalt kva hending han høyrer til. Ein måler alltid eit
+      mineral, og alderen gjeld ei bestemd hending, ikkje «bergarten».
+    tekst_elev: >-
+      Relativ datering gir rekkjefølgja: først dette, så hitt. Absolutt datering gir alderen i år. Ein
+      alder høyrer til ei hending, ikkje til heile bergarten.
+    doeme: >-
+      På Sandviksfjellet ligg konglomerat oppå gneis. Utan eit einaste tal har du fire hendingar i
+      rett rekkjefølgje: gneisen vart laga, kom opp og vart erodert, elvane la frå seg rullesteinar,
+      og desse vart strekte i den kaledonske kollisjonen. Ein monzonitt i Sunnfjord er $1634 \pm 3$
+      millionar år, men vart omdanna for $882 \pm 29$ millionar år sidan.
+    misoppfatning: >-
+      At ein bergart har éin rett alder. Same bergart kan ha fleire aldrar som alle er rette, fordi
+      ulike metodar startar klokka ved ulike hendingar.
+    djupn:
+      - >-
+        Ein bergart har to aldrar som begge er rette. Korleis kan det vere slik?
+    byggjer_paa: [djup-tid]
+
+  - id: superposisjon
+    type: omgrep
+    nivaa: 1
+    namn: Superposisjon
+    sfaerar: [geosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      I ei lagrekkje som ikkje er snudd, ligg dei eldste laga nedst og dei yngste øvst. Det gjeld
+      avsette lag og lavastraumar. Prinsippet høyrer saman med opphavleg horisontalitet (sediment blir
+      avsette vassrett, så lag som hallar eller er folda, er vippa eller folda etterpå) og lateral
+      samanheng. Prinsippet gjeld ikkje band i gneis, fordi dei er laga av trykk og varme og ikkje av
+      avsetjing.
+    tekst_elev: >-
+      Eldst nedst, yngst øvst, når laga ikkje er snudde. Bruk det berre på lag som er avsette, ikkje
+      på band i gneis.
+    doeme: >-
+      I eit konglomerat som ligg på ein diskordans, og med sandstein over, kom konglomeratet først og
+      sandsteinen etterpå. Hallar begge, vart dei vippa etter at sandsteinen var avsett.
+    misoppfatning: >-
+      At det nedste bandet i ein gneis er eldst. Banda i gneisen i Bergen vart laga på same tid, djupt
+      nede, og er ikkje lag.
+    djupn:
+      - >-
+        Kvifor gjeld ikkje superposisjon for banda i gneisen i Ulriken?
+    byggjer_paa: [relativ-og-absolutt-datering, bergartsgruppene]
+
+  - id: kryssande-relasjonar
+    type: omgrep
+    nivaa: 1
+    namn: Kryssande relasjonar
+    sfaerar: [geosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Ein struktur som skjer gjennom ein bergart, er yngre enn bergarten. Det gjeld gangar,
+      forkastingar, sprekker og årer. Ein sprekk som endar mot ein annan sprekk, er yngre enn den
+      han endar mot. Ein gang som skjer gjennom folierte bergartar, er yngre enn foliasjonen.
+    tekst_elev: >-
+      Det som kryssar noko anna, er yngre. Ein gang som skjer gjennom gneis, er yngre enn gneisen.
+    doeme: >-
+      Ved Ervik i Lindås skjer ein pegmatittgang gjennom bandet granulitt, så granulitten er eldre.
+      I eit svaberg endar ein sprekk mot ein annan, så den som endar, er yngst.
+    misoppfatning: >-
+      At den strukturen som ligg lenger til høgre eller øvst på eit bilete er yngst. Berre kontakten
+      mellom einingane fortel kva som kom først.
+    djupn:
+      - >-
+        Korleis kan ein kryssande relasjon gjere ein alder for éin bergart til ein minstealder for ein annan?
+    byggjer_paa: [relativ-og-absolutt-datering, sprekk-forkasting-skjersone]
+
+  - id: inneslutningar
+    type: omgrep
+    nivaa: 1
+    namn: Inneslutningar
+    sfaerar: [geosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Bitar av ein bergart inne i ein annan er eldre enn bergarten rundt. Eit flak av gneis inne i ein
+      granitt vart rive laus då magmaen trengde seg inn. Rullesteinar i eit konglomerat fanst før
+      konglomeratet. Eit fossil eller zirkonkorn i ein sedimentær bergart kan òg vere eldre enn laget.
+    tekst_elev: >-
+      Det som ligg inne i ein bergart, er eldre enn bergarten rundt. Rullesteinar fanst før
+      konglomeratet dei ligg i.
+    doeme: >-
+      Moberg-konglomeratet ved Os har rullesteinar frå havbotnen på Gullfjellet, så havbotnen er
+      eldre. Ved Hølonda ligg zirkonkorn på 3635 millionar år i ein sandstein frå om lag 470
+      millionar år sidan.
+    misoppfatning: >-
+      At alderen på eit korn i ein sedimentær bergart seier kor gammal bergarten er. Han seier kva
+      alder kornet har, og sandsteinen kan berre vere yngre.
+    byggjer_paa: [relativ-og-absolutt-datering]
+
+  - id: diskordans
+    type: omgrep
+    nivaa: 1
+    namn: Diskordans
+    sfaerar: [geosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Ein diskordans er ei flate der lag manglar, fordi noko vart erodert bort eller aldri avsett.
+      Yngre lag ligg over flata. Han står for eit tidsrom som ikkje er att i fjellet, og kan vere
+      hundrevis av millionar år. Han viser at fjellet under kom opp til overflata og vart erodert før
+      nye lag vart avsette.
+    tekst_elev: >-
+      Ein diskordans er ei flate der lag manglar. Over han ligg yngre lag, og under han er det eit
+      tidsrom du ikkje ser spor etter.
+    doeme: >-
+      På Sandviksfjellet ligg konglomeratet på gneisen med ein diskordans imellom. Skuringsstriper med
+      morene oppå er òg ein diskordans: berggrunn over 400 millionar år gammal under lausmassar på om
+      lag 12 000 år.
+    misoppfatning: >-
+      At lag alltid ligg i ein samanhengande serie. Ein diskordans er ei flate der ein stor del av
+      historia manglar.
+    djupn:
+      - >-
+        Kva fortel konglomeratet på Sandviksfjellet om kva som skjedde før og etter at det vart avsett?
+    byggjer_paa: [superposisjon]
+
+  - id: lese-tverrsnitt
+    type: prosedyre
+    nivaa: 1
+    namn: Lese eit tverrsnitt
+    sfaerar: [geosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Gå fram i steg. Finn det eldste (det som blir kryssa av eller ligg under alt anna). Finn kva som
+      kryssar kva, ved å gå gjennom kvar gang, forkasting og intrusjon. Finn diskordansane. Ta med
+      hendingar som ikkje er bergartar: folding, vipping og erosjon. Skriv rekkjefølgja, eldst nedst og
+      yngst øvst, og grunngi kvar plass med eit prinsipp. Sjekk til slutt kva du ikkje kan ordne:
+      einingar utan kontakt med kvarandre kan ikkje ordnast.
+    tekst_elev: >-
+      Finn det eldste først. Sjå kva som kryssar kva, finn diskordansane, og ta med folding og
+      erosjon. Skriv rekkjefølgja og grunngi kvart steg. Skriv òg kva du ikkje kan avgjere.
+    doeme: >-
+      Gneis A er kryssa av granitt B med flak av A i. Ein diskordans C kuttar begge. Konglomerat D og
+      sandstein E ligg oppå, vippa, og forkasta av F. Gangen G skjer F. Morene H ligg øvst. Rekkjefølgja
+      er A, B, erosjon, D, E, vipping, F, G, erosjon, H.
+    misoppfatning: >-
+      At alt kan ordnast, eller at ei eining er yngre fordi ho ligg lenger til høgre. To einingar utan
+      kontakt kan ikkje datere kvarandre.
+    byggjer_paa: [superposisjon, kryssande-relasjonar, inneslutningar, diskordans]
+
+  - id: halveringstid
+    type: omgrep
+    nivaa: 1
+    namn: Halveringstid
+    sfaerar: []
+    km: [km04]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Nokre atom er ustabile og blir brotne ned til andre atom. Det opphavlege atomet er mor-atomet
+      og det nye er dotter-atomet, og atoma forsvinn ikkje, dei blir til noko anna. Kvart atom blir
+      brote ned tilfeldig, men for svært mange atom er halvparten att etter éi halveringstid, ein
+      firedel etter to og ein åttedel etter tre. Halveringstida endrar seg ikkje med temperatur eller
+      trykk, så ho kan brukast som klokke. Alderen er tal på halveringstider gonger halveringstida.
+    tekst_elev: >-
+      Halveringstida er tida det tek før halvparten av mor-atoma er brotne ned. Etter to er ein
+      firedel att. Tel du kor mykje som er att, finn du alderen.
+    doeme: >-
+      Karbon-14 har halveringstid om lag 5700 år, kalium-40 om lag 1,25 milliardar år og uran-238 om
+      lag 4,47 milliardar år. I trekol med ein åttedel att av karbon-14 har det gått tre
+      halveringstider, altså om lag $3 \cdot 5700 = 17\,100$ år.
+    misoppfatning: >-
+      At halveringstida er halvparten av tida til alt er borte, som i eit timeglas. Det er ein
+      eksponentiell nedgang: etter to halveringstider er ein firedel att, ikkje null.
+    byggjer_paa: [atom-og-grunnstoff]
+
+  - id: karbon-14
+    type: forklaring
+    nivaa: 1
+    namn: Karbon-14 og kvifor han ikkje dater bergartar
+    sfaerar: [biosfaeren, atmosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Karbon-14 startar klokka når ein organisme døyr og sluttar å ta opp karbon. Brukbart tidsrom er
+      frå om lag 100 til om lag 55 000 år. Med ei halveringstid på om lag 5700 år er det ingenting att
+      å måle i ein bergart som er millionar av år gamal. Dessutan inneheld ein granitt ikkje
+      organisk materiale som tok opp karbon medan det levde. Metoden må kalibrerast, fordi mengda
+      karbon-14 i lufta har variert.
+    tekst_elev: >-
+      Karbon-14 passar for noko som har levd, og berre for dei siste om lag 55 000 åra. I ein bergart
+      på millionar av år er alt karbon-14 for lengst borte.
+    doeme: >-
+      Skjel under morenen på Herdla er daterte til $10\,540 \pm 130$ karbon-14-år, og ein einerkvist
+      i Eidfjord viser at det voks einer der for om lag 11 200 år sidan.
+    misoppfatning: >-
+      At karbon-14 kan datere alt gammalt, også bergartar. Han gjeld berre organisk materiale og ei
+      tidsramme på titusenar av år.
+    byggjer_paa: [halveringstid, fotosyntese-karbon]
+
+  - id: radiometriske-metodar
+    type: omgrep
+    nivaa: 2
+    namn: Radiometriske metodar
+    sfaerar: [geosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Ulike metodar passar til ulike spørsmål, fordi halveringstidene og hendinga som startar klokka er
+      ulike. Uran-bly i zirkon dater når krystallen veks, oftast når magma størknar. Kalium-argon og
+      argon-argon dater når eit kaliumhaldig mineral, til dømes glimmer, blir kaldt nok til å halde på
+      argonet. Rubidium-strontium dater når minerala veks og blir lukka. Ein alder har alltid uvisse,
+      og den største feilkjelda er ofte at alderen høyrer til ei anna hending enn du trur: glimmer kan
+      ha mista argon, og zirkon kan ha ein gammal kjerne.
+    tekst_elev: >-
+      Kvar metode startar klokka ved si hending, og passar til sitt tidsrom. Vel metoden etter kva du
+      vil vite, og sjekk kva hending alderen gjeld.
+    doeme: >-
+      Gneisen ved Lakselv er om lag 3002 millionar år (uran-bly i zirkon). Ein pegmatittgang ved Ervik
+      er $428 \pm 5{,}5$ millionar år. Ved Fonnes har zirkonen i ein gang på om lag 418 millionar år
+      kjernar på om lag 1036 millionar år.
+    misoppfatning: >-
+      At talet etter $\pm$ seier om alderen høyrer til den hendinga ein trur. Det seier berre kor
+      sikker målinga er.
+    byggjer_paa: [halveringstid, relativ-og-absolutt-datering]
+
+  - id: stratigrafi
+    type: omgrep
+    nivaa: 2
+    namn: Stratigrafi og tidsskalaen
+    sfaerar: [geosfaeren]
+    km: [km04]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Stratigrafi er læra om lagrekkjer: kva lag som ligg kvar, kva dei er og kor gamle dei er. Ein
+      kan dele lag etter bergarten (litostratigrafi), etter fossila (biostratigrafi) eller etter tida
+      (kronostratigrafi), og grensene fell ikkje alltid saman. Fossil følgjer kvarandre i same
+      rekkjefølgje over heile verda (faunarekkjefølgje), og ledefossil som graptolittar knyter lag
+      saman. Tidsskalaen vart først laga med relativ datering, og absolutt datering har gitt grensene
+      tal.
+    tekst_elev: >-
+      Stratigrafi er læra om lagrekkjer. Fossil gir rekkjefølgje og ledefossil knyter lag saman, men
+      tala kjem frå absolutt datering.
+    doeme: >-
+      I Ulven-synklinalen sør for Bergen er det graptolittar frå tidleg silur, og laga er 439–436
+      millionar år gamle.
+    misoppfatning: >-
+      At same bergart tyder same alder. Eit sandsteinlag kan vere avsett tidlegare i éin ende av eit
+      basseng enn i den andre.
+    byggjer_paa: [superposisjon, relativ-og-absolutt-datering]

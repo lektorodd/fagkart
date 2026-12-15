@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir, openSide } from './browser.mjs';
+import { openMap, skip, viewerDir, openSide, pickMode, modeShown } from './browser.mjs';
 
 const MAP = path.join('..', 'dist', 'S2.json');
 const opts = { skip: skip || (fs.existsSync(path.join(viewerDir, MAP)) ? false : 'no dist/S2.json') };
@@ -65,7 +65,7 @@ test('"Lett å blande med" stands in the card without opening a section', opts, 
     assert.equal(c.open, 0);
     assert.doesNotMatch(c.other, /Forvekslast med/);
     // the same in the teacher view
-    await page.click('#modeSeg button[data-mode="laerar"]');
+    await pickMode(page, 'laerar');
     await page.evaluate(() => window.__fk.select('S2/gjennomsnitt-standardavvik-data', { center: false }));
     c = await card();
     assert.equal(c.conf, 3);

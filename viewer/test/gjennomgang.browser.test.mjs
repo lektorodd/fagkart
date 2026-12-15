@@ -179,12 +179,12 @@ test('teacher view: its own walk-through (4 steps) the first time, remembered ap
   const { page, errors, close } = await tourPage();
   try {
     await page.waitForSelector('.fktour');
-    assert.equal(await count(page), '1 av 4', 'four steps for the teacher');
+    assert.equal(await count(page), '1 av 4', 'four steps for the teacher (a flat map: no "Berre kjernen" step)');
     const texts = [];
     for (let i = 0; i < 4; i++) { texts.push(await page.textContent('.fktour-text')); if (i < 3) await page.click('[data-t="next"]'); }
     assert.match(texts[0], /Trykk på eit tema/);
     assert.match(texts[1], /«Markering» markerer/, 'on a wide screen the step is the button on the rail');
-    assert.match(texts[2], /Kopier elevlenkje/);
+    assert.match(texts[2], /Vis kartet for: Elev.*Kopier elevlenkje/, '"Lærar | Elev" is under Vising');
     assert.match(texts[3], /Hjelp/);
     await page.click('[data-t="next"]');
     assert.equal(await open(page), false);
@@ -205,7 +205,7 @@ test('teacher view: its own walk-through (4 steps) the first time, remembered ap
     await page.click('[data-t="skip"]');
     await goto(page, '?vising=elev');
     assert.equal(await open(page), true, 'the student view still gets its own');
-    assert.match(await page.textContent('.fktour-text'), /Tema, Kart og Detalj/);
+    assert.match(await page.textContent('.fktour-text'), /kart du zoomar i/);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

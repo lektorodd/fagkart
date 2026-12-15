@@ -17,7 +17,8 @@ const shown = (page) => page.evaluate(() => {
   const fk = window.__fk, cy = window.__cy;
   const drawn = cy.nodes('[kind="node"]').map((n) => n.id());
   return { drawn, tema: fk.state.tema, kjerne: fk.state.kjerne, detaljHidden: !document.querySelector('[data-level="detalj"]') || document.querySelector('[data-level="detalj"]').hidden,
-    altHidden: document.getElementById('swAlt').closest('label').hidden, row: !document.getElementById('swKjerneRow').hidden };
+    altHidden: document.getElementById('swAlt').closest('label').hidden, row: !document.getElementById('kjSeg').hidden,
+    on: document.querySelector('#kjSeg [aria-checked="true"]').dataset.kjerne === '1' };
 });
 const level2 = (jsonPath) => {
   const data = JSON.parse(fs.readFileSync(path.join(viewerDir, jsonPath), 'utf8'));
@@ -34,9 +35,12 @@ test('Berre kjernen: no level 2 node on the surface, in a tema or in the search,
     assert.equal(s.kjerne, false);
     await page.evaluate(() => window.__fk.setShowAll(true));
     assert.ok((await shown(page)).drawn.some((id) => L2.has(id)), 'level 2 nodes are drawn before');
-    await page.evaluate(() => { window.__fk.setShowAll(false); window.__fk.setKjerne(true); });
+    await page.evaluate(() => window.__fk.setShowAll(false));
+    assert.equal(await page.isVisible('#stageBar #kjSeg'), true, '"Berre kjernen | Alt" is in the bar over the map');
+    await page.click('#kjSeg [data-kjerne="1"]');
     s = await shown(page);
     assert.equal(s.kjerne, true);
+    assert.equal(s.on, true, '"Berre kjernen" is pressed');
     assert.deepEqual(s.drawn.filter((id) => L2.has(id)), [], 'no level 2 node on the surface');
     assert.equal(s.detaljHidden, true, 'no Detalj button');
     assert.equal(s.altHidden, true, 'no "Vis alle omgrep og metodar"');
@@ -45,6 +49,7 @@ test('Berre kjernen: no level 2 node on the surface, in a tema or in the search,
       await page.waitForFunction((c) => window.__fk.state.tema === c && !window.__cy.animated(), cid, { timeout: 10000 });
       const t = await shown(page);
       assert.deepEqual(t.drawn.filter((id) => L2.has(id)), [], `no level 2 node in the tema ${cid}`);
+      assert.equal(await page.isVisible('#kjSeg'), true, `the switch stays in the tema ${cid}`);
       const off = await page.evaluate(() => window.__cy.edges().filter((e) => e.source().empty() || e.target().empty()).length);
       assert.equal(off, 0);
       const tight = await page.evaluate((c) => !!window.__fk.LAYOUT.temaKjerne && !!window.__fk.LAYOUT.temaKjerne[c], cid);
@@ -73,7 +78,7 @@ test('Berre kjernen: ?kjerne=1 turns it on, and the choice is remembered per map
     await page.goto(url + '?kjerne=1');
     await page.waitForSelector('html[data-ready="1"]');
     assert.equal(await page.evaluate(() => window.__fk.state.kjerne), true);
-    assert.equal(await page.evaluate(() => document.getElementById('swKjerne').checked), true);
+    assert.equal(await page.getAttribute('#kjSeg [data-kjerne="1"]', 'aria-checked'), 'true');
     // the link alone is not remembered; the switch is
     await page.goto(url);
     await page.waitForSelector('html[data-ready="1"]');
@@ -91,7 +96,7 @@ test('Berre kjernen: ?kjerne=1 turns it on, and the choice is remembered per map
 test('Berre kjernen: a flat map (no nivaa) has no switch', { skip }, async () => {
   const { page, close } = await openMap(FLAT);
   try {
-    assert.equal(await page.evaluate(() => document.getElementById('swKjerneRow').hidden), true);
+    assert.equal(await page.evaluate(() => document.getElementById('kjSeg').hidden), true);
     assert.equal(await page.evaluate(() => window.__fk.state.kjerne), false);
   } finally { await close(); }
 });

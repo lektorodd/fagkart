@@ -32,16 +32,17 @@ test('the map opens at Tema with one box per tema and arrows with numbers betwee
   const { page, errors, close } = await openMap(MAP);
   try {
     assert.equal((await level(page)).level, 'tema');
-    assert.deepEqual(await page.$$eval('#levelBtns button', (bs) => bs.map((b) => b.textContent)), ['Linjer', 'Tema', 'Kart']); // Detalj is Kart zoomed in, no button of its own
+    assert.deepEqual(await page.$$eval('#levelBtns button', (bs) => bs.filter((b) => !b.hidden).map((b) => b.textContent)), ['Linjer', 'Kart']); // Tema, Kart and Detalj are one surface zoomed: one button, "Kart", that opens it at the temaa
     assert.equal(await page.evaluate(() => !!document.querySelector('#stageBar #levelBtns')), true, 'the levels are in the stage bar');
     assert.equal(await page.$('#viewTabs'), null, 'no separate views any more');
     const info = await page.evaluate(() => ({
-      boxes: window.__cy.nodes('[kind="carea"]').length, clusters: window.__fk.CLUSTERS.length,
+      boxes: window.__cy.nodes('[kind="carea"]').length, clusters: window.__fk.CLUSTERS.length, temaa: window.__fk.CLUSTERS.filter((c) => c !== 'forkunnskap').length,
       arrows: window.__cy.edges('[?meta]').filter((e) => !e.hasClass('zoff')).length, counts: window.__cy.edges('[?meta]').every((e) => Number(e.data('count')) > 0),
       nodesShown: window.__cy.nodes('[kind="node"]').filter((n) => !n.hasClass('zoff')).length,
     }));
     assert.equal(info.boxes, info.clusters);
-    assert.ok(info.arrows >= info.clusters - 1 && info.counts, JSON.stringify(info));
+    // only direct arrows between the temaa, none from Forkunnskapar (the tema overview, PR 48): the temaa are still joined
+    assert.ok(info.arrows >= info.temaa - 1 && info.counts, JSON.stringify(info));
     assert.equal(info.nodesShown, 0, 'far out only the boxes are drawn');
     assert.deepEqual(errors, []);
   } finally { await close(); }
@@ -51,15 +52,16 @@ test('the buttons are shortcuts to the zoom levels, and the zoom alone decides t
   const { page, errors, close } = await openMap(MAP);
   try {
     const pressed = () => page.$$eval('#levelBtns button[aria-pressed="true"]', (bs) => bs.map((b) => b.dataset.level));
-    for (const lv of ['kart', 'detalj', 'tema', 'detalj']) {
-      if (lv === 'detalj') await page.evaluate(() => window.__fk.goLevel('detalj')); // the zoom; "Kart" stays pressed
-      else await page.click(`#levelBtns button[data-level="${lv}"]`);
+    // "Kart" opens the surface at its top (the temaa); the zoom (here goLevel) goes on to Kart and Detalj, and "Kart" stays pressed
+    for (const [how, lv] of [['click', 'tema'], ['zoom', 'kart'], ['zoom', 'detalj'], ['click', 'tema']]) {
+      if (how === 'zoom') await page.evaluate((l) => window.__fk.goLevel(l), lv);
+      else await page.click('#levelBtns button[data-level="kart"]');
       await glided(page);
       assert.equal((await level(page)).level, lv);
-      assert.deepEqual(await pressed(), [lv === 'detalj' ? 'kart' : lv]);
+      assert.deepEqual(await pressed(), ['kart']);
     }
     // zooming by hand glides through the levels: boxes open (level 1 nodes appear), then the satellites
-    await page.click('#levelBtns button[data-level="tema"]');
+    await page.click('#levelBtns button[data-level="kart"]');
     await glided(page);
     const seen = [];
     // [anchor, factor]: Tema, on the way to Kart, Kart, a little past Kart, Detalj, well past Detalj
@@ -138,7 +140,7 @@ test('a map without nivaa is laid out flat: all its nodes are on the surface', {
     const r = await page.evaluate(() => ({ nodes: window.__cy.nodes('[kind="node"]').length, placed: Object.keys(window.__fk.LAYOUT.nodes).length, level: window.__fk.KART.level, areas: window.__cy.nodes('[kind="carea"]').length }));
     assert.equal(r.level, 'tema');
     assert.ok(r.nodes > 10 && r.nodes === r.placed && r.areas >= 2, JSON.stringify(r));
-    await page.click('#levelBtns button[data-level="kart"]');
+    await page.evaluate(() => window.__fk.goLevel('kart'));
     await wait(page, 700);
     assert.ok((await page.evaluate(() => window.__cy.nodes('[kind="node"]').filter((n) => !n.hasClass('zoff')).length)) > 0);
     assert.deepEqual(errors, []);
@@ -161,6 +163,9 @@ test('the details come in at readable text, and the text size moves the anchors'
     assert.ok(s.k > k0 * 1.2, JSON.stringify({ k0, ...s }));
     assert.equal(s.saved, 'stor');
     assert.equal(s.pressed, 'stor');
+    // the line map and the card follow: they are zoomed by the same factor
+    const zooms = () => page.evaluate(() => [getComputedStyle(document.querySelector('.ln-lines')).zoom, getComputedStyle(document.querySelector('#panel > .head') || document.getElementById('app')).getPropertyValue('--stor').trim()]);
+    assert.deepEqual(await zooms(), ['1.25', '1.25']);
     await page.click('#tekstSeg button[data-tekst="normal"]');
     assert.deepEqual(errors, []);
   } finally { await close(); }
@@ -176,7 +181,7 @@ test('"Vis alle omgrep og metodar" draws every node at every zoom, and the butto
       all2: window.__cy.nodes('[lvl=2]').length,
       pressed: [...document.querySelectorAll('#levelBtns button[aria-pressed="true"]')].map((b) => b.dataset.level),
     }));
-    await page.click('#levelBtns button[data-level="tema"]');
+    await page.click('#levelBtns button[data-level="kart"]');
     await wait(page, 700);
     const off = await shown();
     assert.equal(off.l2, 0, 'without the switch the zoom hides the details far out');
@@ -185,7 +190,7 @@ test('"Vis alle omgrep og metodar" draws every node at every zoom, and the butto
     await wait(page, 300);
     const on = await shown();
     assert.equal(on.level, 'tema');
-    assert.deepEqual(on.pressed, ['tema']);
+    assert.deepEqual(on.pressed, ['kart']);
     assert.ok(on.l1 > 0 && on.l2 === on.all2, JSON.stringify(on));
     assert.equal(await page.evaluate(() => localStorage.getItem('fagkart.visAlt')), 'pa');
     await page.locator('.switch:has(#swAlt)').click();
@@ -276,7 +281,7 @@ test('a phone: the map swiped far away gives "Vis heile kartet", which brings it
   const { page, errors, close } = await openMap(MAP, [], { viewport: { width: 390, height: 844 }, hasTouch: true });
   try {
     assert.equal(await page.isHidden('#homeBtn'), true, 'the map is in view: no button');
-    assert.equal(await page.getAttribute('#levelBtns [data-level="tema"]', 'title'), 'Vis heile kartet');
+    assert.match(await page.getAttribute('#levelBtns [data-level="kart"]', 'title'), /^Heile kartet/);
     // six fast swipes upwards: the view far below the map
     for (let i = 0; i < 6; i++) await page.evaluate(() => { window.__cy.panBy({ x: 0, y: -1400 }); }); // (no return: the Cytoscape object is too big to send back)
     await framed(page); await framed(page);

@@ -1,0 +1,171 @@
+klynge: jordsystem
+namn: Jordsystema og djup tid
+nodar:
+
+  - id: sfaerane
+    type: omgrep
+    nivaa: 1
+    namn: Sfærane
+    sfaerar: []
+    km: [km01]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Jorda blir delt i fem sfærar: geosfæren (fast jord), hydrosfæren (vatn), kryosfæren (is og frosen jord),
+      atmosfæren og biosfæren. Sfærane er analytiske omgrep og ikkje rom med veggar: eit stoff eller ein stad kan høyre
+      til fleire. Kvar ein trekkjer grensene, kjem an på kva ein vil finne ut. Det faglege poenget er kva som går mellom
+      sfærane.
+    tekst_elev: >-
+      Jorda har fem sfærar: geosfæren, hydrosfæren, kryosfæren, atmosfæren og biosfæren. Dei er ord som hjelper oss å tenkje,
+      ikkje rom med veggar. Det viktige er kva som går mellom dei.
+    doeme: >-
+      Vatnet i ein isbre høyrer til både kryosfæren og hydrosfæren. Ei myr er geosfære, hydrosfære og biosfære på same tid.
+    misoppfatning: >-
+      At kvar ting høyrer til nøyaktig éin sfære, og at geosfæren berre er berget ein ser. Mantelen og kjernen er òg geosfære.
+    djupn:
+      - >-
+        Vel ein stad du kjenner. Skildre minst tre koplingar mellom sfærane der.
+
+  - id: lager-og-straum
+    type: omgrep
+    nivaa: 1
+    namn: Lager og straum
+    sfaerar: []
+    km: [km01]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Eit lager (reservoar) er mengda av eit stoff innanfor ei grense. Ein straum (fluks) er kor mykje som går inn i eller ut av
+      lageret per tid. Lageret endrar seg berre når straumen inn og straumen ut er ulike. Eit lite overskot år etter år kan fylle
+      opp eit stort lager, sjølv om begge straumane er store.
+    tekst_elev: >-
+      Eit lager er kor mykje det er av noko, til dømes vatn i ein innsjø. Ein straum er kor mykje som kjem inn eller går ut per tid.
+      Lageret endrar seg berre når straumen inn og ut er ulike.
+    doeme: >-
+      Ein innsjø får vatn frå ein bekk og nedbør og mistar vatn gjennom fordamping og utløp. Renn det meir inn enn ut, stig vassstanden.
+    misoppfatning: >-
+      At store straumar gir eit lager som endrar seg mykje. Er straumen inn og ut nesten like, held lageret seg nesten likt,
+      sjølv om begge er store.
+    djupn:
+      - >-
+        Både straumen inn og straumen ut av eit lager er store, men nesten like. Kva skjer med lageret? Kva skjer om skilnaden er liten, men varer i hundre år?
+
+  - id: tilbakekopling
+    type: omgrep
+    nivaa: 1
+    namn: Tilbakekopling
+    sfaerar: []
+    km: [km01]
+    kjerneelement: [jordsystem, modellering]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Eit pådriv endrar systemet utanfrå. Ei tilbakekopling er ei endring som set i gang noko som kjem tilbake og endrar den første
+      endringa; det må vere ein veg tilbake. Ei forsterkande (positiv) tilbakekopling gjer endringa større, ei dempande (negativ)
+      gjer ho mindre. Positiv og negativ tyder ikkje godt og dårleg. Ei dempande tilbakekopling fører ikkje alltid systemet tilbake
+      dit det var.
+    tekst_elev: >-
+      Ei tilbakekopling er når ei endring set i gang noko som kjem tilbake og påverkar den første endringa. Forsterkande gjer endringa
+      større, dempande gjer ho mindre.
+    doeme: >-
+      Forsterkande: det blir varmare, is og snø smeltar, bar bakke og ope hav er mørkare og tek opp meir sollys, og det blir endå varmare.
+    misoppfatning: >-
+      At ei negativ tilbakekopling er dårleg. Dempande tilbakekopling er heller ikkje det same som ein straum: at $\mathrm{CO_2}$
+      går frå lufta ned i havet er ein straum, fordi det ikkje finst ein veg tilbake som endrar årsaka.
+    djupn:
+      - >-
+        Forklar kvifor forvitring er ei dempande tilbakekopling, og kvifor ho ikkje kan løyse klimaproblemet.
+    byggjer_paa: [lager-og-straum, drivhuseffekt]
+    forvekslast_med: [lager-og-straum]
+
+  - id: raske-og-langsame-prosessar
+    type: forklaring
+    nivaa: 1
+    namn: Raske og langsame prosessar
+    sfaerar: []
+    km: [km01]
+    kjerneelement: [jordsystem]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Prosessane i jordsystema går i svært ulikt tempo, frå sekund til millionar av år. Kvar sfære har både raske og langsame prosessar,
+      så geosfæren er ikkje berre sakte og atmosfæren ikkje berre rask. Karbonkretsløpet har eit kort løp gjennom planter på månader og
+      eit langt løp gjennom bergartar, forvitring, havbotn og vulkanar på millionar av år. Forvitring av silikatbergartar er ei dempande
+      tilbakekopling («termostaten»), men svært treg og kan ikkje rette opp utsleppa våre i løpet av nokre tiår.
+    tekst_elev: >-
+      Nokre prosessar tek sekund, andre millionar av år. Eit jordskjelv er rask geosfære. Ei fjellkjede er sakte geosfære. Karbon går òg både
+      fort og sakte.
+    doeme: >-
+      Ei bølgje slår mot land på sekund, ein flaum varer i dagar, ein isbre veks over hundreår og ei fjellkjede blir bygd og sliten ned over
+      hundrevis av millionar år. Djupvatn i havet kan bruke tusen år på å kome opp att.
+    misoppfatning: >-
+      At naturen sjølv rettar opp klimaendringane. Forvitringa dempar oppvarming, men ho brukar hundretusenvis av år og er altfor treg
+      til å rette opp utsleppa våre dei neste tiåra.
+    byggjer_paa: [lager-og-straum, fotosyntese-karbon]
+
+  - id: djup-tid
+    type: representasjon
+    nivaa: 1
+    namn: Djup tid og den geologiske tidsskalaen
+    sfaerar: [geosfaeren]
+    km: [km01, km04]
+    kjerneelement: [jordsystem]
+    verbnivaa: bruke
+    tekst_laerar: >-
+      Jorda er om lag 4,54 milliardar år gammal. Alderen kjem ikkje frå den eldste bergarten, for jordoverflata blir heile tida fornya, men frå
+      blyisotopar i meteorittar og bergartar. Den geologiske tidsskalaen deler historia i eon, æra og periodar med grenser der jorda endra
+      seg mykje. Mange tabellar viser like store boksar for kvar periode og gir feil inntrykk: prekambrium er nesten 90 % av jordhistoria.
+      Tjukke lag treng ikkje bety lang tid.
+    tekst_elev: >-
+      Jorda er om lag 4,5 milliardar år gammal. Tidsskalaen deler historia i periodar, til dømes kambrium, devon og kvartær i denne rekkjefølgja.
+      Prekambrium er nesten 90 % av tida, sjølv om tabellar får det til å sjå kort ut.
+    doeme: >-
+      Gneisen i Ulriken er over 1,5 milliardar år, frå proterozoikum. Kaledonidane vart bygde for om lag 425–405 millionar år sidan, i silur og
+      tidleg devon. Dinosaurane forsvann for 66 millionar år sidan.
+    misoppfatning: >-
+      At ein vanleg tidstabell med like store boksar viser kor lenge kvar periode varte. Eit anna: at jorda sin alder er alderen til den
+      eldste bergarten.
+    djupn:
+      - >-
+        Forklar kvifor ein vanleg tidstabell gjev feil inntrykk av jordhistoria, og korleis du ville vist det betre.
+    byggjer_paa: [raske-og-langsame-prosessar]
+
+  - id: relativt-havnivaa
+    type: forklaring
+    nivaa: 1
+    namn: Relativt havnivå
+    sfaerar: [hydrosfaeren, geosfaeren, kryosfaeren]
+    km: [km01, km06]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Relativt havnivå er havnivået målt mot land, og endrar seg både når havet stig og når landet stig. Havet stig fordi is på land smeltar og
+      havvatnet utvidar seg ved oppvarming. Landet i Noreg hevar seg framleis etter istida, mest på Austlandet og nesten ikkje i sørvest.
+      Relativt havnivå i Oslo sokk frå 1960 til 2022 med 2,3 mm i året, fordi landet der hevar seg fortare enn havet stig. I Bergen stig det meir, og framskrivingane for 2100 er større i Bergen enn i Oslo. Dagens ismelting i Arktis gir ekstra landheving.
+    tekst_elev: >-
+      Relativt havnivå er havet målt mot land. Landet hevar seg mest rundt Oslo og lite ved Bergen. Difor stig havet meir i Bergen enn i Oslo, sjølv
+      om det er same hav.
+    doeme: >-
+      Venta endring i relativt havnivå til 2100 med høge utslepp: om lag $0{,}32$ m i Oslo og $0{,}61$ m i Bergen.
+    misoppfatning: >-
+      At havet stig like mykje overalt. Relativt havnivå er havet målt mot land, og landet hevar seg ulikt frå stad til stad.
+    djupn:
+      - >-
+        Forklar kvifor havet stig meir i Bergen enn i Oslo, og kva sfærar som er med.
+
+  - id: antropocen
+    type: omgrep
+    nivaa: 2
+    namn: Antropocen
+    sfaerar: []
+    km: [km01]
+    kjerneelement: [jordsystem, mennesket]
+    verbnivaa: forklare
+    tekst_laerar: >-
+      Antropocen er namnet på tida der menneska påverkar jordsystema så mykje at nokre vil kalle henne ein eigen geologisk epoke. I 2024 stemde
+      geologane nei til å gjere antropocen til ein offisiell epoke. Ordet blir likevel brukt som namn på tida med stor menneskeleg påverknad.
+    tekst_elev: >-
+      Antropocen er eit namn på tida der menneske påverkar jorda sterkt. Geologane har ikkje godkjent han som ein offisiell epoke.
+    doeme: >-
+      Menneskeleg påverknad av karbonkretsløpet gjennom utslepp, og fyllingar som har flytta grensa mellom hav og land ved Store Lungegårdsvann i Bergen.
+    misoppfatning: >-
+      At antropocen er ein offisiell epoke på den geologiske tidsskalaen. Geologane sa nei i 2024.
+    byggjer_paa: [sfaerane, djup-tid]

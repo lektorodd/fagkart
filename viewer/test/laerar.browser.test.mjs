@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir, TOUR_DONE } from './browser.mjs';
+import { openMap, skip, viewerDir, TOUR_DONE, pickMode, modeShown, openSide } from './browser.mjs';
 
 const MAP = 'fixtures/DEMO-01.json';
 const OUT = path.join(viewerDir, 'skjermbilete', '20f');
@@ -35,7 +35,7 @@ test('"Markering" on the rail, then "Ny markering": Årsplan Årsplan, "Lag", an
   const { page, errors, close } = await openMap(MAP);
   try {
     assert.equal((await page.textContent(MK)).trim(), 'Markering');
-    assert.equal(await page.isHidden('[data-layer-btn="markering"]'), true, 'the top bar button is for the narrow screen');
+    assert.equal(await page.isHidden('[data-layer-btn="markering"]'), true, 'the top bar button is for host mode: a phone has «Meny»');
     await page.click(MK);
     assert.equal(await page.isVisible('#side [data-mk-act="opne"]'), true, 'the rail opens the section as it is: "Ny markering" and "Hent frå fil"');
     await page.click('#side [data-mk-act="ny"]');
@@ -120,7 +120,7 @@ test('the help box for the teacher: three lines, "Kopier elevlenkje", "Hjelp" on
     assert.match(t, /Kopier elevlenkje/);
     assert.match(t, /Lenkja er kopiert|Kopier lenkja i feltet/);
     await page.click('#helpClose');
-    await page.click('#modeSeg [data-mode="elev"]');
+    await pickMode(page, 'elev');
     await page.click('#helpBtn');
     assert.equal(await page.isHidden('#helpLaerar'), true, 'not for students');
     assert.deepEqual(errors, []);
@@ -176,7 +176,7 @@ test('touch (iPad 820×1180): no key numbers or key tips in the marking; 44 px b
     t = await touchPage(first, { width: 820, height: 1180 });
     const { page } = t;
     assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), true);
-    await page.tap('[data-layer-btn="markering"]');
+    await openSide(page, 'markering', { tap: true });
     await page.tap('#side [data-mk-act="lag"]');
     await page.waitForTimeout(200);
     assert.equal(await page.isHidden('#side [data-mk-sub-tastar]'), true, '"Hurtigtastar" is gone');
@@ -188,7 +188,7 @@ test('touch (iPad 820×1180): no key numbers or key tips in the marking; 44 px b
     const small = await page.$$eval('#side .mk-open .btn, #side .mk-btn', (bs) => bs.filter((b) => b.offsetParent && b.getBoundingClientRect().height < 43.5).map((b) => b.textContent));
     assert.deepEqual(small, [], 'every button is at least 44 px');
     await page.evaluate(() => { document.querySelector('#panel .close').click(); });
-    await page.tap('[data-layer-btn="markering"]');
+    await openSide(page, 'markering', { tap: true });
     await page.waitForTimeout(300);
     await shot(page, 'ipad-markering.png');
     assert.deepEqual(t.errors, []);
@@ -213,7 +213,7 @@ test('screenshots: the walk-through, the marking after "Lag", the coverage table
     await shot(page, 'pc-dekning.png');
     t = await touchPage(first, { width: 820, height: 1180 });
     const p = t.page;
-    await p.tap('[data-layer-btn="markering"]');
+    await openSide(p, 'markering', { tap: true });
     await p.tap('#side [data-mk-act="lag"]');
     await p.waitForTimeout(300);
     await shot(p, 'ipad-etter-lag.png');

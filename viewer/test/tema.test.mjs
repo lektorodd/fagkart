@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { temaSlot, TEMA_SLOTS, countText, countParts } from '../src/tema.js';
+import { temaSlot, TEMA_SLOTS, groupTone, countText, countParts } from '../src/tema.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const mapsDir = path.join(here, '..', '..', 'dist');
@@ -30,9 +30,19 @@ test('the temaa of each map we have get different colours', () => {
   for (const file of maps) {
     const d = JSON.parse(fs.readFileSync(file, 'utf8'));
     const ids = (d.klyngjer || []).map((k) => k.id).filter((id) => id !== 'forkunnskap'); // forkunnskap is always grey
-    const slots = ids.map(temaSlot);
+    // with temagrupper the colour is the group colour and the tone; otherwise the slot of the id
+    const slots = d.temagrupper ? ids.map((id) => { const g = groupTone(d.temagrupper, id); return g ? `${g.farge}:${g.w.toFixed(3)}` : 'ingen gruppe'; }) : ids.map(temaSlot);
     assert.equal(new Set(slots).size, ids.length, `${path.basename(file)}: ${ids.map((id, i) => `${id}=${slots[i]}`).join(' ')}`);
   }
+});
+
+test('a group gives its colour, full tone first and light tone last, evenly between', () => {
+  const groups = [{ id: 'a', farge: 'tare', klyngjer: ['x', 'y', 'z', 'q'] }, { id: 'b', farge: 'lyng', klyngjer: ['solo'] }];
+  assert.deepEqual(['x', 'y', 'z', 'q'].map((id) => groupTone(groups, id).w.toFixed(3)), ['1.000', '0.667', '0.333', '0.000']);
+  assert.deepEqual(groupTone(groups, 'solo'), { farge: 'lyng', w: 1 });
+  assert.equal(groupTone(groups, 'other'), null);
+  assert.equal(groupTone(undefined, 'x'), null);
+  assert.equal(groupTone([{ id: 'c', farge: 'raud', klyngjer: ['x'] }], 'x'), null);
 });
 
 test('counts say omgrep and metodar, with singular and plural, and skip what is not there', () => {

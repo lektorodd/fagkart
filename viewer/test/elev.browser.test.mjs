@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openMap, skip, viewerDir, TOUR_DONE, KART_FIRST } from './browser.mjs';
+import { openMap, skip, viewerDir, TOUR_DONE, KART_FIRST, pickMode, modeShown } from './browser.mjs';
 import { realMaps } from './kart.mjs';
 
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(viewerDir, '..', 'schema', 'overlegg.schema.json'), 'utf8'));
@@ -23,8 +23,9 @@ const badges = (page) => page.evaluate(() => window.__cy.nodes('.ghost[role^="pi
 const numbers = (page) => page.evaluate(() => Object.fromEntries(window.__cy.nodes('.ghost[role="pill-new"]').filter((g) => !g.data('area') && /^\d+$/.test(g.data('label'))).map((g) => [g.data('of'), g.data('label')])));
 const evClasses = (page) => page.evaluate(() => Object.fromEntries(window.__cy.nodes('[kind="node"]').map((n) => [n.id(), ['ikkje', 'delvis', 'heilt'].find((v) => n.hasClass('ev-' + v))]).filter(([, v]) => v)));
 const isOpen = async (page) => (await page.getAttribute('#app', 'data-more')) === 'open';
-const openMore = async (page) => { if (!(await isOpen(page))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); } };
-const closeMore = async (page) => { if (await isOpen(page)) { await page.tap((await page.getAttribute('#setBtn', 'aria-expanded')) === 'true' ? '#setBtn' : '#moreBtn'); await page.waitForTimeout(300); } };
+// "Meny" opens with its sections closed the first time: the test opens them all, as a student who taps each heading
+const openMore = async (page) => { if (!(await isOpen(page))) { await page.tap('#moreBtn'); await page.waitForTimeout(300); await page.evaluate(() => document.querySelectorAll('#side > details').forEach((d) => { d.open = true; })); } };
+const closeMore = async (page) => { if (await isOpen(page)) { await page.tap('#moreBtn'); await page.waitForTimeout(300); } };
 const watch = (page, errors) => {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errors.push(m.text()); });
@@ -154,7 +155,8 @@ for (const code of realMaps) {
       await page.screenshot({ path: path.join(SHOTS, `${code}-mobil-loeype.png`) });
 
       // 4. "Last ned": the file is valid and holds the 10 marks
-      await page.tap('#setBtn'); // the file buttons are under the cog
+      await openMore(page); // the file buttons are in "Meny" (the section of the marks' file)
+      await page.evaluate(() => { const s = document.querySelector('#side [data-layer="eigenvurdering-fil"]'); s.open = true; s.scrollIntoView(); });
       await page.waitForTimeout(300);
       const [dl] = await Promise.all([page.waitForEvent('download'), page.tap('#side [data-ev-act="ned"]')]);
       const saved = path.join(fs.mkdtempSync(path.join(path.dirname(SHOTS), '.dl-')), dl.suggestedFilename());
@@ -214,10 +216,10 @@ for (const code of realMaps) {
       fs.mkdirSync(path.join(viewerDir, 'skjermbilete', '20a'), { recursive: true });
       await page.screenshot({ path: path.join(viewerDir, 'skjermbilete', '20a', 'S2-elev-nodelenkje-utan-param.png') });
       // a teacher: "Lærar" forgets the student view, "Elev" on the switch is for this visit only
-      await page.click('#modeSeg [data-mode="laerar"]');
+      await pickMode(page, 'laerar');
       await page.goto(url); await ready(page);
       assert.equal(await mode(), 'laerar');
-      await page.click('#modeSeg [data-mode="elev"]');
+      await pickMode(page, 'elev');
       assert.equal(await mode(), 'elev');
       await page.goto(url); await ready(page);
       assert.equal(await mode(), 'laerar', 'the switch did not last the reload');

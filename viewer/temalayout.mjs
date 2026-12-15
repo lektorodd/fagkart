@@ -33,9 +33,11 @@ const rectOf = (p) => ({ x1: p.x - p.w / 2, y1: p.y - p.h / 2, x2: p.x + p.w / 2
 const overlaps = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
 const pretty = (s) => { const t = String(s).replace(/[-_]/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
 
-export function ownSize(label, lvl) {
+// A map with nivaa2: ekstra writes "ekstra" in small text under the name of a level 2 node: EK_H is the room for it (the view draws the word, app.js)
+export const EK_H = 14;
+export function ownSize(label, lvl, ekstra) {
   const s = lvl === 1 ? T1 : T2, m = wrap(label, s.font, s.wrapW);
-  return { lines: m.lines, w: Math.max(s.minW, m.w + s.padX * 2), h: m.lines.length * lineH(s.font) + s.padY * 2 };
+  return { lines: m.lines, w: Math.max(s.minW, m.w + s.padX * 2), h: m.lines.length * lineH(s.font) + s.padY * 2 + (ekstra && lvl === 2 ? EK_H : 0) };
 }
 // A grey neighbour: its name, and the name of its tema under it (at most two lines, cut with a dots)
 export function greySize(label, temaLabel) {
@@ -71,7 +73,7 @@ export async function computeTemaLayouts(data, opts = {}) {
     const own = M.own.slice().sort((a, b) => a.localeCompare(b));
     const ownSet = new Set(own);
     const size = new Map();
-    for (const id of own) size.set(id, { ...ownSize(texLabel(byId.get(id).namn), lvl(byId.get(id))), l: lvl(byId.get(id)), role: 'own' });
+    for (const id of own) size.set(id, { ...ownSize(texLabel(byId.get(id).namn), lvl(byId.get(id)), data.nivaa2 === 'ekstra'), l: lvl(byId.get(id)), role: 'own' });
     for (const [ids, role] of [[M.before, 'before'], [M.after, 'after']]) {
       for (const id of ids) size.set(id, { ...greySize(texLabel(byId.get(id).namn), temaLabel(groupOf(byId.get(id)))), l: lvl(byId.get(id)), role });
     }

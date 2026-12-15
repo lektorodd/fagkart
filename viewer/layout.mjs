@@ -27,10 +27,12 @@ const GAP = 14; // minimum air between two node boxes (the arrows run in it)
 const COL_GAP = 46, ROW_GAP = 30, ASPECT = 1.75; // ASPECT: the shape we pack for (width / height of the stage); opts.aspect packs for another one (a phone held upright)
 
 const lineH = (font) => Math.ceil(font * 1.2);
-export function nodeSize(label, lvl) {
+// A map with nivaa2: ekstra writes "ekstra" in small text under the name of a level 2 node: EK_H is the room for it (the view draws the word, app.js)
+export const EK_H = 12;
+export function nodeSize(label, lvl, ekstra) {
   const s = lvl === 1 ? L1 : L2;
   const m = wrap(label, s.font, s.wrapW);
-  return { lines: m.lines, w: Math.max(s.minW, m.w + s.padX * 2), h: m.lines.length * lineH(s.font) + s.padY * 2 };
+  return { lines: m.lines, w: Math.max(s.minW, m.w + s.padX * 2), h: m.lines.length * lineH(s.font) + s.padY * 2 + (ekstra && lvl === 2 ? EK_H : 0) };
 }
 
 const overlaps = (a, b, m = 0) => a.x1 < b.x2 + m && b.x1 < a.x2 + m && a.y1 < b.y2 + m && b.y1 < a.y2 + m;
@@ -51,6 +53,29 @@ export function hasLevel2(data) {
   return data.nodar.some((n) => !n.utgaatt && n.type !== 'kompetansemaal' && n.nivaa !== 1);
 }
 
+// The orders of the klynger to try: every level in turn, each level in every order, at most `max` in all.
+// Lazy, so a level with many klynger (13! orders) never builds more than it keeps; the first `max` come in the
+// same order as a full listing would give them.
+export const MAX_ORDERS = 600;
+// Every order is packed in every column width at every break height (about n² of them), and the whole search runs
+// again for each round of growing the boxes: with many klynger fewer orders are tried, so a map with 14 tema on one
+// level is laid out in seconds, not minutes. The maps so far have at most a few dozen orders and are not affected.
+export const ORDER_WORK = 20000;
+export const maxOrders = (n) => Math.max(24, Math.min(MAX_ORDERS, Math.floor(ORDER_WORK / (n * n))));
+export function klyngeOrders(levels, max = MAX_ORDERS) {
+  function* perms(xs) {
+    if (xs.length <= 1) { yield xs; return; }
+    for (let i = 0; i < xs.length; i++) for (const r of perms([...xs.slice(0, i), ...xs.slice(i + 1)])) yield [xs[i], ...r];
+  }
+  let orders = [[]];
+  for (const lv of levels) {
+    const next = [];
+    outer: for (const o of orders) for (const p of perms(lv)) { next.push([...o, ...p]); if (next.length >= max) break outer; }
+    orders = next;
+  }
+  return orders;
+}
+
 export async function computeLayout(data, opts = {}) {
   const aspect = opts.aspect || ASPECT;
   const nodes = data.nodar.filter((n) => !n.utgaatt && n.type !== 'kompetansemaal' && !(opts.withoutForkunnskap && n.forkunnskap));
@@ -67,7 +92,7 @@ export async function computeLayout(data, opts = {}) {
   for (const k of data.klyngjer || []) if (used.has(k.id) && !cids.includes(k.id)) cids.push(k.id);
   for (const c of [...used].sort()) if (!cids.includes(c)) cids.push(c);
 
-  const size = new Map(nodes.map((n) => [n.id, nodeSize(texLabel(n.namn), lvl(n))]));
+  const size = new Map(nodes.map((n) => [n.id, nodeSize(texLabel(n.namn), lvl(n), data.nivaa2 === 'ekstra')]));
 
   // ---- 1. inner layouts: several aspect ratios per klynge, the most compact one wins ----
   const innerLayout = async (own, ar) => {
@@ -124,9 +149,7 @@ export async function computeLayout(data, opts = {}) {
     }
   }
   const levels = [...new Set(depth.values())].sort((a, b) => a - b).map((d) => withNodes.filter((c) => depth.get(c) === d));
-  const perms = (xs) => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((r) => [x, ...r])));
-  let orders = [[]];
-  for (const lv of levels) orders = orders.flatMap((o) => perms(lv).map((p) => [...o, ...p])).slice(0, 600);
+  const orders = klyngeOrders(levels, maxOrders(withNodes.length));
   
   // ---- satellites: who they hang on ----
   const adj = new Map(nodes.map((n) => [n.id, { build: [], builtOn: [], other: [] }]));
@@ -160,11 +183,11 @@ export async function computeLayout(data, opts = {}) {
     const v = ok.length ? ok.reduce((a, b) => (b.h < a.h ? b : a)) : vs[0];
     return { v, w: v.w + AREA_PAD * 2, h: v.h + AREA_PAD * 2 + BAND + (extra.get(cid) || 0) };
   };
-  const pack = (hMax, order, Wc) => {
+  const pack = (hMax, order, Wc, fit = fitIn) => {
     const cols = [], choice = new Map();
     let col = null;
     for (const cid of order) {
-      const s = fitIn(cid, Wc);
+      const s = fit(cid, Wc);
       choice.set(cid, s.v);
       if (!col || (col.items.length && col.h + ROW_GAP + s.h > hMax)) { col = { items: [], hs: [], h: -ROW_GAP, w: 0 }; cols.push(col); }
       col.items.push(cid); col.hs.push(s.h); col.h += ROW_GAP + s.h; col.w = Math.max(col.w, s.w);
@@ -195,14 +218,27 @@ export async function computeLayout(data, opts = {}) {
   const widths = [...new Set([...variants.values()].flat().map((v) => Math.round(v.w + AREA_PAD * 2)))].sort((a, b) => a - b);
   const packBest = () => {
     let best = null;
+    // fitIn depends only on the klynge and the width while one search runs: work it out once per pair
+    // Two widths where every klynge gets the same inner layout pack the same way (the column width is set by the boxes,
+    // not by Wc): only the narrowest of them is tried, which is also the one that won before on a tie.
+    const fits = new Map(), seen = new Set();
+    for (const Wc of widths) {
+      const f = new Map(withNodes.map((cid) => [cid, fitIn(cid, Wc)]));
+      const key = withNodes.map((cid) => variants.get(cid).indexOf(f.get(cid).v)).join(',');
+      if (!seen.has(key)) { seen.add(key); fits.set(Wc, f); }
+    }
+    const fit = (cid, Wc) => fits.get(Wc).get(cid);
     for (const ord of orders) {
-      for (const Wc of widths) {
-        const hs = new Set();
-        for (let i = 0; i < ord.length; i++) { let t = 0; for (let j = i; j < ord.length; j++) { t += fitIn(ord[j], Wc).h + ROW_GAP; hs.add(t - ROW_GAP); } }
+      for (const Wc of fits.keys()) {
+        const hs = new Set(), cuts = new Set();
+        for (let i = 0; i < ord.length; i++) { let t = 0; for (let j = i; j < ord.length; j++) { t += fit(ord[j], Wc).h + ROW_GAP; hs.add(t - ROW_GAP); } }
         for (const hMax of [...hs].sort((a, b) => a - b)) {
           // the shape that fits the stage best counts first; between about as good ones the one where the klynger that many arrows
           // run between sit close together wins (at most about 5 % of the shape)
-          const p = pack(hMax, ord, Wc), shape = Math.max(p.W, p.H * aspect);
+          const p = pack(hMax, ord, Wc, fit), cut = p.cols.map((c) => c.items.length).join(',');
+          if (cuts.has(cut)) continue; // a taller limit that breaks the columns at the same places gives the same packing
+          cuts.add(cut);
+          const shape = Math.max(p.W, p.H * aspect);
           const sc = totalPairs ? shape * (1 + (0.1 * linkLength(p)) / (totalPairs * (p.W + p.H))) : shape;
           if (!best || sc < best.sc - 1) best = { ...p, sc, ord };
         }

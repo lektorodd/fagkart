@@ -9,6 +9,9 @@ export const distDir = path.join(here, '..', '..', 'dist');
 export const realMaps = fs.existsSync(distDir)
   ? fs.readdirSync(distDir).filter((f) => f.endsWith('.json') && !/\.(layout|versjon|endringar)\.json$/.test(f)).map((f) => f.slice(0, -5)).sort()
   : [];
-// The map the long browser tests use, one with nivaa 1 and 2, forkunnskap and 7 temaa: the second but last (the full repository has three maps), or the only one.
+// The map the long browser tests use, one with nivaa 1 and 2 (nivå 2 as detail), forkunnskap and 7 temaa: of the maps whose nivå 2 is not "ekstra"
+// (Geofag 1: 12 temaa, nivå 2 as extra, tested on its own), the second but last (the full repository has three such maps), or the only one.
 // Undefined when dist/ has no map (the tests then skip).
-export const mainMap = realMaps.length > 1 ? realMaps.at(-2) : realMaps[0];
+const nivaa2 = (kode) => { try { return JSON.parse(fs.readFileSync(path.join(distDir, `${kode}.json`), 'utf8')).nivaa2; } catch { return undefined; } };
+const detailMaps = realMaps.filter((k) => nivaa2(k) !== 'ekstra');
+export const mainMap = detailMaps.length > 1 ? detailMaps.at(-2) : detailMaps[0];
